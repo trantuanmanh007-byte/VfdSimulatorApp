@@ -5,6 +5,8 @@
 
     <application
         android:label="Mô phỏng Biến tần 3 Pha"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="false"
         android:theme="@style/Theme.AppCompat.NoActionBar">
         <activity
