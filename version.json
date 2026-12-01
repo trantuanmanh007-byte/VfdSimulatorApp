@@ -1,5 +1,5 @@
 {
-  "web_version": 2,
+  "web_version": 3,
   "html_url": "https://raw.githubusercontent.com/trantuanmanh007-byte/VfdSimulatorApp/main/app/src/main/assets/index.html",
-  "changelog": "Bản v2.0: Bổ sung tem động cơ, thông số tủ điện thật và checklist cài máy mới A-Z"
+  "changelog": "Bản v2.1: Bổ sung tab Bấm Phím hướng dẫn chi tiết cách thao tác mặt máy cho 5 dòng biến tần"
 }
