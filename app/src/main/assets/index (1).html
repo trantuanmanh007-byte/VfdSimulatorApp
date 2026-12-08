@@ -1,0 +1,2536 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mô Phỏng Tủ Biến Tần 3 Pha v2.3</title>
+<style>
+:root{
+  --bg:#0b111d;
+  --panel:#121a2b;
+  --panel2:#182338;
+  --border:#263552;
+  --text:#e6edf7;
+  --muted:#94a6c4;
+  --accent:#38bdf8;
+  --green:#22c55e;
+  --yellow:#facc15;
+  --orange:#fb923c;
+  --red:#ef4444;
+  --led-bg:#140606;
+  --led-on:#ff2a2a;
+  --radius:12px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{
+  margin:0;padding:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg);color:var(--text);
+  line-height:1.45;font-size:14px;
+  padding-bottom:32px;
+}
+button,input,select{font-family:inherit;}
+.app-wrap{max-width:1000px;margin:0 auto;padding:10px;}
+
+/* Header */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:linear-gradient(135deg,#131e33,#0f172a);
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:10px 12px;margin-bottom:10px;
+}
+.brand-head{display:flex;align-items:center;gap:10px;min-width:0;}
+.logo-box{
+  width:40px;height:40px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,#dc2626,#991b1b);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:14px;color:#fff;letter-spacing:0.5px;
+  box-shadow:0 0 12px rgba(220,38,38,0.35);
+}
+.title-col{min-width:0;}
+.title-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;}
+.title-row h1{margin:0;font-size:15px;font-weight:800;color:#fff;}
+.ver-badge{
+  font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;
+  background:rgba(34,197,94,0.16);color:#4ade80;border:1px solid rgba(34,197,94,0.45);
+}
+.subtitle{font-size:11.5px;color:var(--muted);margin-top:2px;}
+.hint-btn{
+  background:var(--panel2);color:var(--yellow);border:1px solid #475569;
+  border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;
+  cursor:pointer;white-space:nowrap;flex-shrink:0;
+}
+.hint-btn.off{color:var(--muted);border-color:var(--border);}
+
+/* Main Tabs: clean flex-wrap on mobile (no clipping), 7 cols on desktop */
+.tabs-bar{
+  display:flex;flex-wrap:wrap;gap:5px;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--radius);padding:6px;margin-bottom:10px;
+}
+@media(min-width:740px){.tabs-bar{display:grid;grid-template-columns:repeat(7,1fr);}}
+.tab-btn{
+  flex:1 1 22%;min-width:74px;
+  background:transparent;border:1px solid transparent;color:var(--muted);
+  border-radius:8px;padding:7px 4px;font-size:11.5px;font-weight:700;
+  cursor:pointer;text-align:center;transition:all .15s;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.tab-btn.calc-tab.active{
+  background:linear-gradient(180deg,#164e3b,#0f3528);
+  border-color:#4ade80;box-shadow:0 2px 8px rgba(34,197,94,0.25);
+}
+.tab-btn .t-ic{font-size:15px;line-height:1;}
+.tab-btn.active{
+  background:linear-gradient(180deg,#1e3a5f,#172b47);
+  color:#fff;border-color:#38bdf8;
+  box-shadow:0 2px 8px rgba(56,189,248,0.2);
+}
+.tab-btn.fault-tab.active{
+  background:linear-gradient(180deg,#5f1e24,#3f1419);
+  border-color:#f87171;box-shadow:0 2px 8px rgba(239,68,68,0.25);
+}
+
+/* Brand Selector */
+.brands-bar{
+  display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;
+  scrollbar-width:thin;
+}
+.brand-pill{
+  flex:0 0 auto;display:flex;align-items:center;gap:6px;
+  background:var(--panel);border:1px solid var(--border);color:#cbd5e1;
+  padding:7px 11px;border-radius:999px;font-size:12.5px;font-weight:700;
+  cursor:pointer;transition:all .15s;
+}
+.brand-pill .dot{width:8px;height:8px;border-radius:50%;}
+.brand-pill.active{
+  background:#1c2942;color:#fff;border-width:1.5px;
+  box-shadow:0 0 10px rgba(255,255,255,0.08);
+}
+
+/* Cards & Grid */
+.grid-2{display:grid;grid-template-columns:1fr;gap:12px;}
+@media(min-width:780px){.grid-2{grid-template-columns:1.08fr 0.92fr;}}
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--radius);padding:12px;
+}
+.card-h{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin:0 0 10px 0;font-size:14px;font-weight:800;color:#fff;
+  padding-bottom:8px;border-bottom:1px solid var(--border);flex-wrap:wrap;
+}
+.badge{
+  font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;
+  background:var(--panel2);color:var(--accent);border:1px solid var(--border);
+}
+
+/* VFD Faceplate */
+.vfd-chassis{
+  background:linear-gradient(180deg,#252d3d,#191f2b);
+  border:2px solid #3c4861;border-radius:14px;padding:12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.08),0 8px 20px rgba(0,0,0,0.45);
+}
+.vfd-brand-strip{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:8px;font-size:12px;font-weight:800;letter-spacing:0.6px;
+}
+.led-bezel{
+  background:#090b10;border:2px solid #334155;border-radius:10px;
+  padding:10px 12px;margin-bottom:10px;
+}
+.status-leds{
+  display:flex;justify-content:space-between;gap:4px;margin-bottom:6px;flex-wrap:wrap;
+}
+.s-led{
+  display:flex;align-items:center;gap:4px;font-size:10px;font-weight:800;color:#64748b;
+}
+.s-led i{
+  display:inline-block;width:7px;height:7px;border-radius:50%;
+  background:#1e293b;border:1px solid #334155;
+}
+.s-led.on-green{color:#4ade80;}
+.s-led.on-green i{background:#22c55e;box-shadow:0 0 8px #22c55e;}
+.s-led.on-red{color:#f87171;}
+.s-led.on-red i{background:#ef4444;box-shadow:0 0 8px #ef4444;}
+.s-led.on-yellow{color:#fde047;}
+.s-led.on-yellow i{background:#eab308;box-shadow:0 0 8px #eab308;}
+.led-screen{
+  background:var(--led-bg);border:1px solid #3a1212;border-radius:6px;
+  padding:10px 12px;display:flex;align-items:baseline;justify-content:space-between;
+  min-height:60px;position:relative;overflow:hidden;
+}
+.led-digits{
+  font-family:"Courier New",Consolas,monospace;
+  font-size:32px;font-weight:900;letter-spacing:1.5px;
+  color:var(--led-on);text-shadow:0 0 12px rgba(255,42,42,0.75);
+  line-height:1;
+}
+.led-digits.blink{animation:ledBlink 0.25s ease-in-out 3;}
+@keyframes ledBlink{0%,100%{opacity:1;}50%{opacity:0.15;}}
+.led-unit{
+  font-family:"Courier New",monospace;font-size:12px;font-weight:800;
+  color:#f87171;opacity:0.9;
+}
+.led-sub{
+  margin-top:6px;font-size:11.5px;color:#cbd5e1;background:#111827;
+  border-radius:6px;padding:7px 9px;border-left:3px solid var(--accent);
+  min-height:36px;
+}
+.led-fix-btn{
+  display:inline-block;margin-top:6px;background:#dc2626;color:#fff;
+  border:none;border-radius:6px;padding:5px 10px;font-size:11.5px;
+  font-weight:800;cursor:pointer;
+}
+
+/* Keypad buttons */
+.keypad-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px;
+}
+.kp-btn{
+  background:linear-gradient(180deg,#334155,#1e293b);
+  border:1px solid #475569;border-bottom:3px solid #0f172a;
+  color:#f8fafc;border-radius:8px;padding:10px 4px;
+  font-size:12px;font-weight:800;cursor:pointer;text-align:center;
+  user-select:none;transition:transform .06s;
+}
+.kp-btn:active{transform:translateY(2px);border-bottom-width:1px;}
+.kp-btn.run{background:linear-gradient(180deg,#16a34a,#15803d);border-color:#22c55e;}
+.kp-btn.stop{background:linear-gradient(180deg,#dc2626,#991b1b);border-color:#f87171;}
+.kp-btn.ent{background:linear-gradient(180deg,#0284c7,#0369a1);border-color:#38bdf8;}
+.kp-btn.mode{background:linear-gradient(180deg,#4f46e5,#3730a3);border-color:#818cf8;}
+.kp-btn.warn{background:linear-gradient(180deg,#d97706,#92400e);border-color:#fbbf24;}
+.kp-btn small{display:block;font-size:9.5px;font-weight:600;opacity:0.85;margin-top:2px;}
+
+/* Quick Param Editor */
+.param-quick{
+  margin-top:10px;background:#0e1626;border:1px solid var(--border);
+  border-radius:10px;padding:10px;
+}
+.pq-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;font-weight:700;color:var(--accent);gap:6px;flex-wrap:wrap;}
+.pq-list{max-height:175px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;}
+.pq-row{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  background:#152036;border:1px solid #243452;border-radius:7px;
+  padding:6px 8px;font-size:12px;cursor:pointer;
+}
+.pq-row.selected{border-color:var(--accent);background:#1b2c4a;}
+.pq-row.locked{opacity:0.55;}
+.pq-code{font-family:monospace;font-weight:800;color:#fbbf24;min-width:56px;}
+.pq-name{flex:1;color:#dbeafe;font-size:11.5px;}
+.pq-val{font-family:monospace;font-weight:800;color:#4ade80;}
+
+/* Motor Visual & Nameplate */
+.motor-stage{
+  background:radial-gradient(circle at 50% 35%,#1a2942,#0d1424);
+  border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;
+}
+.motor-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.motor-svg-wrap{width:116px;height:116px;flex-shrink:0;margin:0 auto;}
+.nameplate{
+  flex:1;min-width:190px;
+  background:linear-gradient(135deg,#fde047,#eab308);
+  color:#111827;border:2px solid #854d0e;border-radius:8px;
+  padding:8px 10px;box-shadow:0 4px 10px rgba(0,0,0,0.35);
+}
+.np-title{
+  font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:0.5px;
+  border-bottom:1.5px solid #713f12;padding-bottom:3px;margin-bottom:5px;
+  display:flex;justify-content:space-between;
+}
+.np-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;
+  font-size:11.5px;font-weight:700;font-family:monospace;
+}
+.motor-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px;}
+.mp-btn{
+  background:#162238;border:1px solid var(--border);color:#cbd5e1;
+  border-radius:7px;padding:6px 4px;font-size:11px;font-weight:700;cursor:pointer;
+}
+.mp-btn.active{background:#ca8a04;color:#0f172a;border-color:#fde047;font-weight:900;}
+
+/* Telemetry */
+.tele-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;}
+.tele-box{
+  background:#0e1626;border:1px solid var(--border);border-radius:8px;
+  padding:6px;text-align:center;
+}
+.tele-lbl{font-size:10px;color:var(--muted);font-weight:700;}
+.tele-val{font-family:monospace;font-size:14px;font-weight:900;color:#fff;margin-top:2px;}
+
+/* Thermal bar */
+.bar-wrap{margin-top:8px;}
+.bar-head{display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px;}
+.bar-track{height:9px;background:#1e293b;border-radius:999px;overflow:hidden;border:1px solid #334155;}
+.bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#22c55e,#eab308,#ef4444);transition:width .15s;}
+
+/* External Cabinet Controls */
+.ext-box{
+  background:#0f172a;border:1px solid var(--border);border-radius:10px;
+  padding:10px;margin-top:10px;
+}
+.ext-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+.sw-group{display:flex;gap:6px;}
+.sw-btn{
+  background:#1e293b;border:1px solid #475569;color:#cbd5e1;
+  border-radius:8px;padding:7px 12px;font-size:12px;font-weight:800;cursor:pointer;
+}
+.sw-btn.on-fwd{background:#16a34a;color:#fff;border-color:#4ade80;box-shadow:0 0 10px rgba(34,197,94,0.4);}
+.sw-btn.on-rev{background:#d97706;color:#fff;border-color:#fbbf24;box-shadow:0 0 10px rgba(245,158,11,0.4);}
+.slider-row{margin-top:6px;}
+.slider-row label{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:3px;}
+input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer;}
+
+/* ================= FAULT CODES TAB (v2.2) ================= */
+.safety-banner{
+  background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.5);
+  border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:12.5px;color:#fecaca;
+}
+.safety-banner b{color:#fca5a5;}
+.fault-toolbar{
+  display:flex;flex-direction:column;gap:8px;margin-bottom:10px;
+}
+.fault-search-row{display:flex;gap:8px;flex-wrap:wrap;}
+.fault-search{
+  flex:1;min-width:200px;background:#0b1220;border:1px solid #334155;
+  color:#fff;border-radius:9px;padding:9px 12px;font-size:13px;outline:none;
+}
+.fault-search:focus{border-color:#38bdf8;}
+.scope-btn{
+  background:#182338;border:1px solid #334155;color:#cbd5e1;
+  border-radius:9px;padding:8px 11px;font-size:12px;font-weight:700;cursor:pointer;
+  white-space:nowrap;
+}
+.scope-btn.active{background:#0284c7;color:#fff;border-color:#38bdf8;}
+.cat-pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;}
+.cat-pill{
+  flex:0 0 auto;background:#0f172a;border:1px solid var(--border);color:#94a6c4;
+  border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;
+}
+.cat-pill.active{background:#1e3a5f;color:#fff;border-color:#38bdf8;}
+
+.fault-card{
+  background:#141e33;border:1px solid var(--border);border-radius:11px;
+  margin-bottom:9px;overflow:hidden;transition:border-color .15s;
+}
+.fault-card.open{border-color:#475569;}
+.fault-card.highlight{border-color:#ef4444;box-shadow:0 0 14px rgba(239,68,68,0.28);}
+.fc-head{
+  padding:10px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;
+  background:rgba(15,23,42,0.45);
+}
+.fc-led{
+  font-family:"Courier New",Consolas,monospace;font-weight:900;font-size:14px;
+  background:#1a0505;color:#ff3b3b;border:1px solid #7f1d1d;
+  padding:5px 9px;border-radius:7px;min-width:74px;text-align:center;
+  text-shadow:0 0 8px rgba(255,59,59,0.55);flex-shrink:0;
+}
+.fc-title-wrap{flex:1;min-width:0;}
+.fc-name{font-weight:800;font-size:13.5px;color:#fff;line-height:1.3;}
+.fc-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;align-items:center;}
+.sev-tag{font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:5px;}
+.sev-high{background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(239,68,68,0.4);}
+.sev-med{background:rgba(250,204,21,0.15);color:#fde047;border:1px solid rgba(250,204,21,0.38);}
+.sev-low{background:rgba(56,189,248,0.15);color:#7dd3fc;border:1px solid rgba(56,189,248,0.38);}
+.brand-mini{font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:5px;background:#1e293b;color:#e2e8f0;}
+.fc-chevron{font-size:13px;color:var(--muted);transition:transform .15s;flex-shrink:0;}
+.fault-card.open .fc-chevron{transform:rotate(180deg);color:#38bdf8;}
+
+.fc-body{
+  display:none;padding:10px 12px 12px 12px;border-top:1px solid var(--border);
+  background:#101829;
+}
+.fault-card.open .fc-body{display:block;}
+.fc-sec{margin-bottom:9px;}
+.fc-sec:last-child{margin-bottom:0;}
+.fc-sec-t{
+  font-size:12px;font-weight:800;color:#38bdf8;margin-bottom:4px;
+  text-transform:uppercase;letter-spacing:0.3px;
+}
+.fc-when{
+  font-size:12.5px;color:#e2e8f0;background:#162238;padding:7px 9px;
+  border-radius:7px;border-left:3px solid #facc15;
+}
+.fc-ul,.fc-ol{margin:0;padding-left:18px;font-size:12.8px;color:#dbeafe;}
+.fc-ul li,.fc-ol li{margin-bottom:5px;}
+.fc-ol li{color:#f1f5f9;}
+.fc-params{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+.fc-pchip{
+  font-family:monospace;font-size:11.5px;font-weight:800;
+  background:#0b1220;border:1px solid #334155;color:#fde047;
+  padding:3px 8px;border-radius:6px;
+}
+.fc-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px dashed #263552;
+}
+.fc-reset-txt{font-size:11.5px;color:#86efac;font-weight:700;}
+.fc-sim-btn{
+  background:linear-gradient(135deg,#b91c1c,#dc2626);color:#fff;
+  border:none;border-radius:7px;padding:6px 10px;font-size:11.5px;
+  font-weight:800;cursor:pointer;
+}
+
+/* Checklist Tab */
+.step-item{
+  background:#141e33;border:1px solid var(--border);border-radius:10px;
+  padding:10px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;
+}
+.step-item.pass{border-color:#22c55e;background:rgba(34,197,94,0.08);}
+.step-item.fail{border-color:#ef4444;background:rgba(239,68,68,0.08);}
+.step-num{
+  width:26px;height:26px;border-radius:50%;flex-shrink:0;
+  background:#1e3a5f;color:#38bdf8;font-weight:900;font-size:12px;
+  display:flex;align-items:center;justify-content:center;
+}
+.step-body{flex:1;}
+.step-title{font-weight:800;font-size:13.5px;color:#fff;margin-bottom:3px;}
+.step-desc{font-size:12.5px;color:#cbd5e1;}
+.step-code{
+  display:inline-block;margin-top:5px;font-family:monospace;font-size:12px;
+  background:#0b1220;border:1px solid #334155;color:#fde047;
+  padding:3px 7px;border-radius:6px;
+}
+.btn-primary{
+  background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;
+  border:none;border-radius:9px;padding:10px 14px;font-size:13px;font-weight:800;
+  cursor:pointer;width:100%;
+}
+.btn-danger{
+  background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;
+  border:none;border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:800;
+  cursor:pointer;
+}
+
+/* Keypad Guide Tab */
+.guide-section{
+  background:#141e33;border:1px solid var(--border);border-radius:10px;
+  padding:12px;margin-bottom:10px;
+}
+.guide-section h3{
+  margin:0 0 8px 0;font-size:14px;color:#38bdf8;display:flex;align-items:center;gap:6px;
+}
+.key-map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:7px;}
+.key-chip{
+  background:#0d1526;border:1px solid #2b3c5e;border-radius:8px;padding:8px;
+}
+.key-chip b{
+  display:inline-block;background:#1e293b;border:1px solid #64748b;color:#fde047;
+  padding:2px 7px;border-radius:5px;font-family:monospace;font-size:12px;margin-bottom:4px;
+}
+.key-chip p{margin:0;font-size:12px;color:#cbd5e1;}
+.flow-box{
+  background:#0b1220;border:1px dashed #38bdf8;border-radius:8px;
+  padding:9px 10px;font-family:monospace;font-size:12.5px;color:#e2e8f0;
+  margin:6px 0;line-height:1.6;
+}
+.guide-ol{margin:4px 0 0 0;padding-left:18px;font-size:13px;color:#e2e8f0;}
+.guide-ol li{margin-bottom:6px;}
+.tip-box{
+  background:rgba(250,204,21,0.1);border:1px solid rgba(250,204,21,0.4);
+  border-radius:8px;padding:9px 11px;font-size:12.5px;color:#fef08a;margin-top:6px;
+}
+.warn-box{
+  background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.45);
+  border-radius:8px;padding:9px 11px;font-size:12.5px;color:#fecaca;margin-top:6px;
+}
+
+/* Wiring & Lookup */
+.scenario-card{
+  background:#141e33;border:1px solid var(--border);border-radius:10px;
+  padding:12px;margin-bottom:10px;
+}
+.scenario-card h4{margin:0 0 4px 0;font-size:14px;color:#fff;}
+.scenario-card p{margin:0 0 8px 0;font-size:12.5px;color:var(--muted);}
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+th,td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:left;}
+th{background:#0e1626;color:#38bdf8;font-weight:800;}
+td code{color:#fde047;font-weight:800;}
+.toast{
+  position:fixed;bottom:16px;left:50%;transform:translateX(-50%);
+  background:#0f172a;color:#fff;border:1px solid #38bdf8;
+  padding:9px 14px;border-radius:999px;font-size:12.5px;font-weight:700;
+  box-shadow:0 8px 24px rgba(0,0,0,0.6);z-index:999;
+  opacity:0;pointer-events:none;transition:opacity .2s;max-width:92%;text-align:center;
+}
+.toast.show{opacity:1;}
+.hidden{display:none!important;}
+.wire-diagram{
+  background:#0a101d;border:1px solid var(--border);border-radius:10px;
+  padding:10px;overflow-x:auto;
+}
+
+/* ================= SIZING CALCULATOR TAB (v2.3) ================= */
+.calc-controls{
+  background:#0f172a;border:1px solid var(--border);border-radius:10px;
+  padding:11px;margin-bottom:12px;
+}
+.calc-lbl{font-size:12px;font-weight:800;color:#93c5fd;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;}
+.kw-presets{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
+.kw-pill{
+  background:#162238;border:1px solid #2b3c5e;color:#cbd5e1;
+  border-radius:7px;padding:5px 9px;font-size:12px;font-weight:800;
+  font-family:monospace;cursor:pointer;transition:all .12s;
+}
+.kw-pill.active{background:#0284c7;color:#fff;border-color:#38bdf8;box-shadow:0 0 8px rgba(56,189,248,0.3);}
+.calc-row-3{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px;}
+@media(min-width:640px){.calc-row-3{grid-template-columns:1fr 1fr 1fr;}}
+.calc-input-box{background:#141e33;border:1px solid var(--border);border-radius:8px;padding:8px;}
+.calc-input-box label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;}
+.calc-input-box input,.calc-input-box select{
+  width:100%;background:#0b1220;border:1px solid #334155;color:#fff;
+  border-radius:6px;padding:7px 8px;font-size:13px;font-weight:700;outline:none;
+}
+.calc-input-box input:focus,.calc-input-box select:focus{border-color:#38bdf8;}
+.calc-cards{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px;}
+@media(min-width:680px){.calc-cards{grid-template-columns:1fr 1fr;}}
+.res-card{
+  background:#141e33;border:1px solid var(--border);border-radius:11px;padding:11px 12px;
+}
+.res-card.c-cb{border-top:3px solid #38bdf8;}
+.res-card.c-wire{border-top:3px solid #facc15;}
+.res-card.c-brk{border-top:3px solid #ef4444;}
+.res-card.c-mc{border-top:3px solid #22c55e;}
+.res-h{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:4px;}
+.res-main{font-size:18px;font-weight:900;color:#fff;font-family:monospace;margin-bottom:6px;line-height:1.25;}
+.res-sub{font-size:12.3px;color:#dbeafe;margin-bottom:4px;}
+.res-sub b{color:#fde047;}
+.res-note{
+  font-size:11.5px;color:#94a6c4;margin-top:6px;padding-top:6px;
+  border-top:1px dashed #263552;line-height:1.45;
+}
+.calc-sync-bar{
+  display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;
+}
+.btn-green{
+  background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;
+  border:none;border-radius:9px;padding:10px 14px;font-size:13px;font-weight:800;
+  cursor:pointer;flex:1;
+}
+.ref-row-active{background:rgba(56,189,248,0.16)!important;}
+</style>
+</head>
+<body>
+<div class="app-wrap">
+
+  <!-- TOP HEADER -->
+  <div class="topbar">
+    <div class="brand-head">
+      <div class="logo-box">VFD</div>
+      <div class="title-col">
+        <div class="title-row">
+          <h1>Mô Phỏng Tủ Biến Tần 3 Pha</h1>
+          <span class="ver-badge">v2.3 · Tính Chọn CB, Dây &amp; Trở Xả</span>
+        </div>
+        <div class="subtitle">Mô phỏng tủ điện · Mã lỗi 5 hãng · Tính chọn CB/Dây/Trở xả · Bấm phím Offline</div>
+      </div>
+    </div>
+    <button id="btnHint" class="hint-btn" onclick="toggleHints()">Gợi ý: Bật</button>
+  </div>
+
+  <!-- 7 MAIN TABS -->
+  <div class="tabs-bar" role="tablist">
+    <button class="tab-btn active" data-tab="sim" onclick="switchTab('sim')"><span class="t-ic">⚡</span>Tủ Điện</button>
+    <button class="tab-btn fault-tab" data-tab="faults" onclick="switchTab('faults')"><span class="t-ic">🚨</span>Mã Lỗi</button>
+    <button class="tab-btn calc-tab" data-tab="calc" onclick="switchTab('calc')"><span class="t-ic">📐</span>Tính Tủ</button>
+    <button class="tab-btn" data-tab="setup" onclick="switchTab('setup')"><span class="t-ic">🛠️</span>Cài Máy Mới</button>
+    <button class="tab-btn" data-tab="keypad" onclick="switchTab('keypad')"><span class="t-ic">⌨️</span>Bấm Phím</button>
+    <button class="tab-btn" data-tab="wiring" onclick="switchTab('wiring')"><span class="t-ic">🔌</span>Đấu Dây</button>
+    <button class="tab-btn" data-tab="lookup" onclick="switchTab('lookup')"><span class="t-ic">📘</span>Tra Cứu</button>
+  </div>
+
+  <!-- 5 BRAND SELECTOR -->
+  <div class="brands-bar" id="brandsBar"></div>
+
+  <!-- ================= TAB 1: TỦ ĐIỆN (SIMULATOR) ================= -->
+  <div id="tab-sim" class="tab-pane">
+    <div class="grid-2">
+      <!-- LEFT: VFD FACEPLATE -->
+      <div class="card">
+        <div class="card-h">
+          <span id="vfdTitle">Biến tần Mitsubishi FR-D700</span>
+          <span class="badge" id="vfdModeBadge">Chế độ: Keypad</span>
+        </div>
+
+        <div class="vfd-chassis">
+          <div class="vfd-brand-strip">
+            <span id="vfdLogoText" style="color:#f87171;">MITSUBISHI ELECTRIC · FR-D700</span>
+            <span id="vfdGroupTag" style="color:#94a3b8;font-family:monospace;">MON</span>
+          </div>
+
+          <div class="led-bezel">
+            <div class="status-leds">
+              <span class="s-led" id="ledRun"><i></i>RUN</span>
+              <span class="s-led" id="ledFwd"><i></i>FWD</span>
+              <span class="s-led" id="ledRev"><i></i>REV</span>
+              <span class="s-led" id="ledHz"><i></i>Hz</span>
+              <span class="s-led" id="ledPr"><i></i>PRM</span>
+              <span class="s-led" id="ledErr"><i></i>ALM</span>
+            </div>
+            <div class="led-screen">
+              <div class="led-digits" id="ledDigits">0.00</div>
+              <div class="led-unit" id="ledUnit">Hz</div>
+            </div>
+            <div class="led-sub" id="ledSub">Sẵn sàng. Nhấn RUN để chạy hoặc MODE/PRG để vào thông số.</div>
+          </div>
+
+          <!-- Dynamic Physical Keypad -->
+          <div class="keypad-grid" id="keypadGrid"></div>
+        </div>
+
+        <!-- Quick Parameter List -->
+        <div class="param-quick">
+          <div class="pq-head">
+            <span>Danh sách mã thông số (chạm để chọn nhanh lên LED)</span>
+            <span id="pqCount" style="color:var(--muted);font-weight:600;"></span>
+          </div>
+          <div class="pq-list" id="pqList"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: MOTOR + NAMEPLATE + CABINET CONTROLS -->
+      <div class="card">
+        <div class="card-h">
+          <span>Động cơ 3 Pha &amp; Bảng Điều Khiển Ngoài Tủ</span>
+          <span class="badge" id="motorStateBadge">Đang dừng</span>
+        </div>
+
+        <div class="motor-stage">
+          <div class="motor-top">
+            <div class="motor-svg-wrap">
+              <svg viewBox="0 0 120 120" width="116" height="116">
+                <defs>
+                  <radialGradient id="mBody" cx="40%" cy="35%" r="65%">
+                    <stop offset="0%" stop-color="#3b82f6"/>
+                    <stop offset="100%" stop-color="#1e3a8a"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="60" cy="60" r="52" fill="url(#mBody)" stroke="#60a5fa" stroke-width="3"/>
+                <circle cx="60" cy="60" r="38" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+                <g stroke="#93c5fd" stroke-width="2" opacity="0.55">
+                  <line x1="60" y1="4" x2="60" y2="12"/><line x1="60" y1="108" x2="60" y2="116"/>
+                  <line x1="4" y1="60" x2="12" y2="60"/><line x1="108" y1="60" x2="116" y2="60"/>
+                  <line x1="20" y1="20" x2="26" y2="26"/><line x1="94" y1="94" x2="100" y2="100"/>
+                  <line x1="100" y1="20" x2="94" y2="26"/><line x1="26" y1="94" x2="20" y2="100"/>
+                </g>
+                <g id="motorRotor" transform="rotate(0 60 60)">
+                  <rect x="55" y="25" width="10" height="70" rx="4" fill="#e2e8f0"/>
+                  <rect x="25" y="55" width="70" height="10" rx="4" fill="#94a3b8"/>
+                  <circle cx="60" cy="34" r="4" fill="#ef4444"/>
+                  <circle cx="60" cy="60" r="11" fill="#facc15" stroke="#854d0e" stroke-width="2"/>
+                </g>
+              </svg>
+            </div>
+
+            <div class="nameplate">
+              <div class="np-title">
+                <span>TEM ĐỘNG CƠ 3 PHA</span>
+                <span>3~50Hz</span>
+              </div>
+              <div class="np-grid" id="nameplateGrid"></div>
+            </div>
+          </div>
+
+          <div class="motor-presets" id="motorPresets"></div>
+
+          <div class="tele-grid">
+            <div class="tele-box"><div class="tele-lbl">TẦN SỐ</div><div class="tele-val" id="telHz">0.0 Hz</div></div>
+            <div class="tele-box"><div class="tele-lbl">VÒNG TUA</div><div class="tele-val" id="telRpm">0 RPM</div></div>
+            <div class="tele-box"><div class="tele-lbl">DÒNG ĐIỆN</div><div class="tele-val" id="telAmp">0.0 A</div></div>
+            <div class="tele-box"><div class="tele-lbl">DC BUS</div><div class="tele-val" id="telBus">538 V</div></div>
+          </div>
+
+          <div class="bar-wrap">
+            <div class="bar-head">
+              <span style="color:var(--muted);font-weight:700;">Tích nhiệt bảo vệ quá tải (Thermal OL)</span>
+              <span id="thermalPct" style="font-family:monospace;font-weight:800;color:#4ade80;">0%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="thermalBar"></div></div>
+          </div>
+        </div>
+
+        <div class="ext-box">
+          <div class="ext-row">
+            <div>
+              <div style="font-weight:800;font-size:12.5px;color:#fff;">Công tắc ngoài tủ (Cầu đấu FWD / REV)</div>
+              <div id="extHintText" style="font-size:11px;color:var(--muted);">Chỉ tác dụng khi cài nguồn chạy = Terminal ngoài</div>
+            </div>
+            <div class="sw-group">
+              <button class="sw-btn" id="btnExtFwd" onclick="toggleExtSwitch('fwd')">FWD: TẮT</button>
+              <button class="sw-btn" id="btnExtRev" onclick="toggleExtSwitch('rev')">REV: TẮT</button>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <label>
+              <span>🎛️ Biến trở ngoài 10kΩ (0–10V AI)</span>
+              <span id="potValLbl" style="color:var(--accent);font-family:monospace;">0.0V → 0.0 Hz</span>
+            </label>
+            <input type="range" id="potSlider" min="0" max="100" value="0" oninput="onPotChange(this.value)">
+          </div>
+
+          <div class="slider-row" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border);">
+            <label>
+              <span>⚙️ Tải cơ học thực tế (kéo &gt;110% để thử lỗi quá tải)</span>
+              <span id="loadValLbl" style="color:var(--yellow);font-family:monospace;">60%</span>
+            </label>
+            <input type="range" id="loadSlider" min="20" max="150" value="60" oninput="onLoadChange(this.value)">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 2: MÃ LỖI & XỬ LÝ SỰ CỐ (NEW v2.2) ================= -->
+  <div id="tab-faults" class="tab-pane hidden">
+    <div class="card">
+      <div class="card-h">
+        <span id="faultsTitle">🚨 Bảng Mã Lỗi &amp; Hướng Dẫn Xử Lý</span>
+        <span class="badge" id="faultsCountBadge">0 mã lỗi</span>
+      </div>
+
+      <div class="safety-banner">
+        ⚠️ <b>AN TOÀN BẮT BUỘC TRƯỚC KHI THÁO DÂY ĐO KIỂM:</b> Ngắt CB nguồn biến tần, chờ tối thiểu <b>5–10 phút</b> cho đèn báo CHARGE tắt hẳn và dùng đồng hồ đo xác nhận điện áp thanh cái DC Bus (P/+ và N/-) đã xả xuống <b>dưới 30VDC</b> trước khi chạm vào cọc R-S-T, U-V-W hoặc điện trở xả.
+      </div>
+
+      <div class="fault-toolbar">
+        <div class="fault-search-row">
+          <input type="text" id="faultSearchInput" class="fault-search"
+            placeholder="Tìm mã lỗi hoặc hiện tượng (vd: E.OC1, F013, ovd, mất pha, chạm đất...)"
+            oninput="renderFaultsTab()">
+          <button id="btnFaultScope" class="scope-btn" onclick="toggleFaultScope()">Phạm vi: Hãng đang chọn</button>
+          <button id="btnExpandAll" class="scope-btn" onclick="toggleExpandAllFaults()">Mở hết</button>
+        </div>
+        <div class="cat-pills" id="faultCatPills">
+          <button class="cat-pill active" data-cat="all" onclick="setFaultCat('all')">Tất cả</button>
+          <button class="cat-pill" data-cat="oc" onclick="setFaultCat('oc')">⚡ Quá dòng</button>
+          <button class="cat-pill" data-cat="ov" onclick="setFaultCat('ov')">🔋 Quá / Thấp áp</button>
+          <button class="cat-pill" data-cat="ol" onclick="setFaultCat('ol')">🔥 Quá tải / Nhiệt</button>
+          <button class="cat-pill" data-cat="ph" onclick="setFaultCat('ph')">🔌 Mất pha / Chạm đất</button>
+          <button class="cat-pill" data-cat="hw" onclick="setFaultCat('hw')">🛠️ Phần cứng / Khác</button>
+        </div>
+      </div>
+
+      <div id="faultsListWrap"></div>
+    </div>
+  </div>
+
+
+  <!-- ================= TAB 3: TÍNH CHỌN CB, DÂY & ĐIỆN TRỞ XẢ (NEW v2.3) ================= -->
+  <div id="tab-calc" class="tab-pane hidden">
+    <div class="card" style="margin-bottom:12px;">
+      <div class="card-h">
+        <span id="calcTitle">📐 Tính Nhanh CB, Dây Động Lực &amp; Điện Trở Xả</span>
+        <span class="badge" id="calcBrandBadge">Mitsubishi FR-D700</span>
+      </div>
+
+      <div class="calc-controls">
+        <div class="calc-lbl">
+          <span>1. Chọn nhanh công suất động cơ (kW)</span>
+          <span id="calcHpBadge" style="color:#4ade80;font-family:monospace;">1.5 kW ≈ 2.0 HP</span>
+        </div>
+        <div class="kw-presets" id="kwPresetsWrap"></div>
+
+        <div class="calc-row-3">
+          <div class="calc-input-box">
+            <label for="calcKwInput">Hoặc nhập kW tùy chỉnh</label>
+            <input type="number" id="calcKwInput" min="0.2" max="110" step="0.1" value="1.5" oninput="onCalcKwInput(this.value)">
+          </div>
+          <div class="calc-input-box">
+            <label for="calcVoltSelect">Hệ điện áp nguồn vào</label>
+            <select id="calcVoltSelect" onchange="onCalcInputChange()">
+              <option value="380" selected>3 Pha 380V → 3 Pha 380V</option>
+              <option value="220">1 Pha 220V → 3 Pha 220V (≤ 2.2kW)</option>
+            </select>
+          </div>
+          <div class="calc-input-box">
+            <label for="calcLoadSelect">Chế độ tải &amp; tần suất hãm</label>
+            <select id="calcLoadSelect" onchange="onCalcInputChange()">
+              <option value="normal">Tải thường (Bơm / Quạt · 10% ED)</option>
+              <option value="heavy" selected>Tải nặng (Băng tải / Trộn · 20% ED)</option>
+              <option value="inertia">Quán tính lớn / Nâng hạ (30% ED)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="calc-row-3" style="margin-top:8px;">
+          <div class="calc-input-box">
+            <label for="calcLenSelect">Chiều dài cáp từ biến tần ra motor</label>
+            <select id="calcLenSelect" onchange="onCalcInputChange()">
+              <option value="15" selected>Ngắn (≤ 20 mét)</option>
+              <option value="35">Trung bình (20 – 50 mét)</option>
+              <option value="75">Dài (50 – 100 mét)</option>
+              <option value="120">Rất dài (&gt; 100 mét)</option>
+            </select>
+          </div>
+          <div class="calc-input-box" style="grid-column:span 2;display:flex;flex-direction:column;justify-content:center;">
+            <label>Ước tính dòng làm việc thực tế</label>
+            <div id="calcCurrentSummary" style="font-family:monospace;font-size:13px;font-weight:800;color:#fde047;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="calcWarnWrap"></div>
+
+      <div class="calc-cards" id="calcCardsWrap"></div>
+
+      <div class="calc-sync-bar">
+        <button class="btn-green" onclick="syncCalcMotorToSim()">⚡ Nạp công suất &amp; dòng này sang Motor mô phỏng (Tab Tủ Điện)</button>
+      </div>
+
+      <div id="calcBrandBrakeNote"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <span>📊 Bảng Tra Nhanh Tủ Biến Tần 3 Pha 380V (0.4kW – 37kW)</span>
+        <span class="badge">Chạm dòng bất kỳ để chọn</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>kW (HP)</th>
+              <th>I motor</th>
+              <th>CB 3P</th>
+              <th>Dây Cu (mm²)</th>
+              <th>Trở xả (Ω / W)</th>
+              <th>R<sub>min</sub></th>
+            </tr>
+          </thead>
+          <tbody id="calcRefTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 3: CÀI MÁY MỚI ================= -->
+  <div id="tab-setup" class="tab-pane hidden">
+    <div class="card">
+      <div class="card-h">
+        <span id="setupTitle">Quy Trình 6 Bước Cài Biến Tần Mới A–Z</span>
+        <span class="badge" id="setupMotorBadge">Tem: 1.5kW / 3.7A</span>
+      </div>
+      <p style="margin:0 0 10px 0;font-size:12.5px;color:var(--muted);">
+        Thực hiện lần lượt các bước trên tab <b>⚡ Tủ Điện</b> theo tem động cơ đang chọn, sau đó bấm <b>Kiểm tra cấu hình</b> để chấm điểm chuẩn tủ điện.
+      </p>
+      <div id="checklistWrap"></div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+        <button class="btn-primary" style="flex:1;" onclick="gradeCommissioning()">✅ Kiểm tra cấu hình đã cài</button>
+        <button class="btn-danger" onclick="switchTab('sim')">⚡ Quay lại mặt máy cài tiếp</button>
+      </div>
+      <div id="gradeResult" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 4: BẤM PHÍM ================= -->
+  <div id="tab-keypad" class="tab-pane hidden">
+    <div class="card">
+      <div class="card-h">
+        <span id="kpGuideTitle">Hướng Dẫn Bấm Phím Mặt Máy</span>
+        <span class="badge">Chuẩn thực tế tủ điện · Offline</span>
+      </div>
+      <div id="kpGuideBody"></div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 5: ĐẤU DÂY ================= -->
+  <div id="tab-wiring" class="tab-pane hidden">
+    <div class="card">
+      <div class="card-h">
+        <span id="wiringTitle">Sơ Đồ Đấu Dây Động Lực &amp; Điều Khiển</span>
+        <span class="badge">Công tắc ngoài + Biến trở 10kΩ</span>
+      </div>
+      <div class="wire-diagram" id="wiringSvgWrap"></div>
+      <div id="wiringNotes" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 6: TRA CỨU ================= -->
+  <div id="tab-lookup" class="tab-pane hidden">
+    <div class="card" style="margin-bottom:12px;">
+      <div class="card-h">
+        <span id="lookupScenTitle">Kịch Bản Cài Đặt Nhanh</span>
+        <span class="badge">Nạp thẳng vào mô phỏng</span>
+      </div>
+      <div id="scenarioList"></div>
+    </div>
+    <div class="card">
+      <div class="card-h">
+        <span id="lookupTblTitle">Bảng Mã Thông Số Tủ Điện Thực Tế</span>
+        <span class="badge">Đầy đủ nhóm hàm</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>Mã</th><th>Ý nghĩa</th><th>Mặc định</th><th>Giá trị đang cài</th><th>Ghi chú thực tế</th></tr>
+          </thead>
+          <tbody id="paramTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== DATA: 4 MOTOR NAMEPLATES ====================
+const MOTORS = [
+  { id:0, kw:0.75, amp:2.1, volt:380, hz:50, rpm:1420, poles:4, label:"0.75kW · 2.1A" },
+  { id:1, kw:1.5,  amp:3.7, volt:380, hz:50, rpm:1430, poles:4, label:"1.5kW · 3.7A" },
+  { id:2, kw:2.2,  amp:5.1, volt:380, hz:50, rpm:1440, poles:4, label:"2.2kW · 5.1A" },
+  { id:3, kw:3.7,  amp:8.0, volt:380, hz:50, rpm:1440, poles:4, label:"3.7kW · 8.0A" }
+];
+
+// ==================== DATA: COMPREHENSIVE FAULT DATABASE (5 BRANDS) ====================
+const FAULTS_DB = {"mitsu": [{"code": "E.OC1", "name": "Quá dòng khi tăng tốc", "cat": "oc", "sev": "high", "reset": "Nhấn STOP/RESET sau khi xử lý", "when": "Dòng ngõ ra vượt quá ~200% dòng định mức biến tần trong giai đoạn động cơ đang tăng tốc.", "causes": ["Thời gian tăng tốc Pr.7 cài quá ngắn so với quán tính tải (băng tải nặng, quạt lớn, máy nghiền).", "Cơ khí bị kẹt, bạc đạn bó cứng hoặc phanh điện từ motor chưa nhả hết khi khởi động.", "Ngắn mạch giữa các pha ngõ ra U-V-W hoặc chạm vỏ (chạm đất) ở dây cáp / cuộn dây động cơ.", "Mức bù mô-men khởi động Pr.0 (Torque Boost) đặt quá cao làm bão hòa từ thông động cơ.", "Hỏng module công suất IGBT hoặc mạch dò dòng bên trong biến tần."], "steps": ["Ngắt nguồn CB, chờ đèn CHARGE tắt hẳn (5–10 phút), quay tay thử trục động cơ và cơ cấu truyền động xem có bị kẹt cơ khí hay bó phanh không.", "Tháo rời 3 dây motor tại cọc U-V-W trên biến tần. Cấp nguồn lại và bấm RUN không tải (lên 20–30Hz): nếu vẫn báo E.OC1 ngay lập tức thì biến tần đã lỗi phần cứng IGBT/mạch đo dòng.", "Nếu chạy không tải bình thường, dùng đồng hồ đo thông mạch/điện trở 3 pha cuộn dây motor (U-V, V-W, W-U phải cân bằng) và đo cách điện từng pha ra vỏ đất (yêu cầu ≥ 5 MΩ ở thang 500V).", "Đấu lại dây, tăng dần thời gian tăng tốc Pr.7 (ví dụ từ 5s lên 10–15s) và giảm nhẹ Pr.0 (Torque Boost) về mức 2–4%.", "Nếu động cơ đang quay trớn trước khi bấm RUN, bật chức năng dò tốc độ (Pr.57) thay vì khởi động ép từ 0Hz."], "params": ["Pr.7 (ACC)", "Pr.0 (Torque Boost)", "Pr.22 (Stall Prev)", "Pr.9 (Dòng nhiệt)"]}, {"code": "E.OC2", "name": "Quá dòng khi chạy tốc độ không đổi", "cat": "oc", "sev": "high", "reset": "Nhấn STOP/RESET sau khi xử lý", "when": "Dòng ngõ ra tăng vọt vượt ~200% khi động cơ đang chạy ổn định ở một tần số cố định.", "causes": ["Tải cơ khí thay đổi đột ngột hoặc bị sốc tải (vật lạ kẹt vào trục vít, máy cắt ăn phôi quá dày).", "Cáp motor bị lỏng cốt, đánh lửa hoặc chập chờn cách điện khi rung động.", "Nguồn điện đầu vào sụt áp đột ngột khiến dòng động cơ tăng vọt để giữ mô-men.", "Công suất biến tần nhỏ hơn công suất thực tế của tải."], "steps": ["Kiểm tra ngay cơ cấu máy xem có hiện tượng kẹt sản phẩm, sốc tải hoặc thiếu dầu bôi trơn làm tải tăng bất thường không.", "Siết chặt lại toàn bộ đầu cốt tại cọc U-V-W của biến tần, contactor trung gian (nếu có) và hộp cực đấu dây motor.", "Dùng ampe kìm đo dòng thực tế 3 pha U-V-W khi đang có tải, đối chiếu với dòng định mức ghi trên tem động cơ và tem biến tần.", "Kiểm tra điện áp 3 pha R-S-T lúc tải nặng xem có bị tụt dưới 340V (với hệ 380V) không.", "Kiểm tra giới hạn chống quá dòng Pr.22 (mặc định 150%) để biến tần tự giảm tần số bảo vệ thay vì ngắt đột ngột."], "params": ["Pr.22 (Stall Level)", "Pr.9 (Dòng nhiệt)", "Pr.19 (Áp cơ sở)"]}, {"code": "E.OC3", "name": "Quá dòng khi giảm tốc hoặc dừng", "cat": "oc", "sev": "high", "reset": "Nhấn STOP/RESET sau khi xử lý", "when": "Xảy ra quá dòng tức thời khi nhấn STOP hoặc khi tần số đang giảm nhanh.", "causes": ["Thời gian giảm tốc Pr.8 đặt quá ngắn khiến động cơ phát dòng hãm tái sinh lớn.", "Phanh cơ khí đóng sớm hơn thời điểm biến tần ngắt xuất xung.", "Ngắn mạch cáp/cuộn dây động cơ khi quá áp xả làm đánh thủng cách điện yếu."], "steps": ["Tăng thời gian giảm tốc Pr.8 lên gấp đôi (ví dụ từ 3s lên 8–15s) rồi chạy thử.", "Nếu máy không cần dừng gấp (quạt gió, máy mài, máy ly tâm), chuyển chế độ dừng sang dừng tự do (Coast to Stop) bằng Pr.250.", "Kiểm tra mạch điều khiển phanh cơ (nếu có) đảm bảo phanh chỉ đóng sau khi tần số xuống sát 0Hz hoặc khi lệnh RUN đã ngắt hẳn.", "Đo kiểm tra lại cách điện dây cáp và cuộn dây motor ra vỏ."], "params": ["Pr.8 (DEC)", "Pr.250 (Kiểu dừng)", "Pr.10 (Tần số hãm DC)"]}, {"code": "E.OV1 / E.OV2", "name": "Quá áp DC Bus khi tăng tốc hoặc chạy ổn định", "cat": "ov", "sev": "med", "reset": "Nhấn STOP/RESET sau khi ổn áp", "when": "Điện áp thanh cái DC Bus vượt ngưỡng bảo vệ (~400VDC với hệ 220V hoặc ~800VDC với hệ 380V) lúc tăng tốc (E.OV1) hoặc đang chạy đều (E.OV2).", "causes": ["Điện áp lưới đầu vào R-S-T quá cao (vượt 440V với hệ 380V) hoặc bị xung áp do đóng cắt tụ bù cosφ trong xưởng.", "Tải kéo ngược động cơ quay nhanh hơn tốc độ đồng bộ (cẩu trục hạ hàng, băng tải dốc xuống) biến motor thành máy phát.", "Tăng tốc quá nhanh trên tải đàn hồi gây dao động tốc độ ngược."], "steps": ["Dùng đồng hồ True RMS đo điện áp 3 pha đầu vào R-S-T (và kiểm tra màn hình giám sát DC Bus trên biến tần). Nếu vượt 420–440V, kiểm tra lại nấc máy biến áp hoặc tủ tụ bù nhà xưởng.", "Nếu trong xưởng có tủ tụ bù đóng cắt gây nhiễu xung áp, lắp thêm cuộn kháng xoay chiều AC Reactor phía đầu vào R-S-T.", "Với tải kéo ngược (hạ tải, xả cuộn), bắt buộc lắp thêm điện trở xả (Braking Resistor) vào chân P/+ và PR, sau đó khai báo Pr.30 và Pr.70.", "Tăng thời gian tăng tốc Pr.7 để giảm dao động khi khởi động."], "params": ["Pr.7 (ACC)", "Pr.30 (Chế độ xả)", "Pr.70 (Tỷ lệ xả %)", "Pr.22"]}, {"code": "E.OV3", "name": "Quá áp tái tạo khi giảm tốc hoặc dừng", "cat": "ov", "sev": "med", "reset": "Nhấn STOP/RESET sau khi DC Bus giảm", "when": "Lỗi phổ biến nhất khi nhấn STOP trên tải có quán tính lớn: năng lượng cơ năng trả ngược qua IGBT làm điện áp tụ DC Bus vọt quá giới hạn.", "causes": ["Thời gian giảm tốc Pr.8 cài quá ngắn so với đà quay của tải.", "Tải quán tính lớn (quạt ly tâm, máy ly tâm, bánh đà, trục cán) nhưng không lắp điện trở xả.", "Điện trở xả đã lắp nhưng bị đứt dây, cháy điện trở hoặc hỏng transistor xả bên trong biến tần."], "steps": ["Tăng thời gian giảm tốc Pr.8 (ví dụ tăng lên 15s, 20s hoặc 30s tùy độ nặng của bánh đà).", "Nếu ứng dụng không cần dừng hãm gấp, đổi sang chế độ dừng tự do (Coast to Stop) để ngắt xuất xung ngay khi bấm STOP.", "Nếu bắt buộc phải dừng nhanh: lắp điện trở xả đúng trị số Ohm và công suất Watt theo catalog FR-D700 vào chân P/+ và PR.", "Nếu đã có điện trở xả: ngắt nguồn, chờ xả tụ, tháo 1 đầu dây điện trở ra đo điện trở xem có bị đứt (∞ Ω) không."], "params": ["Pr.8 (DEC)", "Pr.250 (Dừng tự do)", "Pr.30", "Pr.70"]}, {"code": "E.THM", "name": "Quá tải nhiệt động cơ (Rơ-le nhiệt điện tử)", "cat": "ol", "sev": "med", "reset": "Chờ nguội motor rồi nhấn STOP/RESET", "when": "Bộ đếm nhiệt điện tử tích lũy vượt 100% do dòng chạy thực tế lớn hơn giá trị dòng định mức Pr.9 trong thời gian kéo dài.", "causes": ["Thông số bảo vệ dòng nhiệt Pr.9 cài thấp hơn dòng thực tế ghi trên tem động cơ.", "Động cơ chạy quá tải liên tục hoặc tải cơ khí bị nặng (bạc đạn khô mỡ, dây curoa quá căng).", "Chạy động cơ ở tần số quá thấp (< 20Hz) thời gian dài làm cánh quạt đuôi motor quay chậm, tản nhiệt kém (đặc tính suy giảm dòng ở tần số thấp).", "Mất 1 pha hoặc điện áp 3 pha ra động cơ bị lệch làm 1 cuộn dây nóng quá mức."], "steps": ["Kiểm tra vỏ động cơ bằng tay/súng đo nhiệt xem motor có thật sự nóng bất thường không.", "Mở khóa thông số bằng Pr.160 = 0, kiểm tra lại Pr.9 xem đã nhập đúng 100% dòng định mức (A) trên tem vàng động cơ chưa.", "Kẹp ampe kìm đo dòng 3 pha U-V-W khi chạy có tải. Nếu dòng thực tế vượt dòng tem, cần giảm tải cơ khí hoặc kiểm tra bạc đạn/hộp số.", "Nếu motor phải chạy chậm (< 20Hz) liên tục, lắp thêm quạt làm mát cưỡng bức (quạt đuôi chạy điện riêng 220V) và chỉnh lại Pr.71 cho đúng loại động cơ."], "params": ["Pr.160 = 0 (Mở khóa)", "Pr.9 (Dòng nhiệt A)", "Pr.71 (Loại motor)", "Pr.80 (kW)"]}, {"code": "E.THT", "name": "Quá tải biến tần", "cat": "ol", "sev": "med", "reset": "Chờ nguội rồi nhấn STOP/RESET", "when": "Dòng ngõ ra vượt quá 150% dòng định mức của chính biến tần quá 60 giây (hoặc 200% quá 0.5 giây).", "causes": ["Chọn công suất biến tần nhỏ hơn động cơ hoặc dùng biến tần tải nhẹ cho tải nặng (máy nghiền, máy ép).", "Chu kỳ khởi động – dừng quá dày đặc trong thời gian ngắn.", "Mức bù mô-men Pr.0 quá lớn làm dòng chạy ở tần số thấp luôn cao."], "steps": ["So sánh dòng định mức ghi trên nhãn hông biến tần với dòng thực tế kẹp ampe khi máy mang tải cực đại.", "Tăng thời gian tăng tốc Pr.7 để giảm dòng đỉnh mỗi lần khởi động và giảm Pr.0 nếu đang đặt cao (> 6%).", "Giảm tải làm việc hoặc nâng cấp lên biến tần có cấp công suất lớn hơn 1 bậc nếu dòng thường xuyên vượt 110% dòng biến tần."], "params": ["Pr.7 (ACC)", "Pr.0 (Torque Boost)", "Pr.72 (Tần số sóng mang)"]}, {"code": "E.FIN", "name": "Quá nhiệt bộ tản nhiệt biến tần", "cat": "ol", "sev": "med", "reset": "Chờ nguội rồi nhấn STOP/RESET", "when": "Nhiệt độ cánh nhôm tản nhiệt IGBT vượt ngưỡng cho phép (thường > 85–95°C).", "causes": ["Quạt làm mát gắn trên thân biến tần bị kẹt bụi, quay yếu hoặc chết hẳn.", "Lưới lọc bụi cửa tủ điện bị bít kín hoặc quạt hút tủ điện không chạy làm nhiệt độ trong tủ > 50°C.", "Tần số đóng cắt sóng mang (Pr.72) đặt quá cao làm IGBT phát nhiệt lớn.", "Biến tần lắp quá sát thiết bị sinh nhiệt khác không đủ khe hở đối lưu."], "steps": ["Kiểm tra ngay quạt làm mát của biến tần xem có quay mạnh không; vệ sinh sạch bụi dầu bám trên cánh nhôm tản nhiệt bằng khí nén khô.", "Kiểm tra quạt thông gió và vệ sinh lưới lọc bụi của tủ điện. Nếu nhiệt độ môi trường quá nóng, bổ sung quạt hút tủ.", "Hạ tần số sóng mang Pr.72 xuống mức thấp hơn (ví dụ từ 10–14.5kHz hạ xuống 2–4kHz) để giảm nhiệt sinh ra trên IGBT.", "Chờ biến tần nguội hoàn toàn (~10–15 phút) rồi nhấn STOP/RESET."], "params": ["Pr.72 (PWM Carrier)", "Pr.244 (Chế độ quạt làm mát)"]}, {"code": "E.UVT", "name": "Thấp áp nguồn (Sụt áp DC Bus)", "cat": "ov", "sev": "med", "reset": "Tự xóa khi nguồn ổn định hoặc RESET", "when": "Điện áp nguồn đầu vào tụt thấp hơn ngưỡng (~300VAC với hệ 380V hoặc ~160VAC với hệ 220V) trong thời gian dài hơn ~15ms.", "causes": ["Mất điện lưới tạm thời, sụt áp khi máy công suất lớn cùng nhánh khởi động trực tiếp.", "Lỏng tiếp điểm aptomat (CB), contactor đầu vào bị cháy rỗ tiếp điểm hoặc đứt 1 pha nguồn.", "Dây nguồn cấp vào biến tần tiết diện quá nhỏ gây sụt áp trên đường dây.", "Hỏng rơ-le nạp tụ (Inrush Relay) hoặc điện trở nạp bên trong biến tần."], "steps": ["Đo điện áp 3 pha R-S-T ngay tại cọc đầu vào biến tần cả khi không tải lẫn lúc đang chạy tải nặng (chuẩn 380V ± 10%).", "Kiểm tra và siết chặt toàn bộ đầu cốt từ CB tổng, contactor đầu vào tới cọc R-S-T.", "Kiểm tra cầu nối (Jumper) giữa chân P/+ và P1 xem có bị lỏng hay rơi mất không (nếu không dùng cuộn kháng DC).", "Nếu điện áp đầu vào R-S-T đủ 380V cân bằng nhưng màn hình giám sát DC Bus tụt dưới 450VDC hoặc có tiếng tạch bất thường: rơ-le nạp hoặc tụ DC Bus đã suy giảm, cần kiểm tra phần cứng."], "params": ["Pr.57 (Khởi động lại sau mất điện)", "Giám sát DC Bus"]}, {"code": "E.GF", "name": "Lỗi chạm đất ngõ ra (Ground Fault)", "cat": "ph", "sev": "high", "reset": "Ngắt nguồn kiểm tra cách điện trước khi RESET", "when": "Phát hiện dòng rò xuống đất lớn tại phía ngõ ra biến tần (U-V-W).", "causes": ["Cuộn dây động cơ bị ẩm nước, dầu thấm hoặc cháy thủng lớp sơn cách điện chạm ra vỏ sắt.", "Cáp động lực chạy trong máng cáp bị chuột cắn, trầy xước vỏ chạm vào vỏ tủ hoặc khung máy.", "Cáp motor quá dài (> 50–100m) sinh dòng rò điện dung ký sinh lớn khi tần số sóng mang cao."], "steps": ["CẢNH BÁO AN TOÀN: Không cố bấm RESET chạy lại nhiều lần vì có thể gây nổ IGBT ngay lập tức.", "Ngắt CB nguồn, chờ 5 phút, tháo 3 dây U-V-W khỏi biến tần.", "Dùng đồng hồ đo cách điện (Megohmmeter 500VDC) đo lần lượt từng dây U, V, W với dây tiếp địa PE / vỏ motor. Giá trị đạt chuẩn phải ≥ 5 MΩ (nếu < 1 MΩ là bị chạm đất/ẩm cuộn dây).", "Tách riêng cáp và hộp cực motor để xác định chạm ở dây dẫn hay cháy cách điện bên trong motor.", "Nếu cách điện tốt nhưng cáp rất dài, hạ tần số sóng mang Pr.72 xuống 2kHz để giảm dòng rò điện dung."], "params": ["Pr.249 (Bật/tắt phát hiện chạm đất)", "Pr.72 (Sóng mang)"]}, {"code": "E.LF", "name": "Mất pha ngõ ra (Output Phase Loss)", "cat": "ph", "sev": "high", "reset": "Kiểm tra dây motor rồi nhấn STOP/RESET", "when": "Một trong 3 pha ngõ ra U, V hoặc W bị hở mạch, không có dòng chạy qua.", "causes": ["Đứt dây cáp nối từ biến tần ra động cơ hoặc tuột/lỏng đầu cốt tại hộp cực motor.", "Contactor lắp giữa biến tần và motor bị cháy 1 tiếp điểm hoặc không đóng.", "Cuộn dây một pha của động cơ bị đứt ngầm bên trong.", "Đang chạy thử không đấu động cơ hoặc đấu động cơ công suất quá nhỏ (< 10% công suất biến tần)."], "steps": ["Ngắt nguồn, kiểm tra toàn bộ đầu nối từ cọc U-V-W qua domino trung gian tới hộp cực động cơ, siết lại các ốc bị lỏng.", "Dùng đồng hồ VOM thang đo Ohm đo 3 cặp dây U-V, V-W, W-U. Ba giá trị phải gần như bằng nhau; nếu cặp nào báo ∞ Ω thì pha đó bị đứt dây hoặc đứt cuộn dây motor.", "Nếu đang test biến tần trên bàn mà không đấu motor (hoặc motor thử quá bé), tạm thời kiểm tra thông số Pr.251 (đặt = 0 để tắt giám sát mất pha ngõ ra khi test, lắp tủ thật nhớ bật lại = 1)."], "params": ["Pr.251 (Giám sát mất pha ra)"]}, {"code": "E.ILF", "name": "Mất pha đầu vào (Input Phase Loss)", "cat": "ph", "sev": "high", "reset": "Khắc phục nguồn 3 pha rồi cấp lại", "when": "Một pha trong nguồn 3 pha R-S-T bị mất liên tục trên 1 giây khiến điện áp DC Bus gợn sóng mạnh.", "causes": ["Cháy 1 cầu chì, nhảy/hỏng 1 cực aptomat hoặc lỏng dây pha ở cọc R, S hoặc T.", "Lệch áp 3 pha lưới điện quá lớn (> 5%).", "Đấu nhầm nguồn 1 pha 220V vào biến tần 3 pha 380V."], "steps": ["Đo điện áp dây lần lượt 3 cặp R-S, S-T, T-R ngay tại cọc biến tần (đều phải đạt ~380V và chênh lệch giữa các pha < 3%).", "Kiểm tra cầu chì, aptomat đầu nguồn và siết lại các cọc R-S-T.", "Kiểm tra cầu diode chỉnh lưu đầu vào nếu điện áp R-S-T chuẩn nhưng biến tần vẫn báo E.ILF liên tục."], "params": ["Pr.872 (Bảo vệ mất pha vào)"]}, {"code": "E.PE / E.CPU", "name": "Lỗi bộ nhớ thông số (EEPROM) hoặc vi xử lý CPU", "cat": "hw", "sev": "high", "reset": "Ngắt nguồn hoàn toàn rồi cấp lại", "when": "Xảy ra lỗi ghi/đọc bộ nhớ tham số nội bộ hoặc nhiễu nặng treo vi xử lý.", "causes": ["Nhiễu điện từ cực mạnh từ máy hàn, contactor không gắn mạch dập hồ quang RC gần tủ biến tần.", "Ghi thay đổi thông số liên tục qua truyền thông RS485 vượt quá tuổi thọ ghi EEPROM (100.000 lần).", "Hỏng bo mạch điều khiển (Control Board) hoặc nguồn cấp 5V/24V nội bộ chập chờn."], "steps": ["Ngắt hoàn toàn nguồn điện biến tần chờ màn hình tắt hẳn (5 phút) rồi cấp nguồn lại.", "Kiểm tra nối đất PE vỏ tủ và tách dây tín hiệu điều khiển ra xa dây động lực để chống nhiễu.", "Thử khôi phục mặc định nhà máy (ALLC = 1). Nếu lỗi E.PE hoặc E.CPU xuất hiện lại ngay khi cấp nguồn, cần thay bo điều khiển hoặc gửi trung tâm sửa chữa."], "params": ["ALLC (Reset gốc)"]}], "delta": [{"code": "ocA", "name": "Quá dòng khi tăng tốc", "cat": "oc", "sev": "high", "reset": "Nhấn STOP/RESET sau khi xử lý", "when": "Dòng ngõ ra vượt quá ~200–240% dòng định mức biến tần trong lúc tăng tốc.", "causes": ["Thời gian tăng tốc P01.12 cài quá ngắn cho tải quán tính lớn.", "Cơ khí bị kẹt, tải quá nặng hoặc công suất biến tần nhỏ hơn motor.", "Ngắn mạch pha ngõ ra U-V-W hoặc chạm vỏ động cơ.", "Thông số động cơ nhóm P05 cài sai hoặc bù mô-men P07.26 đặt quá cao."], "steps": ["Ngắt nguồn, chờ xả tụ, kiểm tra quay tay trục tải xem có kẹt cơ khí không.", "Tháo 3 dây U-V-W khỏi biến tần, cấp nguồn chạy thử không tải: nếu vẫn báo ocA là hỏng module IGBT hoặc cảm biến dòng.", "Đo điện trở 3 cuộn dây motor và đo cách điện từng pha ra vỏ đất (≥ 5 MΩ).", "Kiểm tra lại toàn bộ nhóm thông số motor (P05.01 dòng A, P05.02 kW, P05.03 RPM, P05.04 cực) cho khớp tem vàng.", "Tăng thời gian tăng tốc P01.12 (ví dụ lên 10–15s) và giảm nhẹ bù mô-men nếu đang bật."], "params": ["P01.12 (ACC)", "P05.01 (Dòng motor)", "P05.02 (kW)", "P07.26 (Torque Boost)"]}, {"code": "ocd", "name": "Quá dòng khi giảm tốc", "cat": "oc", "sev": "high", "reset": "Nhấn STOP/RESET sau khi xử lý", "when": "Dòng ngõ ra tăng đột biến vượt ngưỡng bảo vệ khi động cơ đang giảm tốc độ.", "causes": ["Thời gian giảm tốc P01.13 quá ngắn khiến dòng hãm tái sinh tăng cao.", "Chập chờn dây cáp hoặc cách điện động cơ yếu.", "Phanh cơ đóng kẹt trước khi biến tần dừng hẳn."], "steps": ["Tăng thời gian giảm tốc P01.13 lên cao hơn (ví dụ 10–20s).", "Nếu tải có quán tính lớn và không yêu cầu dừng chính xác vị trí, chuyển P00.22 = 1 (Dừng tự do - Coast to stop).", "Kiểm tra cáp motor và cách điện cuộn dây; nếu cần dừng gấp bắt buộc lắp điện trở xả vào chân +1/B1 và B2."], "params": ["P01.13 (DEC)", "P00.22 (Kiểu dừng)", "P06.04 (Chống quá áp)"]}, {"code": "ocn", "name": "Quá dòng khi chạy tốc độ không đổi", "cat": "oc", "sev": "high", "reset": "Nhấn STOP/RESET sau khi xử lý", "when": "Xảy ra quá dòng tức thời khi động cơ đang vận hành ổn định.", "causes": ["Sốc tải đột ngột hoặc kẹt vật liệu trong máy công tác.", "Lỏng tiếp điểm domino / contactor ngõ ra gây đánh tia lửa và mất cân bằng dòng.", "Hỏng cách điện motor khi chạy nóng lên."], "steps": ["Kiểm tra tải cơ khí và nguyên nhân gây sốc tải đột ngột.", "Siết chặt đầu cốt U-V-W và hộp cực motor; kiểm tra công tắc tơ đầu ra nếu có.", "Đo kẹp dòng 3 pha lúc chạy có tải, kiểm tra điện áp lưới R-S-T có bị sụt áp đột ngột không."], "params": ["P05.01 (Dòng motor)", "P06.03 (Ngưỡng Stall chạy)"]}, {"code": "ocS", "name": "Quá dòng khi đang dừng (Short-circuit / Hardware OC)", "cat": "hw", "sev": "high", "reset": "Ngắt nguồn hoàn toàn kiểm tra phần cứng", "when": "Mạch phát hiện quá dòng báo lỗi ngay cả khi biến tần đang ở trạng thái STOP chưa chạy.", "causes": ["Ngắn mạch cứng ở ngõ ra hoặc nổ/chập module IGBT.", "Lỗi mạch cảm biến dòng (CT/Hall) hoặc bo công suất bên trong biến tần.", "Nhiễu xung cực mạnh ảnh hưởng bo điều khiển."], "steps": ["Ngắt CB nguồn ngay lập tức, chờ tụ xả hết (< 30VDC).", "Tháo rời toàn bộ dây motor ở cọc U-V-W, cấp nguồn lại (chưa bấm RUN): nếu vẫn báo ocS thì phần cứng IGBT hoặc mạch đọc dòng của biến tần đã hỏng.", "Dùng đồng hồ thang đo Diode kiểm tra 6 nhánh IGBT (P/+ và N/- với từng chân U, V, W). Nếu thông mạch 0 Ω là đã chết IGBT, không cấp nguồn lại nữa."], "params": ["Kiểm tra IGBT / Bo công suất"]}, {"code": "ovA / ovn", "name": "Quá áp DC Bus khi tăng tốc hoặc chạy ổn định", "cat": "ov", "sev": "med", "reset": "Nhấn STOP/RESET khi áp về chuẩn", "when": "Điện áp DC Bus vượt ~820VDC (hệ 380V) hoặc ~410VDC (hệ 220V) khi tăng tốc (ovA) hoặc chạy đều (ovn).", "causes": ["Điện áp lưới cấp vào vượt ngưỡng danh định (> 440VAC).", "Nhiễu xung áp từ tụ bù công suất phản kháng hoặc tải cảm lớn đóng cắt gần đó.", "Tải ngoại lực kéo trục motor quay nhanh hơn tốc độ đặt."], "steps": ["Đo điện áp nguồn 3 pha R/L1 - S/L2 - T/L3 và kiểm tra hiển thị DC Bus (bấm MODE xem mục u) trên mặt MS300.", "Nếu điện áp lưới cao hoặc dao động mạnh, lắp thêm cuộn kháng đầu vào AC Reactor.", "Với tải có xu hướng bị kéo trớn nhanh hơn tốc độ đặt, lắp điện trở xả vào chân B1-B2."], "params": ["P01.12 (ACC)", "P06.01 (Ngưỡng chống quá áp)"]}, {"code": "ovd", "name": "Quá áp DC Bus khi giảm tốc", "cat": "ov", "sev": "med", "reset": "Nhấn STOP/RESET sau khi DC Bus giảm", "when": "Năng lượng hãm tái sinh từ tải quán tính đẩy điện áp DC Bus vượt giới hạn trong lúc giảm tốc.", "causes": ["Thời gian giảm tốc P01.13 cài quá ngắn so với quán tính tải.", "Tải bánh đà / quạt ly tâm nặng nhưng chưa lắp điện trở xả.", "Đứt điện trở xả hoặc chức năng chống quá áp P06.01 bị tắt."], "steps": ["Tăng thời gian giảm tốc P01.13 (ví dụ tăng từ 5s lên 15–30s).", "Nếu không cần hãm nhanh, đặt P00.22 = 1 (Dừng tự do - Coast to Stop) để triệt tiêu hoàn toàn năng lượng trả ngược.", "Bật chức năng ngăn chặn quá áp P06.01 (để giá trị chuẩn ~760V cho hệ 380V) để biến tần tự kéo dài thời gian giảm tốc khi DC Bus dâng cao.", "Nếu yêu cầu dừng gấp bắt buộc, lắp điện trở xả đúng thông số vào cọc +1/B1 và B2 rồi tắt chống quá áp theo hướng dẫn."], "params": ["P01.13 (DEC)", "P00.22 (Dừng tự do)", "P06.01 (Over-voltage Stall)"]}, {"code": "LvA / Lvd / Lvn", "name": "Thấp áp DC Bus (Sụt áp nguồn)", "cat": "ov", "sev": "med", "reset": "Tự xóa khi áp nguồn đủ hoặc RESET", "when": "Điện áp DC Bus tụt thấp hơn ngưỡng P06.00 khi tăng tốc (LvA), giảm tốc (Lvd) hoặc chạy ổn định (Lvn).", "causes": ["Điện áp lưới sụt mạnh hoặc mất điện thoáng qua.", "Mất 1 pha nguồn đầu vào, lỏng dây đấu R-S-T hoặc tiếp điểm CB/contactor bị đánh lửa.", "Tụ điện DC Bus bị khô/lão hóa sau nhiều năm sử dụng khiến điện áp tụt sâu khi có tải."], "steps": ["Đo điện áp 3 pha R-S-T lúc biến tần đang khởi động tải. Nếu tụt dưới 330VAC cần kiểm tra lại nguồn cấp và tiết diện dây nguồn.", "Siết chặt tất cả đầu cốt CB, khởi động từ nguồn và cầu đấu R/L1, S/L2, T/L3.", "Kiểm tra thông số mức ngưỡng thấp áp P06.00 xem có bị cài cao bất thường không.", "Nếu áp đầu vào chuẩn 380V mà màn hình DC Bus (chữ u) tụt sâu dưới 450VDC khi có tải, kiểm tra tụ DC Bus và rơ-le nạp."], "params": ["P06.00 (Mức thấp áp)", "P07.07 (Chạy lại sau mất điện)"]}, {"code": "oL", "name": "Quá tải biến tần (Inverter Overload)", "cat": "ol", "sev": "med", "reset": "Chờ nguội rồi nhấn STOP/RESET", "when": "Dòng ngõ ra vượt quá 150% dòng định mức biến tần liên tục trong 60 giây (chế độ tải nặng) hoặc 120% (tải thường).", "causes": ["Tải cơ khí quá nặng vượt khả năng chịu tải của biến tần.", "Cài đặt sai chế độ tải thường / tải nặng (P00.16) hoặc chọn biến tần thiếu công suất.", "Thời gian tăng tốc P01.12 quá ngắn lặp đi lặp lại."], "steps": ["Kiểm tra cơ cấu cơ khí xem có kẹt, ma sát lớn hay quá tải sản phẩm không.", "Đo dòng thực tế bằng ampe kìm và so sánh với dòng định mức trên tem biến tần.", "Tăng thời gian tăng tốc P01.12 và giảm nhẹ tần số đóng cắt P00.17 xuống 4kHz để tăng khả năng chịu dòng cho IGBT.", "Nếu dòng vận hành thường xuyên vượt dòng định mức biến tần, cần nâng cấp biến tần công suất lớn hơn."], "params": ["P00.16 (Chế độ tải)", "P00.17 (PWM Carrier)", "P01.12 (ACC)"]}, {"code": "EoL1", "name": "Quá tải nhiệt động cơ (Electronic Thermal Relay 1)", "cat": "ol", "sev": "med", "reset": "Chờ nguội motor rồi nhấn STOP/RESET", "when": "Rơ-le nhiệt điện tử tính toán nhiệt độ động cơ vượt 100% dựa trên dòng cài đặt P05.01.", "causes": ["Dòng định mức P05.01 cài thấp hơn dòng ghi trên tem động cơ.", "Động cơ bị quá tải thật sự hoặc chạy quá chậm lâu ngày làm quạt làm mát trục motor kém hiệu quả.", "Thông số chọn loại rơ-le nhiệt P06.13 chưa phù hợp với loại motor."], "steps": ["Kiểm tra nhiệt độ vỏ động cơ thực tế; nếu nóng rát tay cần dừng kiểm tra ngay tải cơ khí và bạc đạn.", "Đối chiếu tem vàng động cơ và cài chuẩn lại P05.01 (Dòng A), P05.02 (kW), P05.03 (RPM), P05.04 (Số cực).", "Kiểm tra P06.13 (0: motor có quạt riêng, 1: motor chuẩn tự làm mát, 2: tắt bảo vệ — chỉ tắt khi đã có rơ-le nhiệt rời ngoài tủ)."], "params": ["P05.01 (Dòng motor A)", "P06.13 (Chọn rơ-le nhiệt)", "P06.14 (Thời gian nhiệt)"]}, {"code": "oH1", "name": "Quá nhiệt tản nhiệt IGBT", "cat": "ol", "sev": "med", "reset": "Chờ nguội xuống ngưỡng rồi RESET", "when": "Cảm biến nhiệt trên khối tản nhiệt IGBT vượt mức bảo vệ.", "causes": ["Quạt làm mát biến tần bị kẹt bụi, cháy quạt hoặc dây cắm quạt lỏng.", "Cánh nhôm tản nhiệt bít đầy bụi bẩn, dầu mỡ hoặc tủ điện quá kín không thoát nhiệt.", "Tần số sóng mang P00.17 cài quá cao (12–15kHz)."], "steps": ["Kiểm tra quạt biến tần có quay không; tháo vệ sinh bụi bám trên cánh tản nhiệt và cửa gió tủ điện.", "Hạ tần số đóng cắt P00.17 xuống 4–6kHz để giảm tỏa nhiệt.", "Đảm bảo nhiệt độ trong tủ điện không vượt quá 45–50°C; lắp thêm quạt hút gió tủ nếu cần."], "params": ["P00.17 (Tần số sóng mang)", "P07.19 (Điều khiển quạt)"]}, {"code": "GFF", "name": "Lỗi chạm đất (Ground Fault)", "cat": "ph", "sev": "high", "reset": "Kiểm tra cách điện rồi mới RESET", "when": "Dòng rò xuống đất ở ngõ ra vượt quá 50% dòng định mức biến tần.", "causes": ["Cuộn dây động cơ bị ẩm nước hoặc cháy chạm vỏ.", "Cáp động lực bị trầy xước chạm khung máy hoặc đầu cốt chạm vỏ hộp cực.", "Hỏng một nhánh IGBT bên trong biến tần."], "steps": ["Ngắt CB nguồn, chờ tụ xả hết, tuyệt đối không bấm chạy cố.", "Tháo 3 dây U-V-W khỏi biến tần rồi cấp nguồn bấm RUN không tải: nếu vẫn báo GFF thì biến tần hỏng phần cứng.", "Dùng Megohmmeter 500V đo cách điện từng dây U, V, W xuống vỏ đất (đạt ≥ 5 MΩ). Sấy hoặc quấn lại động cơ nếu cách điện thấp.", "Kiểm tra lại hộp cực motor và dọc tuyến dây cáp xem có nước đọng hay tróc vỏ không."], "params": ["P06.52 (Cài đặt bảo vệ chạm đất)", "P00.17 (Hạ sóng mang)"]}, {"code": "PHL", "name": "Mất pha nguồn đầu vào (Phase Loss)", "cat": "ph", "sev": "high", "reset": "Khắc phục nguồn 3 pha rồi RESET", "when": "Mất 1 pha nguồn cấp R/L1, S/L2, T/L3 hoặc độ lệch áp 3 pha quá lớn khiến DC Bus gợn sóng.", "causes": ["Đứt cầu chì, hỏng 1 pha CB tổng hoặc dây nguồn bị tuột lỏng.", "Điện áp 3 pha nhà xưởng mất cân bằng nghiêm trọng.", "Cấp nguồn 1 pha cho biến tần 3 pha 380V."], "steps": ["Đo điện áp 3 cặp dây R-S, S-T, T-R ngay tại cọc biến tần (phải đều ~380V, lệch < 3%).", "Kiểm tra và siết chặt tất cả đầu nối từ CB tổng đến cọc đầu vào biến tần.", "Nếu điện áp đầu vào đã chuẩn mà vẫn báo PHL liên tục, kiểm tra cầu chỉnh lưu diode đầu vào của biến tần."], "params": ["P06.53 (Xử lý mất pha vào)"]}, {"code": "oPL", "name": "Mất pha ngõ ra (Output Phase Loss)", "cat": "ph", "sev": "high", "reset": "Siết lại dây motor rồi RESET", "when": "Phát hiện 1 pha ngõ ra U, V hoặc W bị hở mạch trong khi chạy.", "causes": ["Lỏng hoặc đứt dây nối từ cọc U-V-W ra động cơ.", "Contactor ngõ ra cháy tiếp điểm 1 pha.", "Cháy đứt 1 cuộn dây bên trong động cơ hoặc chạy thử không gắn tải."], "steps": ["Ngắt nguồn, kiểm tra siết chặt đầu cốt U-V-W trên biến tần và trong hộp cực motor.", "Đo điện trở 3 cặp dây motor (U-V, V-W, W-U) đảm bảo 3 pha cân bằng không hở mạch.", "Kiểm tra thông số giám sát mất pha ngõ ra P06.45 nếu đang thử nghiệm không tải."], "params": ["P06.45 (Giám sát mất pha ra)"]}, {"code": "Cd1 / Cd2 / Cd3", "name": "Lỗi cảm biến dòng pha U / V / W", "cat": "hw", "sev": "high", "reset": "Ngắt nguồn cấp lại, nếu còn phải sửa phần cứng", "when": "Mạch tự kiểm tra khi khởi động phát hiện tín hiệu cảm biến dòng pha U (Cd1), V (Cd2) hoặc W (Cd3) sai lệch.", "causes": ["Hỏng cảm biến dòng (CT) hoặc mạch khuếch đại tín hiệu trên bo công suất.", "Lỏng cáp bẹ kết nối giữa bo điều khiển và bo công suất."], "steps": ["Ngắt hoàn toàn nguồn điện chờ tắt màn hình (5 phút) rồi cấp nguồn lại.", "Nếu lỗi Cd1/Cd2/Cd3 vẫn xuất hiện ngay khi chưa chạy motor, cần gửi đơn vị sửa chữa kiểm tra mạch đo dòng và cáp nối bo."], "params": ["Phần cứng mạch đo dòng"]}], "invt": [{"code": "OC1", "name": "Quá dòng khi tăng tốc", "cat": "oc", "sev": "high", "reset": "Nhấn STOP/RST sau khi kiểm tra", "when": "Dòng ngõ ra tăng vượt ngưỡng bảo vệ trong giai đoạn khởi động/tăng tốc.", "causes": ["Thời gian tăng tốc P00.11 quá ngắn so với độ nặng của tải.", "Cơ khí kẹt, bạc đạn bó hoặc trục động cơ đang quay ngược lúc bấm chạy.", "Ngắn mạch ngõ ra U-V-W hoặc chạm vỏ cuộn dây motor.", "Bù mô-men P04.01 đặt quá cao hoặc thông số động cơ nhóm P02 nhập sai."], "steps": ["Ngắt nguồn, kiểm tra cơ cấu cơ khí và quay thử trục motor bằng tay.", "Tháo 3 dây U-V-W khỏi biến tần, chạy không tải để cô lập lỗi: nếu vẫn báo OC1 là hỏng IGBT/mạch đo dòng.", "Đo cân bằng điện trở 3 pha cuộn dây và đo cách điện ra vỏ (≥ 5 MΩ).", "Kiểm tra đúng bộ thông số động cơ P02.01 (kW) → P02.05 (A), sau đó tăng thời gian tăng tốc P00.11 (ví dụ 8–15s).", "Nếu động cơ hay bị quay trớn trước khi khởi động, bật khởi động dò tốc độ ở P01.00 = 1."], "params": ["P00.11 (ACC)", "P02.01–P02.05 (Motor)", "P04.01 (Bù mô-men)", "P01.00 (Khởi động)"]}, {"code": "OC2", "name": "Quá dòng khi giảm tốc", "cat": "oc", "sev": "high", "reset": "Nhấn STOP/RST sau khi xử lý", "when": "Xảy ra quá dòng đột ngột trong lúc động cơ đang giảm tốc hoặc dừng.", "causes": ["Thời gian giảm tốc P00.12 quá ngắn trên tải quán tính lớn.", "Công suất biến tần nhỏ so với năng lượng hãm của tải.", "Chưa lắp điện trở xả hoặc phanh cơ đóng quá sớm."], "steps": ["Tăng thời gian giảm tốc P00.12 lên gấp đôi hoặc gấp ba.", "Nếu không cần dừng nhanh, chuyển chế độ dừng sang dừng tự do (Coast) bằng P01.08 = 1.", "Nếu bắt buộc dừng gấp, lắp thêm điện trở xả vào chân (+) và PB."], "params": ["P00.12 (DEC)", "P01.08 (Kiểu dừng)"]}, {"code": "OC3", "name": "Quá dòng khi chạy tốc độ không đổi", "cat": "oc", "sev": "high", "reset": "Nhấn STOP/RST sau khi xử lý", "when": "Dòng tăng đột biến khi động cơ đang chạy ở tần số ổn định.", "causes": ["Tải cơ khí tăng đột ngột (kẹt vật liệu, tải sốc).", "Nguồn cấp R-S-T bị tụt áp sâu làm dòng động cơ vọt lên.", "Lỏng đầu nối cáp motor hoặc cách điện motor suy giảm khi nóng."], "steps": ["Kiểm tra tải cơ khí và loại bỏ nguyên nhân kẹt tải đột ngột.", "Kiểm tra điện áp 3 pha R-S-T tại cọc biến tần khi chạy tải nặng.", "Siết chặt cọc U-V-W và hộp cực motor; kẹp ampe kìm kiểm tra sự cân bằng dòng 3 pha."], "params": ["P02.05 (Dòng định mức)", "P11.05 (Giới hạn dòng)"]}, {"code": "OV1 / OV2 / OV3", "name": "Quá áp DC Bus (Tăng tốc / Giảm tốc / Ổn định)", "cat": "ov", "sev": "med", "reset": "Nhấn STOP/RST khi DC Bus giảm", "when": "OV1 (lúc tăng tốc), OV2 (lúc giảm tốc — hay gặp nhất), OV3 (lúc chạy ổn định) khi áp DC Bus vượt ~800VDC (hệ 380V).", "causes": ["Thời gian giảm tốc P00.12 quá ngắn trên tải có đà quán tính lớn (gây OV2).", "Điện áp lưới 3 pha đầu vào quá cao (> 440VAC) hoặc nhiễu xung đóng cắt tụ bù.", "Tải kéo ngược làm động cơ biến thành máy phát điện.", "Điện trở xả bị đứt hoặc chưa lắp khi cần hãm nhanh."], "steps": ["Bấm phím >>/SHIFT ở màn hình chính để xem điện áp DC Bus thực tế (chuẩn ~530–560VDC với lưới 380V). Nếu > 620VDC ngay khi chưa chạy, đo lại điện áp lưới R-S-T.", "Với lỗi OV2: tăng thời gian giảm tốc P00.12 (ví dụ lên 15–30s) hoặc đổi P01.08 = 1 (Dừng tự do - Coast).", "Kiểm tra chức năng chống quá áp tự động P11.03 = 1 (bật) để biến tần tự giãn thời gian giảm tốc khi DC Bus cao.", "Với ứng dụng nâng hạ hoặc cần dừng gấp: lắp điện trở xả đúng công suất vào chân (+) và PB."], "params": ["P00.12 (DEC)", "P01.08 (Dừng tự do)", "P11.03 (Chống quá áp)"]}, {"code": "UV", "name": "Thấp áp DC Bus (Under Voltage)", "cat": "ov", "sev": "med", "reset": "Tự xóa khi nguồn đủ hoặc nhấn STOP/RST", "when": "Điện áp thanh cái DC Bus tụt thấp hơn ngưỡng tối thiểu (thường < 350VDC với hệ 380V).", "causes": ["Mất điện hoặc sụt áp lưới khi khởi động máy lớn cùng đường dây.", "Lỏng dây nguồn R-S-T, hỏng CB hoặc cháy tiếp điểm contactor cấp nguồn.", "Hỏng mạch chỉnh lưu cầu diode hoặc rơ-le nạp tụ DC Bus."], "steps": ["Đo điện áp 3 pha R-S-T ngay tại cọc nguồn biến tần (chuẩn 380V ± 10%).", "Kiểm tra, siết chặt toàn bộ đầu cốt từ aptomat tổng tới cọc R-S-T.", "Nếu nguồn R-S-T đủ 380V nhưng đèn màn hình chập chờn hoặc DC Bus tụt sâu dưới 450V, kiểm tra rơ-le nạp và tụ nguồn bên trong biến tần."], "params": ["P11.01 (Ngưỡng thấp áp)", "P01.21 (Chạy lại sau mất điện)"]}, {"code": "OL1", "name": "Quá tải động cơ (Motor Overload)", "cat": "ol", "sev": "med", "reset": "Chờ nguội motor rồi nhấn STOP/RST", "when": "Dòng chạy thực tế vượt quá dòng định mức motor cài ở P02.05 trong thời gian dài.", "causes": ["Khai báo dòng định mức P02.05 nhỏ hơn dòng thực tế ghi trên tem động cơ.", "Động cơ bị quá tải cơ khí, kẹt ổ bi hoặc chạy quá chậm lâu dài không đủ gió làm mát.", "Điện áp lưới thấp làm dòng động cơ tăng cao để kéo đủ công suất."], "steps": ["Kiểm tra nhiệt độ vỏ động cơ và đo dòng 3 pha thực tế bằng ampe kìm.", "Vào nhóm P02 kiểm tra và cài chuẩn lại toàn bộ tem vàng động cơ: P02.01 (kW), P02.02 (Hz), P02.03 (RPM), P02.04 (V), P02.05 (A).", "Kiểm tra hệ số bảo vệ quá tải P11.09 (mặc định 100%) — chỉ chỉnh phù hợp sau khi chắc chắn dòng kẹp không vượt tem motor.", "Giảm tải cơ khí hoặc kiểm tra hộp số/dây đai nếu dòng thực tế vượt dòng định mức tem."], "params": ["P02.05 (Dòng motor A)", "P11.08 (Bảo vệ OL1)", "P11.09 (Hệ số OL1)"]}, {"code": "OL2", "name": "Quá tải biến tần (Inverter Overload)", "cat": "ol", "sev": "med", "reset": "Chờ nguội rồi nhấn STOP/RST", "when": "Dòng ngõ ra vượt quá công suất chịu tải cho phép của chính biến tần GD20.", "causes": ["Tải cơ khí quá nặng vượt cấp công suất biến tần.", "Thời gian tăng tốc P00.11 quá nhanh làm dòng đỉnh liên tục cao.", "Khởi động lại động cơ đang quay trớn mà không bật dò tốc độ."], "steps": ["Tăng thời gian tăng tốc P00.11 và giảm bớt tải công tác.", "Kiểm tra công suất biến tần có nhỏ hơn công suất động cơ hay không; nâng cấp biến tần lớn hơn 1 cấp nếu quá tải thường xuyên.", "Hạ tần số sóng mang P00.14 xuống 4kHz để giảm tổn hao nhiệt trên IGBT."], "params": ["P00.11 (ACC)", "P00.14 (Sóng mang PWM)"]}, {"code": "SPI", "name": "Mất pha đầu vào (Input Phase Loss)", "cat": "ph", "sev": "high", "reset": "Khắc phục nguồn vào rồi nhấn STOP/RST", "when": "Một trong 3 pha nguồn R, S, T bị mất hoặc lệch áp lớn hơn mức cho phép.", "causes": ["Đứt cầu chì, nhảy/hỏng 1 cực CB hoặc lỏng dây nguồn tại cọc R, S, T.", "Điện áp 3 pha nhà xưởng mất cân bằng nặng.", "Đấu nguồn 1 pha cho biến tần 3 pha (từ 4kW trở lên có mạch dò SPI)."], "steps": ["Đo điện áp 3 cặp dây R-S, S-T, T-R ngay tại cọc biến tần (đều phải ~380V, lệch < 3%).", "Kiểm tra cầu chì, aptomat và siết chặt lại ốc cọc R, S, T.", "Nếu điện áp 3 pha vào đủ nhưng vẫn báo SPI khi kéo tải, kiểm tra cầu diode chỉnh lưu và tụ DC Bus."], "params": ["P11.00 (Bật/tắt bảo vệ SPI/SPO)"]}, {"code": "SPO", "name": "Mất pha ngõ ra (Output Phase Loss)", "cat": "ph", "sev": "high", "reset": "Kiểm tra dây motor rồi nhấn STOP/RST", "when": "Mất 1 pha hoặc mất cân bằng dòng nghiêm trọng ở 3 chân U, V, W ra động cơ.", "causes": ["Đứt dây cáp motor, lỏng ốc cọc U-V-W hoặc hộp cực động cơ.", "Contactor ngõ ra cháy tiếp điểm 1 pha hoặc hở mạch cuộn dây motor.", "Đang chạy thử biến tần không đấu động cơ."], "steps": ["Ngắt CB nguồn, siết chặt lại đầu nối U-V-W tại biến tần và hộp cực motor.", "Đo điện trở 3 cặp dây U-V, V-W, W-U (phải cân bằng nhau, không có cặp nào đứt mạch ∞ Ω).", "Đo điện áp 3 pha ngõ ra khi chạy không tải (nếu đã tách motor) để chắc chắn cả 3 pha U-V-W của biến tần đều xuất áp cân bằng."], "params": ["P11.00 (Giám sát mất pha)"]}, {"code": "OH1 / OH2", "name": "Quá nhiệt chỉnh lưu (OH1) / Quá nhiệt IGBT (OH2)", "cat": "ol", "sev": "med", "reset": "Chờ nguội rồi nhấn STOP/RST", "when": "Nhiệt độ bên trong khối chỉnh lưu (OH1) hoặc bộ tản nhiệt IGBT (OH2) vượt ngưỡng bảo vệ.", "causes": ["Quạt làm mát biến tần chết, kẹt bụi hoặc khe tản nhiệt bị tắc nghẽn.", "Nhiệt độ trong tủ điện quá cao (> 45–50°C), quạt tủ điện hỏng.", "Tần số sóng mang P00.14 đặt quá cao."], "steps": ["Kiểm tra quạt làm mát biến tần; xịt khí nén khô vệ sinh sạch bụi bám trên cánh nhôm tản nhiệt và lọc bụi tủ điện.", "Đo nhiệt độ môi trường trong tủ; tăng cường thông gió nếu tủ quá nóng.", "Hạ tần số sóng mang P00.14 xuống mức thấp hơn (ví dụ 2–4kHz) và đợi biến tần nguội ~10 phút rồi RESET."], "params": ["P00.14 (Tần số sóng mang)"]}, {"code": "OUT1 / OUT2 / OUT3", "name": "Lỗi bảo vệ ngắn mạch IGBT pha U / V / W", "cat": "hw", "sev": "high", "reset": "Ngắt nguồn kiểm tra cách điện & IGBT", "when": "Mạch bảo vệ phần cứng IGBT phát hiện quá dòng cực nhanh hoặc chập mạch trên pha U (OUT1), V (OUT2) hoặc W (OUT3).", "causes": ["Ngắn mạch cứng giữa các pha U-V-W hoặc chạm đất nặng ở cáp/động cơ.", "Hỏng/chập module IGBT hoặc lỗi mạch kích (Driver Board) bên trong biến tần.", "Sét đánh hoặc nhiễu điện từ mạnh làm kích hoạt sai mạch bảo vệ IGBT."], "steps": ["CẢNH BÁO: Ngắt CB nguồn ngay, không cố nhấn RESET chạy lại.", "Chờ 5–10 phút xả tụ, tháo toàn bộ 3 dây U-V-W ra khỏi biến tần.", "Cấp nguồn lại và bấm RUN không tải (để ý phải tắt giám sát SPO nếu cần): nếu lập tức nhảy OUT1/OUT2/OUT3 thì bo công suất/IGBT đã hỏng, cần gửi sửa.", "Nếu chạy không tải không báo lỗi, đo cách điện Megohmmeter 500V và điện trở 3 pha dây cáp + motor (chắc chắn có chạm chập ngoài motor/cáp)."], "params": ["Cô lập motor · Kiểm tra IGBT"]}, {"code": "EF", "name": "Lỗi ngoại vi (External Fault)", "cat": "hw", "sev": "low", "reset": "Khắc phục tín hiệu ngoài rồi nhấn STOP/RST", "when": "Chân ngõ vào số (S1..S4) được gán chức năng External Fault bị kích hoạt.", "causes": ["Nút dừng khẩn cấp (E-Stop), rơ-le nhiệt ngoài, công tắc hành trình hoặc cảm biến áp suất/nhiệt độ ngoài tủ tác động.", "Đứt dây tín hiệu đấu vào chân báo lỗi ngoài (nếu dùng tiếp điểm thường đóng NC)."], "steps": ["Kiểm tra nút dừng khẩn cấp, rơ-le bảo vệ nhiệt ngoài và các công tắc liên động an toàn của máy.", "Kiểm tra nhóm thông số chân vào P05.01–P05.04 xem chân nào đang gán chức năng báo lỗi ngoài (giá trị 9) và kiểm tra dây dẫn nối về chân COM."], "params": ["P05.01–P05.04 (Chức năng chân S1–S4)"]}, {"code": "ETH1 / ETH2", "name": "Lỗi chạm đất ngõ ra (Ground Fault)", "cat": "ph", "sev": "high", "reset": "Đo cách điện xong mới RESET", "when": "Dòng rò chạm đất vượt ngưỡng ở ngõ ra (ETH1) hoặc khi khởi động tự kiểm tra (ETH2).", "causes": ["Cuộn dây động cơ ẩm nước hoặc cháy chạm vỏ sắt.", "Cáp động lực trầy xước chạm máng sắt/khung máy.", "Cáp quá dài tạo dòng rò lớn."], "steps": ["Ngắt nguồn, tháo 3 dây U-V-W khỏi biến tần.", "Đo cách điện từng dây U, V, W với tiếp địa PE bằng Megohmmeter 500V (phải ≥ 5 MΩ).", "Tách cáp và hộp cực motor để cô lập vị trí chạm đất; kiểm tra không để nước/dầu đọng trong hộp cực motor."], "params": ["P11.16 (Chạm đất)", "P00.14 (Hạ sóng mang)"]}, {"code": "TE", "name": "Lỗi tự dò thông số động cơ (Auto-Tuning Error)", "cat": "hw", "sev": "low", "reset": "Nhấn STOP/RST rồi cài lại P02", "when": "Quá trình Auto-tuning (P00.15) thất bại hoặc quá thời gian quy định.", "causes": ["Chưa nối động cơ vào cọc U-V-W hoặc công suất motor chênh lệch quá lớn so với biến tần.", "Nhập sai tem động cơ ở nhóm P02.01–P02.05 trước khi chạy Auto-tune.", "Động cơ đang kéo tải nặng không thể quay tự do khi chọn Auto-tune quay (P00.15 = 1)."], "steps": ["Kiểm tra chắc chắn đã đấu đủ 3 pha U-V-W tới động cơ và động cơ đang dừng hẳn.", "Nhập chính xác toàn bộ tem vàng động cơ vào P02.01 → P02.05.", "Nếu không tháo rời được khớp nối tải khỏi trục motor, chọn chế độ Auto-tune tĩnh (P00.15 = 2) thay vì chế độ quay."], "params": ["P00.15 (Auto-tuning)", "P02.01–P02.05"]}], "ls": [{"code": "OCt", "name": "Quá dòng ngõ ra (Over Current)", "cat": "oc", "sev": "high", "reset": "Nhấn STOP/RST sau khi xử lý", "when": "Dòng ngõ ra vượt quá 200% dòng định mức biến tần LS iG5A.", "causes": ["Thời gian tăng tốc ACC hoặc giảm tốc dEC quá ngắn so với quán tính tải.", "Cơ khí bị kẹt, tải quá nặng hoặc kích thước motor lớn hơn biến tần.", "Chập pha U-V-W hoặc chạm vỏ cuộn dây động cơ.", "Mức bù mô-men thủ công (F28/F29) cài quá lớn gây quá dòng ở tần số thấp."], "steps": ["Ngắt CB nguồn, chờ 5 phút xả tụ, quay tay trục tải kiểm tra kẹt cơ khí.", "Tháo 3 dây U-V-W khỏi biến tần, cấp nguồn chạy thử không tải để xác định biến tần còn tốt hay đã hỏng IGBT/cảm biến dòng.", "Đo điện trở 3 pha cuộn dây motor và đo cách điện từng pha ra vỏ đất (≥ 5 MΩ).", "Tăng thời gian ACC và dEC ở nhóm Drive Group (ví dụ lên 10–15s) và kiểm tra đúng công suất H30, dòng định mức H33.", "Giảm mức bù mô-men F28/F29 (hoặc chuyển F27 = 1 sang chế độ bù tự động)."], "params": ["ACC / dEC", "H30 (kW)", "H33 (Dòng A)", "F27–F29 (Torque Boost)"]}, {"code": "OC1", "name": "Ngắn mạch ngõ ra / Quá dòng tức thời IGBT (Arm Short)", "cat": "hw", "sev": "high", "reset": "Ngắt nguồn kiểm tra ngắn mạch trước khi cấp lại", "when": "Phát hiện dòng ngắn mạch tức thời cực lớn trên nhánh công suất IGBT.", "causes": ["Ngắn mạch trực tiếp giữa 2 pha U-V-W tại hộp cực hoặc dọc cáp động cơ.", "Chập/nổ module công suất IGBT bên trong biến tần iG5A."], "steps": ["TUYỆT ĐỐI không cố nhấn RESET chạy tiếp. Ngắt CB nguồn, chờ tụ xả hết.", "Tháo rời 3 dây motor U-V-W, cấp nguồn chạy thử không tải: nếu nhảy OC1 ngay lập tức là hỏng phần cứng IGBT.", "Đo thông mạch giữa các cặp dây cáp/motor U-V, V-W, W-U và đo chạm vỏ (≥ 5 MΩ) để loại trừ ngắn mạch bên ngoài."], "params": ["Cô lập U-V-W · Kiểm tra IGBT"]}, {"code": "Ovt", "name": "Quá áp DC Bus (Over Voltage)", "cat": "ov", "sev": "med", "reset": "Nhấn STOP/RST khi DC Bus giảm", "when": "Điện áp thanh cái DC Bus vượt ngưỡng (~820VDC hệ 380V hoặc ~410VDC hệ 220V), đặc biệt hay xảy ra khi dừng máy.", "causes": ["Thời gian giảm tốc dEC quá ngắn so với tải quán tính lớn (quạt, bánh đà, máy ly tâm).", "Điện áp lưới R-S-T quá cao (> 440VAC) hoặc nhiễu xung tụ bù.", "Chưa lắp điện trở xả hoặc điện trở xả bị đứt."], "steps": ["Tăng thời gian giảm tốc dEC ở nhóm Drive Group (ví dụ từ 5s lên 15–30s).", "Nếu máy không cần dừng hãm gấp, vào nhóm F chuyển F 4 = 2 (Dừng tự do - Free-run/Coast) để hết hẳn lỗi Ovt.", "Đo điện áp nguồn 3 pha R-S-T đảm bảo không vượt 420–440VAC.", "Nếu cần dừng nhanh trên tải nặng, lắp điện trở xả vào chân B1-B2 và cài tham số H75/H76 phù hợp."], "params": ["dEC (Giảm tốc)", "F 4 = 2 (Dừng tự do)", "F59 (Chống quá áp)"]}, {"code": "Lvt", "name": "Thấp áp DC Bus (Low Voltage)", "cat": "ov", "sev": "med", "reset": "Tự xóa khi nguồn đủ hoặc nhấn STOP/RST", "when": "Điện áp DC Bus tụt thấp hơn ngưỡng (~380VDC hệ 380V hoặc ~190VDC hệ 220V).", "causes": ["Sụt áp nguồn lưới, mất điện tạm thời hoặc mất 1 pha đầu vào.", "Lỏng dây đấu R-S-T, hỏng tiếp điểm aptomat/contactor đầu nguồn.", "Hỏng rơ-le nạp tụ hoặc tụ nguồn DC Bus bị khô."], "steps": ["Đo điện áp 3 pha R-S-T ngay tại cọc nguồn biến tần lúc không tải và lúc khởi động tải.", "Kiểm tra, siết chặt toàn bộ đầu cốt CB, khởi động từ và cọc R, S, T.", "Kiểm tra công suất dây dẫn cấp nguồn xem có bị quá nhỏ gây sụt áp khi máy khởi động không."], "params": ["H20 (Chạy lại khi có điện)", "H22 (Tìm tốc độ)"]}, {"code": "OLt", "name": "Quá tải biến tần (Overload Trip)", "cat": "ol", "sev": "med", "reset": "Chờ nguội rồi nhấn STOP/RST", "when": "Dòng ngõ ra vượt quá ngưỡng cài đặt F57 (mặc định 180%) quá thời gian F58 (mặc định 60 giây).", "causes": ["Động cơ chạy quá tải cơ khí liên tục hoặc kẹt tải.", "Khai báo sai công suất motor H30 và dòng định mức H33.", "Thời gian tăng tốc ACC quá ngắn kết hợp tần số đóng mở dày đặc."], "steps": ["Dùng ampe kìm kẹp đo dòng 3 pha thực tế U-V-W khi đang tải, đối chiếu với tem motor và dòng định mức biến tần.", "Kiểm tra lại H30 (kW), H31 (số cực) và H33 (dòng định mức A) khớp tem động cơ.", "Kiểm tra cơ khí (bạc đạn, băng tải, hộp số) và giảm bớt tải công tác nếu dòng thực tế luôn vượt tem.", "Tăng thời gian tăng tốc ACC nếu lỗi hay xảy ra ngay sau khi khởi động."], "params": ["H30 (kW)", "H33 (Dòng motor)", "F56–F58 (Bảo vệ OLt)"]}, {"code": "IOL", "name": "Quá tải công suất biến tần (Inverter Overload)", "cat": "ol", "sev": "med", "reset": "Chờ nguội rồi nhấn STOP/RST", "when": "Dòng vượt 150% dòng định mức của chính phần cứng biến tần iG5A quá 1 phút (hoặc 200% quá 0.5 giây).", "causes": ["Công suất biến tần quá nhỏ so với động cơ và tải thực tế.", "Bù mô-men quá cao ở dải tần số thấp."], "steps": ["Kiểm tra xem công suất biến tần có đủ lớn hơn hoặc bằng công suất động cơ (và chế độ tải nặng) không.", "Giảm tải cơ khí, tăng ACC và hạ tần số sóng mang H39 xuống 3–5kHz để giảm tải nhiệt cho IGBT.", "Nếu vẫn liên tục báo IOL dù cơ khí bình thường, cần thay biến tần lớn hơn 1 cấp công suất."], "params": ["H39 (Tần số sóng mang)", "ACC"]}, {"code": "EtH", "name": "Bảo vệ nhiệt điện tử động cơ (Electronic Thermal)", "cat": "ol", "sev": "med", "reset": "Chờ nguội motor rồi nhấn STOP/RST", "when": "Chức năng rơ-le nhiệt điện tử tích hợp (F50) ngắt để bảo vệ chống cháy cuộn dây motor.", "causes": ["Cài đặt dòng F51 (mức 1 phút) hoặc F52 (mức liên tục) quá thấp, hoặc sai dòng định mức H33.", "Động cơ nóng quá tải thật sự hoặc chạy tốc độ thấp (< 20Hz) lâu ngày làm quạt làm mát trục motor yếu."], "steps": ["Kiểm tra nhiệt độ vỏ motor và đo dòng 3 pha thực tế bằng ampe kìm.", "Kiểm tra H33 đã nhập đúng dòng A trên tem động cơ chưa; kiểm tra F50 (1: bật), F51 (150%), F52 (100%), F53 (0: motor thường tự làm mát / 1: motor có quạt làm mát riêng).", "Khắc phục nguyên nhân kẹt tải hoặc lắp quạt làm mát riêng cho motor nếu chạy chậm dài hạn."], "params": ["H33 (Dòng A)", "F50–F53 (Nhiệt điện tử)"]}, {"code": "OHt", "name": "Quá nhiệt tản nhiệt biến tần (Inverter Overheat)", "cat": "ol", "sev": "med", "reset": "Chờ nguội rồi nhấn STOP/RST", "when": "Nhiệt độ bộ tản nhiệt nhôm biến tần vượt ngưỡng bảo vệ.", "causes": ["Quạt làm mát trên biến tần hỏng hoặc kẹt bụi bẩn.", "Khe gió tản nhiệt bị tắc nghẽn hoặc tủ điện quá nóng (> 50°C).", "Tần số sóng mang H39 đặt quá cao."], "steps": ["Kiểm tra quạt làm mát biến tần xem có quay đều không; vệ sinh bụi bám trên cánh nhôm và lọc gió tủ điện.", "Hạ tần số sóng mang H39 xuống mức 3–5kHz.", "Chờ biến tần nguội khoảng 10–15 phút rồi nhấn STOP/RST."], "params": ["H39 (Sóng mang)", "H77 (Điều khiển quạt)"]}, {"code": "GFt", "name": "Lỗi chạm đất ngõ ra (Ground Fault)", "cat": "ph", "sev": "high", "reset": "Kiểm tra cách điện xong mới RESET", "when": "Xuất hiện dòng rò chạm đất lớn ở phía ngõ ra động cơ U-V-W.", "causes": ["Động cơ bị ẩm nước hoặc cháy thủng cách điện chạm vỏ.", "Dây cáp motor trầy vỏ chạm vào khung máy/máng cáp."], "steps": ["Ngắt CB nguồn, chờ 5 phút, tháo 3 dây U-V-W khỏi biến tần.", "Dùng đồng hồ đo cách điện (500VDC) đo từng pha U, V, W với tiếp địa PE (yêu cầu ≥ 5 MΩ).", "Cô lập cáp và motor để tìm điểm chạm đất; nếu motor và cáp tốt mà vẫn báo GFt khi tháo dây thì kiểm tra bo công suất."], "params": ["H39 (Hạ sóng mang nếu cáp dài)"]}, {"code": "POt", "name": "Mất pha ngõ ra (Output Phase Loss)", "cat": "ph", "sev": "high", "reset": "Kiểm tra đấu nối motor rồi RESET", "when": "Một trong 3 pha ngõ ra U, V hoặc W bị hở mạch không có dòng.", "causes": ["Lỏng hoặc đứt dây nối từ cọc U-V-W ra động cơ.", "Hỏng tiếp điểm contactor ngõ ra hoặc đứt cuộn dây motor.", "Thử chạy biến tần không đấu động cơ trong khi H19 đang bật."], "steps": ["Ngắt nguồn, siết chặt cọc U-V-W trên biến tần và trong hộp cực động cơ.", "Đo điện trở 3 cặp dây motor (U-V, V-W, W-U) đảm bảo không đứt pha nào.", "Kiểm tra tham số H19 (Bảo vệ mất pha vào/ra: chỉ tắt tạm khi test không tải, vận hành thật phải bật)."], "params": ["H19 (Bảo vệ mất pha)"]}, {"code": "COL", "name": "Mất pha nguồn đầu vào (Input Phase Loss)", "cat": "ph", "sev": "high", "reset": "Khắc phục nguồn 3 pha rồi RESET", "when": "Mất 1 pha nguồn cấp R, S, T hoặc nguồn vào mất cân bằng nặng.", "causes": ["Cháy cầu chì, hỏng 1 cực aptomat hoặc lỏng đầu cốt R, S, T.", "Suy giảm tụ điện DC Bus làm gợn áp lớn giống hiện tượng mất pha."], "steps": ["Đo điện áp 3 pha R-S, S-T, T-R ngay tại cọc nguồn biến tần (đều phải ~380V).", "Kiểm tra cầu chì, aptomat và siết chặt dây nguồn R-S-T.", "Nếu điện áp vào cân bằng chuẩn nhưng vẫn báo COL khi có tải, kiểm tra tụ DC Bus và cầu chỉnh lưu."], "params": ["H19 (Bảo vệ mất pha)"]}, {"code": "FAn / HUt", "name": "Lỗi quạt làm mát (FAn) / Lỗi phần cứng (HUt)", "cat": "hw", "sev": "high", "reset": "Thay quạt (FAn) hoặc sửa phần cứng (HUt)", "when": "FAn: quạt làm mát ngưng quay/đứt dây báo tốc độ. HUt: lỗi bộ nhớ, CPU hoặc bo công suất bên trong.", "causes": ["Với FAn: quạt bị kẹt dị vật, khô bạc đạn, đứt dây hoặc hỏng quạt 24VDC.", "Với HUt: hỏng EEPROM/CPU, lỏng cáp kết nối bo mạch hoặc nhiễu nặng."], "steps": ["Nếu báo FAn: ngắt nguồn, tháo nắp quạt làm mát vệ sinh dị vật, kiểm tra giắc cắm quạt trên bo mạch; nếu quạt chết cần thay đúng loại quạt có dây cảm biến báo xung (3 dây).", "Nếu báo HUt: ngắt nguồn hoàn toàn chờ 5 phút cấp lại và thử Reset H93 = 1; nếu không hết cần gửi kiểm tra bo mạch."], "params": ["H77 (Chế độ quạt)", "H93 (Reset mặc định)"]}], "schneider": [{"code": "F010", "name": "Quá dòng (Overcurrent — tương đương OCF dòng ATV312/320)", "cat": "oc", "sev": "high", "reset": "Ngắt nguồn hoặc khắc phục xong cấp lại", "when": "Dòng ngõ ra vượt ngưỡng bảo vệ quá dòng của biến tần Schneider ATV310.", "causes": ["Thông số động cơ nhóm 300- (302 kW, 304 V, 305 A, 306 Hz, 307 RPM) cài sai so với tem motor.", "Thời gian tăng tốc 501 quá ngắn hoặc quán tính/tải cơ khí quá lớn, kẹt trục.", "Cách điện dây cáp hoặc cuộn dây motor kém, tần số đóng cắt 315 đặt quá cao."], "steps": ["Ngắt CB nguồn, chờ đèn báo DC Bus tắt hẳn (5–10 phút), kiểm tra quay tay trục tải xem có kẹt cơ khí không.", "Vào menu COnF → FULL → 300- kiểm tra và nhập chính xác tem động cơ: 302 (kW), 304 (V), 305 (A), 306 (50Hz), 307 (RPM), sau đó chạy Auto-tuning 318 nếu cần.", "Tăng thời gian tăng tốc 501 (ví dụ lên 10–15s) và hạ tần số đóng cắt 315 xuống 4kHz.", "Tháo dây U-V-W chạy thử không tải (tạm tắt 605 = 00 khi test) để cô lập lỗi biến tần hay lỗi motor; đo cách điện motor ≥ 5 MΩ."], "params": ["501 (ACC)", "302–307 (Nhóm Motor)", "315 (Sóng mang)", "318 (Auto-tune)"]}, {"code": "F009", "name": "Hãm quá mức / Quá áp khi giảm tốc (Overbraking — tương đương ObF)", "cat": "ov", "sev": "med", "reset": "Tự xóa hoặc nhấn STOP sau khi DC Bus giảm", "when": "Dừng đột ngột hoặc giảm tốc quá nhanh trên tải quán tính cao khiến điện áp DC Bus vọt vượt ngưỡng.", "causes": ["Thời gian giảm tốc 502 cài quá ngắn so với bánh đà/quạt ly tâm.", "Điện áp nguồn cấp quá cao làm biên độ chịu đựng quá áp xả bị thu hẹp.", "Chưa lắp điện trở xả cho tải quán tính nặng cần dừng nhanh."], "steps": ["Tăng thời gian giảm tốc 502 trong nhóm 500- (ví dụ tăng lên 15–30s).", "Nếu máy không yêu cầu dừng hãm gấp, đổi kiểu dừng 503 = 1 (nSt — Dừng tự do/Freewheel) để ngắt xuất xung ngay khi bấm STOP.", "Đo kiểm tra điện áp nguồn 3 pha đầu vào L1-L2-L3 đảm bảo không vượt ngưỡng danh định.", "Nếu bắt buộc dừng gấp, lắp module hãm / điện trở xả phù hợp."], "params": ["502 (DEC)", "503 = 1 (Dừng tự do)", "500 (Tự giãn DEC)"]}, {"code": "F011", "name": "Biến tần quá nhiệt (Drive Overheat — tương đương OHF)", "cat": "ol", "sev": "med", "reset": "Chờ nguội rồi khởi động lại", "when": "Nhiệt độ bên trong biến tần ATV310 vượt quá mức cho phép.", "causes": ["Quạt làm mát biến tần bị kẹt bụi hoặc chết quạt.", "Tủ điện thông gió kém, nhiệt độ môi trường > 50°C.", "Tải nặng kết hợp tần số đóng cắt 315 cài cao."], "steps": ["Kiểm tra quạt làm mát biến tần và quạt thông gió tủ điện; vệ sinh sạch bụi bám ở khe gió và tản nhiệt.", "Kiểm tra dòng tải thực tế không vượt quá dòng định mức biến tần.", "Hạ tần số đóng cắt 315 xuống mức thấp hơn (4kHz), chờ biến tần nguội hoàn toàn rồi khởi động lại."], "params": ["315 (Tần số đóng cắt)"]}, {"code": "F012 / F013", "name": "Quá tải quá trình (F012) / Quá tải động cơ (F013 — tương đương OLF)", "cat": "ol", "sev": "med", "reset": "Chờ nguội motor rồi RESET", "when": "F013: Dòng động cơ vượt quá ngưỡng bảo vệ nhiệt 604.0 (ItH) trong thời gian dài. F012: Tải quy trình vượt ngưỡng giám sát quá tải.", "causes": ["Thông số dòng bảo vệ nhiệt 604.0 (ItH) đặt thấp hơn dòng ghi trên tem động cơ.", "Động cơ bị quá tải cơ khí thật sự (kẹt ổ bi, tải nặng) hoặc chạy tốc độ thấp kéo dài.", "Khai báo sai dòng định mức 305 hoặc công suất 302."], "steps": ["Kiểm tra nhiệt độ vỏ động cơ và dùng ampe kìm đo dòng thực tế 3 pha U-V-W.", "Vào COnF → FULL → 600- → 604.0 (ItH) cài đúng bằng dòng định mức (A) trên tem vàng động cơ (và đồng bộ mã 305).", "Kiểm tra cơ khí máy công tác nếu dòng đo thực tế cao hơn dòng tem motor.", "Chờ động cơ nguội khoảng 5–10 phút rồi xóa lỗi khởi động lại."], "params": ["604.0 (ItH dòng nhiệt)", "305 (nCr dòng motor)", "302 (nPr kW)"]}, {"code": "F014 / F015", "name": "Mất 1 pha ngõ ra (F014) / Mất 3 pha ngõ ra (F015 — tương đương OPF1/2)", "cat": "ph", "sev": "high", "reset": "Kiểm tra dây motor rồi RESET", "when": "F014: Hở mạch 1 pha ra motor. F015: Hở mạch cả 3 pha, chưa đấu motor, mở contactor đầu ra hoặc motor quá nhỏ.", "causes": ["Đứt dây cáp hoặc lỏng đầu cốt tại cọc U-V-W trên biến tần hoặc hộp cực motor.", "Contactor giữa biến tần và motor bị mở hoặc cháy tiếp điểm.", "Chạy thử biến tần không nối động cơ hoặc nối động cơ thử quá nhỏ trong khi chức năng giám sát pha 605 đang bật (= 01)."], "steps": ["Ngắt nguồn, kiểm tra toàn bộ đầu cốt U-V-W, contactor ngõ ra và hộp cực động cơ.", "Đo điện trở 3 pha cuộn dây motor (U-V, V-W, W-U) đảm bảo cân bằng không bị đứt cuộn.", "Nếu đang test bảo trì không gắn motor (hoặc motor test nhỏ hơn nhiều so với biến tần): vào mã 605 cài = 00 để tạm tắt báo lỗi mất pha ngõ ra (lắp tủ thật nhớ bật lại 605 = 01)."], "params": ["605 (Giám sát mất pha ra)", "305 (nCr)", "318 (Auto-tune)"]}, {"code": "F016", "name": "Quá áp nguồn đầu vào (Main Overvoltage — tương đương OSF)", "cat": "ov", "sev": "med", "reset": "Ngắt nguồn, ổn định lưới rồi cấp lại", "when": "Điện áp nguồn 3 pha cấp vào biến tần vượt trên 10–20% ngưỡng danh định hoặc nguồn bị nhiễu xung mạnh.", "causes": ["Lưới điện 3 pha cao bất thường (> 460VAC) khi xưởng giảm tải vào ban đêm.", "Nhiễu xung áp lớn do đóng cắt tụ bù hoặc thiết bị công suất lớn."], "steps": ["Ngắt CB nguồn, dùng đồng hồ True RMS đo lại điện áp dây L1-L2, L2-L3, L3-L1.", "Điều chỉnh nấc biến áp hoặc lắp cuộn kháng đầu vào AC Reactor nếu nguồn hay bị nhiễu xung.", "Chỉ cấp nguồn lại khi điện áp lưới đã về trong dải cho phép (380–460VAC)."], "params": ["205.0 (Rơ-le R1 bảo vệ nguồn)"]}, {"code": "F017", "name": "Mất pha đầu vào (Input Phase Loss — tương đương PHF)", "cat": "ph", "sev": "high", "reset": "Khắc phục nguồn 3 pha rồi cấp lại", "when": "Mất 1 pha nguồn cấp L1/L2/L3, cầu chì cháy hoặc cấp nhầm nguồn 1 pha cho ATV310 3 pha.", "causes": ["Đứt 1 cầu chì, hỏng 1 cực aptomat hoặc tuột lỏng dây nguồn L1-L2-L3.", "Điện áp 3 pha mất cân bằng nặng hoặc cấp sai nguồn 1 pha."], "steps": ["Đo kiểm tra đủ 3 cặp điện áp dây L1-L2, L2-L3, L3-L1 ngay tại cầu đấu biến tần (đều ~380V).", "Kiểm tra cầu chì, aptomat đầu vào và siết chặt lại 3 dây nguồn.", "Lưu ý: Không lạm dụng tắt giám sát mất pha vào (606 = 00) thay cho việc sửa nguồn, vì chạy mất pha sẽ làm nổ tụ DC Bus và cháy cầu diode."], "params": ["606 (Giám sát mất pha vào)"]}, {"code": "F018 / F019", "name": "Ngắn mạch động cơ (F018) / Chạm đất ngõ ra (F019 — tương đương SCF1/3)", "cat": "ph", "sev": "high", "reset": "Ngắt nguồn xử lý xong mới cấp lại", "when": "Phát hiện ngắn mạch giữa các pha ngõ ra (F018) hoặc chạm đất/rò điện ngõ ra (F019).", "causes": ["Chập cuộn dây động cơ, đọng nước trong hộp cực hoặc chạm vỏ cách điện.", "Cáp động lực bị trầy vỏ chạm khung sắt hoặc đóng cắt contactor ngõ ra khi biến tần đang chạy.", "Cáp motor quá dài kết hợp tần số đóng cắt cao gây dòng rò đất lớn."], "steps": ["Ngắt CB nguồn ngay lập tức, chờ 5–10 phút xả tụ DC Bus, không cố chạy lại.", "Tháo 3 dây U-V-W khỏi biến tần, dùng Megohmmeter 500V đo cách điện từng pha ra vỏ đất (yêu cầu ≥ 5 MΩ) và đo điện trở 3 pha cuộn dây.", "Kiểm tra tuyệt đối không đóng cắt contactor đầu ra khi biến tần đang xuất xung.", "Nếu cách điện đạt chuẩn nhưng cáp rất dài, hạ tần số đóng cắt 315 xuống 4kHz hoặc lắp thêm cuộn kháng ngõ ra (Motor Choke)."], "params": ["315 (Tần số đóng cắt)", "Cô lập cáp & motor"]}, {"code": "F020", "name": "Ngắn mạch linh kiện công suất IGBT (IGBT Short-circuit — tương đương SCF4)", "cat": "hw", "sev": "high", "reset": "Không thể tự reset — cần kiểm tra phần cứng", "when": "Phát hiện chập/nổ module IGBT ngay khi cấp nguồn hoặc vừa ra lệnh chạy.", "causes": ["Hỏng cứng module IGBT công suất bên trong ATV310 do quá áp/ngắn mạch trước đó.", "Lỗi bo mạch kích (Gate Driver)."], "steps": ["Ngắt nguồn điện hoàn toàn, chờ xả tụ.", "Tháo toàn bộ dây motor U-V-W ra khỏi biến tần rồi thử cấp lại nguồn (chưa chạy): nếu vẫn báo F020 là chắc chắn hỏng module IGBT.", "Kiểm tra đo cách điện động cơ thật kỹ trước khi thay biến tần mới để tránh làm nổ tiếp biến tần thay thế."], "params": ["Hỏng phần cứng IGBT"]}, {"code": "F027", "name": "Quá nhiệt nội bộ IGBT (IGBT Overheat)", "cat": "ol", "sev": "med", "reset": "Chờ nguội rồi khởi động lại", "when": "Nhiệt độ mối nối tinh thể IGBT tăng quá cao dù tản nhiệt ngoài có thể chưa quá nóng.", "causes": ["Tần số đóng cắt 315 đặt quá cao trong khi tải dòng lớn ở tốc độ thấp.", "Công suất biến tần quá sát hoặc nhỏ hơn yêu cầu tải."], "steps": ["Hạ tần số đóng cắt 315 xuống mức thấp nhất phù hợp (ví dụ 4kHz).", "Kiểm tra đối chiếu dòng tải thực tế với dòng định mức biến tần và chờ thiết bị nguội hoàn toàn trước khi chạy lại."], "params": ["315 (Tần số sóng mang)"]}, {"code": "F028", "name": "Lỗi Auto-tuning (tương đương tnF)", "cat": "hw", "sev": "low", "reset": "Ngắt nguồn hoặc sửa thông số 300- rồi chạy lại", "when": "Chức năng dò thông số động cơ 318 thất bại.", "causes": ["Chưa đấu động cơ, hở 1 pha hoặc contactor đầu ra chưa đóng.", "Động cơ đang quay trớn chưa dừng hẳn khi bấm Auto-tune.", "Động cơ loại đặc biệt hoặc công suất chênh lệch quá lớn so với ATV310."], "steps": ["Đảm bảo động cơ đã dừng hoàn toàn và nối chắc chắn 3 pha U-V-W (đóng contactor đầu ra nếu có).", "Kiểm tra lại các thông số tem motor 302, 304, 305, 306, 307 rồi thực hiện lại Auto-tuning 318."], "params": ["318 (Auto-tuning)", "302–307 (Nhóm Motor)"]}, {"code": "F030 / USF", "name": "Thấp áp nguồn (Undervoltage)", "cat": "ov", "sev": "med", "reset": "Tự xóa khi áp nguồn đủ", "when": "Điện áp nguồn cấp tụt quá thấp so với định mức hoặc mất nguồn tạm thời.", "causes": ["Sụt áp lưới điện nhà xưởng, lỏng cọc nguồn L1-L2-L3.", "Tải công suất lớn cùng đường dây khởi động gây sụt áp tức thời."], "steps": ["Đo điện áp 3 pha L1-L2-L3 tại cầu đấu nguồn biến tần khi có tải.", "Kiểm tra siết chặt CB, contactor nguồn và kiểm tra tiết diện dây cấp nguồn."], "params": ["Kiểm tra nguồn L1-L2-L3"]}, {"code": "F001 / F006 / F007", "name": "Lỗi mạch nạp (F001) / Đo dòng (F006) / Cảm biến nhiệt (F007)", "cat": "hw", "sev": "high", "reset": "Ngắt nguồn cấp lại, nếu còn phải bảo hành/sửa", "when": "Lỗi nội bộ phần cứng: F001 (hỏng rơ-le nạp/điện trở nạp), F006 (lỗi mạch đo dòng), F007 (hở/chập cảm biến nhiệt nội bộ).", "causes": ["Nguồn điện chập chờn bật/tắt liên tục quá nhanh làm cháy điện trở nạp (F001).", "Linh kiện phần cứng bo công suất lão hóa hoặc bị ẩm/bụi dẫn điện."], "steps": ["Ngắt hoàn toàn CB nguồn chờ 5–10 phút rồi cấp nguồn lại một lần duy nhất (tránh đóng cắt nguồn liên tục).", "Kiểm tra độ ổn định và tiếp xúc nguồn cấp đầu vào. Nếu các mã F001/F006/F007 vẫn giữ nguyên, cần gửi trung tâm sửa chữa Schneider."], "params": ["Kiểm tra phần cứng nội bộ"]}]};
+
+// ==================== DATA: 5 VFD BRANDS ====================
+const BRANDS = {
+  mitsu: {
+    id:"mitsu", name:"Mitsubishi FR-D700", short:"MITSUBISHI ELECTRIC · FR-D700", color:"#ef4444",
+    faultOL:"E.THM", faultOV:"E.OV3",
+    terminals:{ com:"SD", fwd:"STF", rev:"STR", v10:"10", ai:"2", gnd:"5" },
+    groups:["ALL"],
+    params:[
+      { code:"Pr.1",  grp:"ALL", name:"Tần số tối đa (Max Hz)", def:50.0, min:10, max:120, step:1, unit:"Hz", note:"Thường đặt 50.0 Hz cho motor chuẩn Việt Nam" },
+      { code:"Pr.2",  grp:"ALL", name:"Tần số tối thiểu (Min Hz)", def:0.0, min:0, max:30, step:0.5, unit:"Hz", note:"Tần số chạy thấp nhất" },
+      { code:"Pr.7",  grp:"ALL", name:"Thời gian tăng tốc (ACC)", def:5.0, min:0.5, max:60, step:0.5, unit:"s", note:"Thời gian lên từ 0 đến 50Hz" },
+      { code:"Pr.8",  grp:"ALL", name:"Thời gian giảm tốc (DEC)", def:5.0, min:0.5, max:60, step:0.5, unit:"s", note:"Đặt quá nhỏ dễ báo E.OV3 khi tải quán tính lớn" },
+      { code:"Pr.9",  grp:"ALL", name:"Dòng bảo vệ nhiệt motor", def:2.1, min:0.5, max:200, step:0.1, unit:"A", reqUnlock:true, stopOnly:true, note:"Nhập đúng dòng A trên tem motor (phải mở Pr.160=0)" },
+      { code:"Pr.79", grp:"ALL", name:"Chế độ vận hành (PU/EXT)", def:1, min:0, max:3, step:1, unit:"", stopOnly:true, note:"1: Mặt máy (PU) | 2: Công tắc + Biến trở ngoài (EXT) | 3: Kết hợp" },
+      { code:"Pr.80", grp:"ALL", name:"Công suất động cơ (kW)", def:0.75, min:0.4, max:110, step:0.25, unit:"kW", reqUnlock:true, stopOnly:true, note:"Khai báo công suất tem motor (phải mở Pr.160=0)" },
+      { code:"Pr.160",grp:"ALL", name:"Mở khóa hiển thị nhóm hàm", def:9999, min:0, max:9999, step:9999, unit:"", note:"9999: Ẩn nhóm mở rộng (ẩn Pr.9, Pr.80) | 0: Hiện toàn bộ thông số" },
+      { code:"Pr.250",grp:"ALL", name:"Kiểu dừng động cơ", def:0, min:0, max:1, step:1, unit:"", stopOnly:true, note:"0: Dừng giảm tốc theo Pr.8 | 1: Dừng tự do (Coast) chống lỗi E.OV3" },
+      { code:"ALLC",  grp:"ALL", name:"Khôi phục mặc định nhà máy", def:0, min:0, max:1, step:1, unit:"", stopOnly:true, isReset:true, note:"Cài = 1 rồi bấm SET để Reset toàn bộ thông số về gốc" }
+    ],
+    getRunSource: (p) => p["Pr.79"] === 2 ? "EXT" : "KEYPAD",
+    getFreqSource:(p) => p["Pr.79"] === 2 ? "POT" : "KEYPAD",
+    getStopMode:  (p) => p["Pr.250"] === 1 ? "COAST" : "RAMP",
+    getMaxHz:     (p) => p["Pr.1"],
+    getAcc:       (p) => p["Pr.7"],
+    getDec:       (p) => p["Pr.8"],
+    getThermalA:  (p) => p["Pr.9"],
+    isParamHidden:(pr, p) => !!(pr.reqUnlock && p["Pr.160"] !== 0),
+    isLockedAll:  () => false,
+    scenarios:[
+      { title:"1. Vận hành Keypad tại mặt tủ (PU)", desc:"Chạy/dừng bằng nút RUN/STOP, xoay M-Dial chỉnh tần số tại mặt biến tần.", vals:{ "Pr.160":0, "Pr.79":1, "Pr.1":50, "Pr.7":5, "Pr.8":5, "Pr.250":0 } },
+      { title:"2. Công tắc ngoài (STF/STR) + Biến trở 10kΩ", desc:"Đóng tiếp điểm STF/STR với SD để chạy thuận/nghịch, xoay biến trở chân 10-2-5 chỉnh tốc độ.", vals:{ "Pr.160":0, "Pr.79":2, "Pr.1":50, "Pr.7":5, "Pr.8":5, "Pr.250":0 } },
+      { title:"3. Dừng tự do (Coast to Stop) chống quá áp E.OV3", desc:"Ngắt xuất xung ngay khi STOP để trục trôi tự nhiên, triệt tiêu lỗi E.OV3 trên quạt ly tâm / máy mài.", vals:{ "Pr.160":0, "Pr.250":1, "Pr.8":1.0 } },
+      { title:"4. Mở khóa toàn bộ thông số & khai báo theo tem motor", desc:"Đưa Pr.160 = 0 để mở Pr.9 và Pr.80 rồi tự điền đúng dòng & công suất theo tem động cơ đang chọn.", useMotor:true, vals:{ "Pr.160":0 } }
+    ],
+    keypadGuide:{
+      keys:[
+        { k:"PU / EXT", d:"Chuyển nhanh giữa điều khiển tại mặt máy (PU) và cầu đấu ngoài (EXT) khi Pr.79 = 0." },
+        { k:"MODE", d:"Chuyển vòng giữa 4 màn hình: Giám sát (Hz/A/V) → Cài thông số (P.xx) → Chế độ chạy → Trợ giúp." },
+        { k:"M-Dial (Xoay)", d:"Xoay trái/phải để cuộn chọn mã Pr.x hoặc tăng/giảm giá trị số nhanh." },
+        { k:"SET", d:"Nhấn 1 lần để vào xem giá trị của Pr.x; nhấn lần 2 để LƯU giá trị mới vào bộ nhớ." },
+        { k:"RUN", d:"Khởi động động cơ ở chế độ PU (chạy thuận mặc định)." },
+        { k:"STOP / RESET", d:"Dừng động cơ hoặc nhấn giữ để xóa lỗi (như E.THM, E.OV3) sau khi khắc phục." }
+      ],
+      flow:"Màn hình 0.00Hz ──[MODE]──▶ P.0 (Chọn thông số) ──[Xoay M-Dial]──▶ Pr.160 ──[SET]──▶ 9999 ──[Xoay về 0]──▶ 0 ──[SET]──▶ Nháy xen kẽ P.160/0 (Đã lưu!)",
+      steps:[
+        "Nhấn <b>MODE</b> 1 lần cho đến khi màn hình hiện chữ <code>P.0</code> (đèn PRM sáng).",
+        "Xoay núm <b>M-Dial</b> (hoặc bấm <b>▲/▼</b>) đến mã cần cài. <i>Lưu ý:</i> Nếu không tìm thấy <code>Pr.9</code> hay <code>Pr.80</code>, hãy tìm <code>Pr.160</code> trước và cài về <code>0</code>.",
+        "Nhấn <b>SET</b> 1 lần để hiển thị giá trị hiện tại đang lưu trong mã đó.",
+        "Xoay <b>M-Dial</b> chỉnh đúng con số mong muốn (ví dụ dòng motor 3.7A trên <code>Pr.9</code>).",
+        "Nhấn <b>SET</b> lần 2 để lưu. Màn hình sẽ <b>nháy xen kẽ tên mã và giá trị mới trong ~1.5 giây</b> báo hiệu đã ghi thành công."
+      ],
+      tips:"Mẹo tủ điện FR-D700: Muốn Reset gốc không cần tìm số thứ tự — vào MODE → xoay ngược chiều kim đồng hồ từ P.0 sẽ gặp ngay nhóm <code>ALLC</code> (All Clear), nhấn SET → xoay lên <code>1</code> → nhấn SET để xóa sạch cấu hình cũ.",
+      warns:"Nếu bấm SET mà màn hình báo nháy chữ <code>Er1</code> (cấm ghi) hoặc <code>Er2</code> (đang chạy): kiểm tra biến tần đã STOP hẳn chưa, hoặc Pr.79 đang ở chế độ EXT (phải chuyển đèn PU sáng mới sửa được thông số bằng mặt máy)."
+    }
+  },
+
+  delta: {
+    id:"delta", name:"Delta MS300", short:"DELTA ELECTRONICS · VFD-MS300", color:"#0ea5e9",
+    faultOL:"EoL1", faultOV:"ovd",
+    terminals:{ com:"DCM", fwd:"MI1", rev:"MI2", v10:"+10V", ai:"AVI", gnd:"ACM" },
+    groups:["P00","P01","P05"],
+    params:[
+      { code:"P00.02", grp:"P00", name:"Khôi phục mặc định (Reset)", def:0, min:0, max:9, step:9, unit:"", stopOnly:true, isReset:true, note:"Đặt = 9 (hệ 50Hz) rồi bấm ENTER để Reset nhà máy" },
+      { code:"P00.20", grp:"P00", name:"Nguồn lệnh tần số", def:0, min:0, max:2, step:2, unit:"", note:"0: Keypad mặt máy | 2: Biến trở ngoài AVI (0-10V)" },
+      { code:"P00.21", grp:"P00", name:"Nguồn lệnh chạy/dừng", def:0, min:0, max:1, step:1, unit:"", stopOnly:true, note:"0: Nút RUN/STOP mặt máy | 1: Công tắc ngoài MI1/MI2" },
+      { code:"P00.22", grp:"P00", name:"Phương pháp dừng", def:0, min:0, max:1, step:1, unit:"", stopOnly:true, note:"0: Dừng giảm tốc (Ramp) | 1: Dừng tự do (Coast)" },
+      { code:"P01.00", grp:"P01", name:"Tần số vận hành tối đa", def:50.0, min:10, max:120, step:1, unit:"Hz", note:"Đặt 50.0 Hz cho động cơ tiêu chuẩn" },
+      { code:"P01.01", grp:"P01", name:"Tần số định mức motor", def:50.0, min:50, max:60, step:10, unit:"Hz", stopOnly:true, note:"50Hz (Việt Nam/Châu Âu) hoặc 60Hz" },
+      { code:"P01.12", grp:"P01", name:"Thời gian tăng tốc 1 (ACC)", def:5.0, min:0.5, max:60, step:0.5, unit:"s", note:"Thời gian tăng tốc từ 0 lên Max Hz" },
+      { code:"P01.13", grp:"P01", name:"Thời gian giảm tốc 1 (DEC)", def:5.0, min:0.5, max:60, step:0.5, unit:"s", note:"Đặt quá thấp gây lỗi quá áp ovd" },
+      { code:"P05.01", grp:"P05", name:"Dòng định mức motor (A)", def:2.1, min:0.5, max:200, step:0.1, unit:"A", stopOnly:true, note:"Nhập đúng dòng A trên tem động cơ để bảo vệ nhiệt EoL1" },
+      { code:"P05.02", grp:"P05", name:"Công suất motor (kW)", def:0.75, min:0.4, max:110, step:0.25, unit:"kW", stopOnly:true, note:"Khai báo đúng công suất tem động cơ" },
+      { code:"P05.03", grp:"P05", name:"Tốc độ định mức (RPM)", def:1420, min:700, max:3000, step:10, unit:"RPM", stopOnly:true, note:"Ví dụ motor 4 cực thường là 1420–1450 vòng/phút" },
+      { code:"P05.04", grp:"P05", name:"Số cực động cơ (Poles)", def:4, min:2, max:8, step:2, unit:"P", stopOnly:true, note:"4 cực (~1450rpm) hoặc 2 cực (~2900rpm)" }
+    ],
+    getRunSource: (p) => p["P00.21"] === 1 ? "EXT" : "KEYPAD",
+    getFreqSource:(p) => p["P00.20"] === 2 ? "POT" : "KEYPAD",
+    getStopMode:  (p) => p["P00.22"] === 1 ? "COAST" : "RAMP",
+    getMaxHz:     (p) => p["P01.00"],
+    getAcc:       (p) => p["P01.12"],
+    getDec:       (p) => p["P01.13"],
+    getThermalA:  (p) => p["P05.01"],
+    isParamHidden:() => false,
+    isLockedAll:  () => false,
+    scenarios:[
+      { title:"1. Chạy Keypad tại mặt máy", desc:"Dùng nút RUN/STOP và phím ▲/▼ chỉnh tần số trực tiếp trên mặt MS300.", vals:{ "P00.20":0, "P00.21":0, "P00.22":0, "P01.00":50, "P01.12":5, "P01.13":5 } },
+      { title:"2. Công tắc ngoài (MI1/MI2) + Biến trở ngoài (AVI)", desc:"Cài P00.21=1 và P00.20=2 để điều khiển hoàn toàn từ mặt tủ điện ngoài.", vals:{ "P00.20":2, "P00.21":1, "P00.22":0, "P01.00":50 } },
+      { title:"3. Dừng tự do chống quá áp ovd", desc:"Cài P00.22=1 cho các trục tải có đà lớn (máy đánh bóng, máy ly tâm).", vals:{ "P00.22":1, "P01.13":1.0 } },
+      { title:"4. Khai báo đầy đủ nhóm P05 theo tem động cơ", desc:"Tự điền P05.01 (A), P05.02 (kW), P05.03 (RPM), P05.04 (Poles) khớp với tem vàng.", useMotor:true, vals:{} }
+    ],
+    keypadGuide:{
+      keys:[
+        { k:"MODE", d:"Chuyển qua lại giữa các màn hình giám sát (F tần số đặt, H tần số ra, A dòng điện, U áp DC) và vào/thoát Menu." },
+        { k:"ENTER", d:"Vào nhóm hàm (00 → 00-20), mở giá trị thông số và xác nhận lưu (hiện chữ End)." },
+        { k:"▲ / ▼", d:"Cuộn chọn nhóm hàm, mã thông số hoặc tăng/giảm giá trị số." },
+        { k:"◀ / ▶", d:"Dịch vị trí con trỏ chữ số (hàng chục, hàng đơn vị, thập phân) để chỉnh số nhanh." },
+        { k:"RUN", d:"Chạy động cơ khi P00.21 = 0." },
+        { k:"STOP / RESET", d:"Dừng động cơ hoặc nhấn để xóa lỗi (EoL1, oL, ovd...)." }
+      ],
+      flow:"Màn hình F50.00 ──[ENTER]──▶ 00 (Nhóm P00) ──[▲/▼ chọn 05]──▶ 05 ──[ENTER]──▶ 05-01 ──[ENTER]──▶ 2.10 ──[▲/▼ chỉnh]──▶ 3.70 ──[ENTER]──▶ Hiện 'End' (Đã lưu!)",
+      steps:[
+        "Từ màn hình tần số (<code>F 0.00</code>), nhấn phím <b>ENTER</b> để vào danh sách nhóm hàm (hiển thị <code>00</code>).",
+        "Dùng <b>▲ / ▼</b> chọn đúng nhóm (<code>00</code>: hệ thống, <code>01</code>: Hz & ACC/DEC, <code>05</code>: thông số motor), rồi bấm <b>ENTER</b>.",
+        "Dùng <b>▲ / ▼</b> chọn đúng mã con (ví dụ <code>05-01</code>), bấm <b>ENTER</b> để mở giá trị hiện tại.",
+        "Dùng <b>◀ / ▶</b> dịch con trỏ và <b>▲ / ▼</b> chỉnh số, sau đó bấm <b>ENTER</b> để lưu.",
+        "Xác nhận thành công khi màn hình LED hiện chữ <b><code>End</code></b> trong 1 giây rồi tự nhảy sang mã tiếp theo."
+      ],
+      tips:"Mẹo tủ điện Delta MS300: Nhấn <b>MODE</b> nhiều lần ở màn hình chính để soi nhanh dòng thực tế (chữ <code>A</code>) và điện áp DC Bus (chữ <code>u</code>) lúc máy đang chạy mà không cần dừng sản xuất.",
+      warns:"Nếu bấm ENTER mà màn hình hiện chữ <code>Err</code>: bạn đang cố sửa thông số cấm chỉnh khi chạy (như nhóm P05 hoặc P00.02 Reset) lúc đèn RUN còn sáng — hãy bấm STOP trước."
+    }
+  },
+
+  invt: {
+    id:"invt", name:"INVT GD20", short:"INVT · GOODRIVE20 (GD20)", color:"#f97316",
+    faultOL:"OL1", faultOV:"OV2",
+    terminals:{ com:"COM", fwd:"S1", rev:"S2", v10:"+10V", ai:"AI2", gnd:"GND" },
+    groups:["P00","P01","P02"],
+    params:[
+      { code:"P00.01", grp:"P00", name:"Kênh lệnh chạy (Run Cmd)", def:0, min:0, max:1, step:1, unit:"", stopOnly:true, note:"0: Bàn phím Keypad | 1: Cầu đấu ngoài S1/S2" },
+      { code:"P00.03", grp:"P00", name:"Tần số tối đa (Max Freq)", def:50.0, min:10, max:120, step:1, unit:"Hz", stopOnly:true, note:"Đặt 50.0 Hz cho động cơ chuẩn" },
+      { code:"P00.04", grp:"P00", name:"Tần số giới hạn trên", def:50.0, min:10, max:120, step:1, unit:"Hz", note:"Không được vượt quá P00.03" },
+      { code:"P00.06", grp:"P00", name:"Kênh lệnh tần số A", def:0, min:0, max:2, step:2, unit:"", note:"0: Keypad mặt máy | 2: Biến trở ngoài AI2 (0-10V)" },
+      { code:"P00.11", grp:"P00", name:"Thời gian tăng tốc 1", def:5.0, min:0.5, max:60, step:0.5, unit:"s", note:"ACC mặc định 5.0s" },
+      { code:"P00.12", grp:"P00", name:"Thời gian giảm tốc 1", def:5.0, min:0.5, max:60, step:0.5, unit:"s", note:"DEC nhỏ quá dễ báo OV2 khi dừng tải nặng" },
+      { code:"P00.18", grp:"P00", name:"Khôi phục mặc định", def:0, min:0, max:1, step:1, unit:"", stopOnly:true, isReset:true, note:"Cài = 1 rồi bấm DATA/ENT để Reset nhà máy" },
+      { code:"P01.08", grp:"P01", name:"Chế độ dừng máy", def:0, min:0, max:1, step:1, unit:"", stopOnly:true, note:"0: Dừng giảm tốc | 1: Dừng tự do (Coast)" },
+      { code:"P02.01", grp:"P02", name:"Công suất motor (kW)", def:0.75, min:0.4, max:110, step:0.25, unit:"kW", stopOnly:true, note:"Nhập theo tem motor" },
+      { code:"P02.02", grp:"P02", name:"Tần số motor (Hz)", def:50.0, min:50, max:60, step:10, unit:"Hz", stopOnly:true, note:"50Hz tiêu chuẩn" },
+      { code:"P02.03", grp:"P02", name:"Tốc độ motor (RPM)", def:1420, min:700, max:3000, step:10, unit:"RPM", stopOnly:true, note:"Tốc độ định mức trên tem" },
+      { code:"P02.04", grp:"P02", name:"Điện áp motor (V)", def:380, min:220, max:440, step:20, unit:"V", stopOnly:true, note:"380V (3 pha) hoặc 220V" },
+      { code:"P02.05", grp:"P02", name:"Dòng định mức motor (A)", def:2.1, min:0.5, max:200, step:0.1, unit:"A", stopOnly:true, note:"Cơ sở bảo vệ quá tải nhiệt OL1" }
+    ],
+    getRunSource: (p) => p["P00.01"] === 1 ? "EXT" : "KEYPAD",
+    getFreqSource:(p) => p["P00.06"] === 2 ? "POT" : "KEYPAD",
+    getStopMode:  (p) => p["P01.08"] === 1 ? "COAST" : "RAMP",
+    getMaxHz:     (p) => Math.min(p["P00.03"], p["P00.04"]),
+    getAcc:       (p) => p["P00.11"],
+    getDec:       (p) => p["P00.12"],
+    getThermalA:  (p) => p["P02.05"],
+    isParamHidden:() => false,
+    isLockedAll:  () => false,
+    scenarios:[
+      { title:"1. Chạy tại mặt máy GD20", desc:"Chạy bằng nút RUN/STOP, chỉnh Hz trực tiếp trên Keypad.", vals:{ "P00.01":0, "P00.06":0, "P01.08":0, "P00.03":50, "P00.04":50 } },
+      { title:"2. Công tắc ngoài (S1/S2) + Biến trở 10kΩ (AI2)", desc:"P00.01=1 và P00.06=2 (lưu ý gạt jumper AI2 sang V trên bo mạch thật).", vals:{ "P00.01":1, "P00.06":2, "P01.08":0 } },
+      { title:"3. Dừng tự do chống quá áp OV2", desc:"Đặt P01.08=1 giúp dừng tải quán tính cao êm ái không nhảy lỗi quá áp.", vals:{ "P01.08":1, "P00.12":1.0 } },
+      { title:"4. Nhập trọn bộ nhóm P02 theo tem motor", desc:"Tự điền P02.01 → P02.05 chuẩn theo tem động cơ đang chọn.", useMotor:true, vals:{} }
+    ],
+    keypadGuide:{
+      keys:[
+        { k:"PRG / ESC", d:"Vào menu thông số (cấp 1) hoặc thoát lùi lại 1 cấp mà không lưu." },
+        { k:"DATA / ENT", d:"Đi sâu vào cấp tiếp theo (P00 → P00.01 → giá trị) và xác nhận LƯU thông số." },
+        { k:">> / SHIFT", d:"Dịch chuyển chữ số nhấp nháy sang phải; ở màn hình chính dùng đổi hiển thị Hz / A / V / RPM." },
+        { k:"▲ / ▼", d:"Tăng hoặc giảm số thứ tự nhóm hàm, mã thông số và giá trị cài đặt." },
+        { k:"QUICK / JOG", d:"Chạy nhấp (JOG) hoặc phím tắt chức năng theo P07.02." },
+        { k:"RUN / STOP", d:"Khởi động (khi P00.01=0) và Dừng / Xóa lỗi (OL1, OV2)." }
+      ],
+      flow:"0.00Hz ──[PRG/ESC]──▶ P00 ──[▲/▼ chọn P02]──▶ P02 ──[DATA/ENT]──▶ P02.05 ──[DATA/ENT]──▶ 2.1 ──[>>/SHIFT + ▲/▼]──▶ 3.7 ──[DATA/ENT]──▶ Tự nhảy sang P02.06 (Đã lưu!)",
+      steps:[
+        "Nhấn <b>PRG/ESC</b> để vào menu cấp 1, màn hình hiện nhóm <code>P00</code>.",
+        "Bấm <b>▲ / ▼</b> chọn nhóm hàm (<code>P00</code> cơ bản, <code>P01</code> khởi động/dừng, <code>P02</code> motor), sau đó bấm <b>DATA/ENT</b>.",
+        "Bấm <b>▲ / ▼</b> chọn đúng mã chi tiết (ví dụ <code>P02.05</code>), bấm <b>DATA/ENT</b> để vào chỉnh sửa giá trị.",
+        "Dùng phím <b>&gt;&gt;/SHIFT</b> để đưa con trỏ nhấp nháy tới đúng hàng cần đổi, bấm <b>▲ / ▼</b> chỉnh giá trị.",
+        "Bấm <b>DATA/ENT</b> để lưu. Màn hình tự động nhảy tiến lên mã kế tiếp (ví dụ sang <code>P02.06</code>) báo hiệu đã lưu thành công. Bấm <b>PRG/ESC</b> nhiều lần để thoát về màn hình chạy."
+      ],
+      tips:"Mẹo tủ điện INVT GD20: Ngoài thực tế, chân <code>AI2</code> dùng biến trở ngoài 0–10V nhớ kiểm tra cầu nối <b>Jumper J16</b> trên bo mạch phải gạt đúng phía <b>V</b> (áp) thay vì <b>I</b> (dòng 4–20mA). Và khi đang ở màn hình chạy, bấm <b>&gt;&gt;/SHIFT</b> để xem nhanh dòng A và áp DC Bus.",
+      warns:"Nếu đang sửa thông số mà bấm nhầm <b>PRG/ESC</b> thay vì <b>DATA/ENT</b>, giá trị mới sẽ bị hủy bỏ ngay lập tức. Các thông số nhóm P02 và P00.18 (Reset) bắt buộc phải nhấn STOP dừng hẳn mới lưu được."
+    }
+  },
+
+  ls: {
+    id:"ls", name:"LS iG5A", short:"LS INDUSTRIAL · STARVERT iG5A", color:"#3b82f6",
+    faultOL:"EtH", faultOV:"Ovt",
+    terminals:{ com:"CM", fwd:"P1", rev:"P2", v10:"VR", ai:"V1", gnd:"CM" },
+    groups:["DRV","F","H","I"],
+    params:[
+      { code:"ACC", grp:"DRV", name:"Thời gian tăng tốc", def:5.0, min:0.5, max:60, step:0.5, unit:"s", note:"Nằm ngay nhóm Drive Group" },
+      { code:"dEC", grp:"DRV", name:"Thời gian giảm tốc", def:5.0, min:0.5, max:60, step:0.5, unit:"s", note:"Quá ngắn dễ gây lỗi Ovt (quá áp)" },
+      { code:"drv", grp:"DRV", name:"Chế độ lệnh chạy (Run)", def:0, min:0, max:1, step:1, unit:"", stopOnly:true, note:"0: Bàn phím Keypad | 1: Công tắc ngoài P1/P2 (FX/RX)" },
+      { code:"Frq", grp:"DRV", name:"Chế độ lệnh tần số", def:0, min:0, max:3, step:3, unit:"", note:"0: Bàn phím Keypad | 3: Biến trở ngoài chân V1 (0-10V)" },
+      { code:"F 0", grp:"F",   name:"Jump Code nhóm F (nhảy nhanh)", def:0, min:0, max:99, step:1, unit:"", isJump:true, note:"Nhập số mã (vd 4, 21) rồi bấm ENT để nhảy thẳng" },
+      { code:"F 4", grp:"F",   name:"Chế độ dừng (Stop Mode)", def:0, min:0, max:2, step:2, unit:"", stopOnly:true, note:"0: Giảm tốc (Decel) | 2: Dừng tự do (Free-run/Coast)" },
+      { code:"F21", grp:"F",   name:"Tần số tối đa (Max Freq)", def:50.0, min:10, max:120, step:1, unit:"Hz", stopOnly:true, note:"Đặt 50.0 Hz cho motor chuẩn" },
+      { code:"F22", grp:"F",   name:"Tần số cơ sở (Base Freq)", def:50.0, min:50, max:60, step:10, unit:"Hz", stopOnly:true, note:"50Hz chuẩn lưới điện Việt Nam" },
+      { code:"H 0", grp:"H",   name:"Jump Code nhóm H (nhảy nhanh)", def:0, min:0, max:99, step:1, unit:"", isJump:true, note:"Nhập 30, 33 hoặc 93 rồi bấm ENT để nhảy thẳng tới H30/H33/H93" },
+      { code:"H30", grp:"H",   name:"Công suất động cơ (kW)", def:0.75, min:0.4, max:110, step:0.25, unit:"kW", stopOnly:true, note:"Khai báo công suất tem motor" },
+      { code:"H31", grp:"H",   name:"Số cực động cơ (Poles)", def:4, min:2, max:8, step:2, unit:"P", stopOnly:true, note:"4 cực (~1430rpm) hoặc 2 cực" },
+      { code:"H33", grp:"H",   name:"Dòng định mức motor (A)", def:2.1, min:0.5, max:200, step:0.1, unit:"A", stopOnly:true, note:"Nhập đúng dòng A trên tem để bảo vệ nhiệt EtH/OLt" },
+      { code:"H93", grp:"H",   name:"Khôi phục mặc định (Reset)", def:0, min:0, max:1, step:1, unit:"", stopOnly:true, isReset:true, note:"Đặt = 1 rồi bấm ENT 2 lần để Reset toàn bộ nhóm hàm" },
+      { code:"H94", grp:"H",   name:"Khóa tham số (Param Lock)", def:0, min:0, max:1, step:1, unit:"", note:"0: Mở khóa cho phép sửa | 1: Khóa toàn bộ chống chỉnh nhầm" },
+      { code:"I 0", grp:"I",   name:"Jump Code nhóm I (nhảy nhanh)", def:0, min:0, max:99, step:1, unit:"", isJump:true, note:"Nhập 17 hoặc 20 rồi bấm ENT để nhảy tới cấu hình V1" },
+      { code:"I17", grp:"I",   name:"Áp min biến trở V1 (V)", def:0.0, min:0, max:5, step:0.5, unit:"V", note:"Điện áp tương ứng tần số tối thiểu (thường 0.0V)" },
+      { code:"I20", grp:"I",   name:"Tần số max biến trở V1", def:50.0, min:10, max:120, step:1, unit:"Hz", note:"Tần số đạt được khi vặn biến trở lên 10V" }
+    ],
+    getRunSource: (p) => p["drv"] === 1 ? "EXT" : "KEYPAD",
+    getFreqSource:(p) => p["Frq"] === 3 ? "POT" : "KEYPAD",
+    getStopMode:  (p) => p["F 4"] === 2 ? "COAST" : "RAMP",
+    getMaxHz:     (p) => p["F21"],
+    getAcc:       (p) => p["ACC"],
+    getDec:       (p) => p["dEC"],
+    getThermalA:  (p) => p["H33"],
+    isParamHidden:() => false,
+    isLockedAll:  (p) => p["H94"] === 1,
+    scenarios:[
+      { title:"1. Chạy tại mặt máy LS iG5A", desc:"Cài drv=0, Frq=0 để bấm RUN/STOP và chỉnh Hz trên màn hình Drive Group.", vals:{ "H94":0, "drv":0, "Frq":0, "F 4":0, "F21":50 } },
+      { title:"2. Công tắc ngoài (P1/P2) + Biến trở ngoài (V1)", desc:"Cài drv=1, Frq=3, I20=50Hz để chạy từ tủ điều khiển ngoài.", vals:{ "H94":0, "drv":1, "Frq":3, "I17":0, "I20":50, "F 4":0 } },
+      { title:"3. Dừng tự do chống quá áp Ovt", desc:"Cài F 4 = 2 (Free-run) cho tải quán tính lớn, tránh nhảy lỗi Ovt.", vals:{ "H94":0, "F 4":2, "dEC":1.0 } },
+      { title:"4. Khai báo nhóm H theo tem động cơ", desc:"Tự điền H30 (kW), H31 (Poles), H33 (A) chuẩn tem motor đang chọn.", useMotor:true, vals:{ "H94":0 } }
+    ],
+    keypadGuide:{
+      keys:[
+        { k:"◀ / ▶", d:"Chuyển vòng giữa 4 nhóm hàm: Drive (0.00) ↔ F 0 ↔ H 0 ↔ I 0. Khi đang sửa số thì dùng dịch con trỏ." },
+        { k:"▲ / ▼", d:"Cuộn chọn mã trong nhóm hiện tại (vd H30, H33, H93) hoặc tăng/giảm giá trị số." },
+        { k:"ENT", d:"Bấm lần 1 để MỞ giá trị chỉnh sửa; bấm lần 2 để LƯU (số nhấp nháy 3 lần xác nhận)." },
+        { k:"RUN", d:"Khởi động động cơ khi drv = 0." },
+        { k:"STOP / RST", d:"Dừng động cơ hoặc bấm để xóa lỗi EtH / OLt / Ovt." }
+      ],
+      flow:"0.00 (Drive) ──[▶]──▶ F 0 ──[▶]──▶ H 0 ──[▲/▼]──▶ H33 ──[ENT lần 1]──▶ 2.1 ──[▲/▼]──▶ 3.7 ──[ENT lần 2]──▶ Nháy 3 lần → về H33 (Đã lưu!)",
+      steps:[
+        "<b>Chuyển nhóm hàm:</b> Dùng phím <b>▶</b> để đi xuôi (<code>Drive → F 0 → H 0 → I 0</code>) hoặc <b>◀</b> để đi ngược lại.",
+        "<b>Chọn mã tham số:</b> Khi màn hình đang ở đầu nhóm (ví dụ <code>H 0</code>), bấm <b>▲ / ▼</b> tìm đến mã cần chỉnh (ví dụ <code>H33</code>).",
+        "<b>Mở chỉnh sửa (ENT lần 1):</b> Nhấn <b>ENT</b> một lần — màn hình chuyển sang số giá trị hiện tại và nhấp nháy.",
+        "<b>Đổi giá trị:</b> Dùng <b>▲ / ▼</b> tăng/giảm số (dùng <b>◀ / ▶</b> nếu cần dịch sang hàng chục/thập phân).",
+        "<b>Lưu vào EEPROM (ENT lần 2):</b> Nhấn <b>ENT</b> lần nữa — giá trị sẽ <b>nhấp nháy liên tục 3 lần</b> rồi tự trả về tên mã (<code>H33</code>). Nếu chưa thấy nháy 3 lần nghĩa là chưa lưu!"
+      ],
+      tips:"Mẹo nhảy nhanh (Jump Parameter) không cần bấm mũi tên hàng chục lần: Đứng ngay tại mã đầu nhóm <code>H 0</code> (hoặc <code>F 0</code>, <code>I 0</code>) → bấm <b>ENT</b> → chỉnh số thành <code>93</code> → bấm <b>ENT</b> → màn hình lập tức nhảy thẳng tới <code>H93</code>!",
+      warns:"Hai lỗi phổ biến khi bấm ENT không lưu được trên LS iG5A: (1) Động cơ đang ở trạng thái <b>RUN</b> — các mã motor <code>H30..H33</code>, <code>F22</code>, <code>H93</code> bị khóa khi chạy, bắt buộc nhấn <b>STOP</b> trước; (2) Mã <code>H94</code> đang bật khóa tham số (=1), phải vào <code>H94</code> đưa về <code>0</code> để mở khóa."
+    }
+  },
+
+  schneider: {
+    id:"schneider", name:"Schneider ATV310", short:"SCHNEIDER ELECTRIC · ALTIVAR 310", color:"#22c55e",
+    faultOL:"F013", faultOV:"F009",
+    terminals:{ com:"+24V", fwd:"LI1", rev:"LI2", v10:"+5V", ai:"AI1", gnd:"COM" },
+    groups:["COnF"],
+    params:[
+      { code:"102",   grp:"COnF", name:"Khôi phục mặc định (FCS)", def:0, min:0, max:64, step:64, unit:"", stopOnly:true, isReset:true, note:"Cài = 64 rồi nhấn giữ núm xoay (ENT) để Reset nhà máy" },
+      { code:"302",   grp:"COnF", name:"Công suất motor nPr (kW)", def:0.75, min:0.4, max:110, step:0.25, unit:"kW", stopOnly:true, note:"Menu COnF → FULL → 300- → 302" },
+      { code:"305",   grp:"COnF", name:"Dòng định mức nCr (A)", def:2.1, min:0.5, max:200, step:0.1, unit:"A", stopOnly:true, note:"Dòng định mức trên tem động cơ" },
+      { code:"306",   grp:"COnF", name:"Tần số định mức FrS (Hz)", def:50.0, min:50, max:60, step:10, unit:"Hz", stopOnly:true, note:"50Hz tiêu chuẩn" },
+      { code:"401",   grp:"COnF", name:"Kênh tần số Fr1", def:1, min:1, max:183, step:182, unit:"", stopOnly:true, note:"1: Núm xoay mặt máy (Local) | 183: Biến trở ngoài AI1" },
+      { code:"407",   grp:"COnF", name:"Kênh điều khiển Cd1", def:0, min:0, max:1, step:1, unit:"", stopOnly:true, note:"0: Mặt máy (Local) | 1: Cầu đấu ngoài LI1/LI2" },
+      { code:"501",   grp:"COnF", name:"Thời gian tăng tốc ACC", def:5.0, min:0.5, max:60, step:0.5, unit:"s", note:"Nhóm 500- (Chức năng vận hành)" },
+      { code:"502",   grp:"COnF", name:"Thời gian giảm tốc DEC", def:5.0, min:0.5, max:60, step:0.5, unit:"s", note:"Đặt ngắn quá dễ báo F009 (Overbraking)" },
+      { code:"503",   grp:"COnF", name:"Kiểu dừng động cơ Stt", def:0, min:0, max:1, step:1, unit:"", stopOnly:true, note:"0: Dừng giảm tốc (rMP) | 1: Dừng tự do (nSt / Freewheel)" },
+      { code:"512",   grp:"COnF", name:"Tần số tốc độ cao HSP", def:50.0, min:10, max:120, step:1, unit:"Hz", note:"Tần số tối đa khi chạy 100%" },
+      { code:"604.0", grp:"COnF", name:"Dòng nhiệt bảo vệ ItH (A)", def:2.1, min:0.5, max:200, step:0.1, unit:"A", note:"Cài bằng dòng A tem motor để chống cháy (báo F013)" }
+    ],
+    getRunSource: (p) => p["407"] === 1 ? "EXT" : "KEYPAD",
+    getFreqSource:(p) => p["401"] === 183 ? "POT" : "KEYPAD",
+    getStopMode:  (p) => p["503"] === 1 ? "COAST" : "RAMP",
+    getMaxHz:     (p) => p["512"],
+    getAcc:       (p) => p["501"],
+    getDec:       (p) => p["502"],
+    getThermalA:  (p) => p["604.0"],
+    isParamHidden:() => false,
+    isLockedAll:  () => false,
+    scenarios:[
+      { title:"1. Chạy tại mặt máy ATV310 (Local)", desc:"Cài 407=0, 401=1 để chạy bằng nút RUN/STOP và chỉnh Hz bằng núm Jog Dial.", vals:{ "407":0, "401":1, "503":0, "512":50 } },
+      { title:"2. Công tắc ngoài (LI1/LI2) + Biến trở 10kΩ (AI1)", desc:"Cài 407=1 và 401=183 để điều khiển từ tủ ngoài (chân +24V nối LI1/LI2).", vals:{ "407":1, "401":183, "503":0 } },
+      { title:"3. Dừng tự do chống quá áp F009", desc:"Cài 503=1 (Freewheel) giúp loại bỏ hoàn toàn lỗi F009 khi dừng trục quán tính cao.", vals:{ "503":1, "502":1.0 } },
+      { title:"4. Khai báo 302, 305 & 604.0 (ItH) theo tem motor", desc:"Tự điền công suất, dòng định mức và dòng bảo vệ nhiệt khớp tem vàng.", useMotor:true, vals:{} }
+    ],
+    keypadGuide:{
+      keys:[
+        { k:"Núm Jog Dial (Xoay)", d:"Xoay chọn mục menu (rEF / MOn / COnF), chọn mã số (302, 501, 604.0) hoặc tăng/giảm giá trị." },
+        { k:"Nhấn Jog Dial (ENT)", d:"Nhấn thẳng vào tâm núm xoay để VÀO menu con hoặc xác nhận LƯU giá trị mới." },
+        { k:"ESC", d:"Quay lùi lại 1 cấp menu (nhấn giữ 2 giây để thoát thẳng về màn hình rdy/tần số)." },
+        { k:"MODE", d:"Chuyển đổi giữa chế độ điều khiển Local (mặt máy) và Remote (cầu đấu ngoài) khi hỗ trợ." },
+        { k:"RUN / STOP", d:"Chạy thuận/dừng tại mặt máy (khi 407 = 0) và Reset lỗi F009/F013." }
+      ],
+      flow:"rdy (Sẵn sàng) ──[Nhấn Jog]──▶ rEF ──[Xoay]──▶ COnF ──[Nhấn Jog]──▶ FULL ──[Nhấn Jog]──▶ 300- ──[Nhấn Jog]──▶ 305 ──[Nhấn Jog]──▶ 2.1 ──[Xoay→3.7]──▶ [Nhấn Jog] (Nháy xác nhận!)",
+      steps:[
+        "Từ màn hình <code>rdy</code> (Ready), <b>nhấn vào núm xoay Jog Dial</b> để mở 3 menu chính: <code>rEF</code> (đặt tần số), <code>MOn</code> (giám sát), <code>COnF</code> (cài đặt).",
+        "Xoay núm đến <b><code>COnF</code></b> rồi nhấn vào tâm núm. Xoay tiếp chọn <b><code>FULL</code></b> rồi nhấn để mở toàn bộ cây mã số (100-, 300-, 400-, 500-, 600-).",
+        "Xoay chọn nhóm (ví dụ <code>600-</code> cho bảo vệ nhiệt) → nhấn → xoay chọn mã <b><code>604.0</code></b> (ItH) → nhấn để mở giá trị.",
+        "Xoay núm chỉnh đến đúng dòng A trên tem motor (ví dụ <code>3.7</code>).",
+        "<b>Nhấn vào núm xoay</b> lần nữa để lưu — màn hình sẽ nhấp nháy xác nhận rồi giữ giá trị mới. Nhấn <b>ESC</b> nhiều lần để quay về <code>rdy</code>."
+      ],
+      tips:"Mẹo tủ điện Schneider ATV310: Các mã quan trọng như Reset gốc (<code>102 = 64</code>) yêu cầu <b>nhấn giữ núm xoay khoảng 2 giây</b> (thay vì bấm nhả nhanh) để tránh lỡ tay xóa cấu hình nhà máy. Lưu ý ATV310 hiển thị mã lỗi dạng <b>F0xx</b> (như F009, F010, F013).",
+      warns:"Chú ý chân đấu nối Schneider ATV310 dùng nguồn kích công tắc là <b>+24V</b> nối sang <code>LI1/LI2</code> (khác với Mitsubishi/LS nối chân âm <code>SD/CM</code>). Biến trở ngoài dùng nguồn <code>+5V</code> – <code>AI1</code> – <code>COM</code>."
+    }
+  }
+};
+
+// ==================== STATE ====================
+let state = {
+  brand: "mitsu",
+  tab: "sim",
+  motorIdx: 1,
+  hintsOn: true,
+  params: {},
+  kpMode: "MON",
+  activeGroupIdx: 0,
+  selectedParamIdx: 0,
+  editVal: 0,
+  keypadTargetHz: 25.0,
+  running: false,
+  dir: 1,
+  outHz: 0,
+  targetHz: 0,
+  amp: 0,
+  dcBus: 538,
+  thermal: 0,
+  fault: null,
+  faultCustomName: null,
+  rotorAngle: 0,
+  extFwd: false,
+  extRev: false,
+  potPct: 0,
+  loadPct: 60,
+  didReset: {},
+  didRun15Hz: {},
+  // Custom motor synced from calculator
+  customMotor: null,
+  // Fault tab state
+  faultCat: "all",
+  faultAllBrands: false,
+  faultExpandAll: false,
+  faultHighlightCode: null,
+  // Calculator state
+  calcKw: 1.5,
+  calcVolt: "380",
+  calcLoad: "heavy",
+  calcLen: 15
+};
+
+Object.keys(BRANDS).forEach(bk => {
+  state.params[bk] = {};
+  BRANDS[bk].params.forEach(p => { state.params[bk][p.code] = p.def; });
+  state.didReset[bk] = false;
+  state.didRun15Hz[bk] = false;
+});
+
+function getBrand(){ return BRANDS[state.brand]; }
+function getParams(){ return state.params[state.brand]; }
+function getMotor(){ return state.customMotor || MOTORS[state.motorIdx]; }
+function getVisibleParams(){
+  const b = getBrand(), p = getParams();
+  return b.params.filter(pr => !b.isParamHidden(pr, p));
+}
+
+// ==================== UI HELPERS ====================
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>el.classList.remove("show"), 2600);
+}
+
+function toggleHints(){
+  state.hintsOn = !state.hintsOn;
+  const btn = document.getElementById("btnHint");
+  btn.textContent = state.hintsOn ? "Gợi ý: Bật" : "Gợi ý: Tắt";
+  btn.classList.toggle("off", !state.hintsOn);
+  renderLedSub();
+}
+
+function switchTab(t){
+  state.tab = t;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+  document.querySelectorAll(".tab-pane").forEach(p => p.classList.add("hidden"));
+  document.getElementById("tab-" + t).classList.remove("hidden");
+  renderCurrentTab();
+}
+
+function selectBrand(bk){
+  stopMotorImmediate();
+  state.brand = bk;
+  state.kpMode = "MON";
+  state.activeGroupIdx = 0;
+  state.selectedParamIdx = 0;
+  state.fault = null;
+  state.faultCustomName = null;
+  state.thermal = 0;
+  state.faultHighlightCode = null;
+  renderAll();
+  toast("Đã chuyển sang " + BRANDS[bk].name);
+}
+
+function selectMotor(idx){
+  state.customMotor = null;
+  state.motorIdx = idx;
+  renderMotorPresets();
+  renderNameplate();
+  if(state.tab === "setup") renderSetupTab();
+  toast("Đã đổi động cơ mẫu: " + MOTORS[idx].label);
+}
+
+function renderBrandsBar(){
+  const wrap = document.getElementById("brandsBar");
+  wrap.innerHTML = Object.values(BRANDS).map(b => `
+    <button class="brand-pill ${b.id===state.brand?'active':''}"
+      style="${b.id===state.brand?'border-color:'+b.color:''}"
+      onclick="selectBrand('${b.id}')">
+      <span class="dot" style="background:${b.color}"></span>${b.name}
+    </button>
+  `).join("");
+}
+
+function renderMotorPresets(){
+  document.getElementById("motorPresets").innerHTML = MOTORS.map((m,i) => `
+    <button class="mp-btn ${!state.customMotor && i===state.motorIdx?'active':''}" onclick="selectMotor(${i})">${m.kw}kW<br>${m.amp}A</button>
+  `).join("");
+}
+
+function renderNameplate(){
+  const m = getMotor();
+  document.getElementById("nameplateGrid").innerHTML = `
+    <div>P: ${m.kw} kW</div><div>U: ${m.volt} V</div>
+    <div>I: ${m.amp} A</div><div>f: ${m.hz} Hz</div>
+    <div>n: ${m.rpm} RPM</div><div>Cực: ${m.poles}P</div>
+  `;
+}
+
+function renderKeypadButtons(){
+  const b = getBrand();
+  const isLS = b.id === "ls";
+  const isSch = b.id === "schneider";
+  const isMitsu = b.id === "mitsu";
+  const modeLbl = isMitsu ? "MODE" : (b.id==="invt" ? "PRG/ESC" : (isSch ? "ESC" : (isLS ? "◀ NHÓM" : "MODE")));
+  const rightLbl = isLS ? "NHÓM ▶" : (b.id==="invt" ? "SHIFT >>" : (isMitsu ? "PU/EXT" : (isSch ? "COnF" : "▶ DỊCH")));
+  const entLbl = isMitsu ? "SET" : (b.id==="invt" ? "DATA/ENT" : (isSch ? "JOG ENT" : "ENT"));
+
+  document.getElementById("keypadGrid").innerHTML = `
+    <button class="kp-btn mode" onclick="kpAction('MODE')">${modeLbl}<small>${isLS?'Lùi nhóm':'Menu/Thoát'}</small></button>
+    <button class="kp-btn" onclick="kpAction('UP')">▲<small>Tăng / Lên</small></button>
+    <button class="kp-btn" onclick="kpAction('RIGHT')">${rightLbl}<small>${isLS?'Tiến nhóm':'Chuyển'}</small></button>
+    <button class="kp-btn ent" onclick="kpAction('ENT')">${entLbl}<small>Vào / Lưu</small></button>
+
+    <button class="kp-btn run" onclick="kpAction('RUN')">RUN<small>Chạy (Keypad)</small></button>
+    <button class="kp-btn" onclick="kpAction('DOWN')">▼<small>Giảm / Xuống</small></button>
+    <button class="kp-btn warn" onclick="kpAction('REV')">FWD/REV<small>Đảo chiều</small></button>
+    <button class="kp-btn stop" onclick="kpAction('STOP')">STOP<small>Dừng / Reset</small></button>
+  `;
+}
+
+function renderParamQuickList(){
+  const b = getBrand(), p = getParams();
+  const vis = getVisibleParams();
+  const total = b.params.length;
+  const hiddenCnt = total - vis.length;
+  document.getElementById("pqCount").textContent = hiddenCnt > 0
+    ? `${vis.length}/${total} mã (ẩn ${hiddenCnt} mã — cài Pr.160=0 để mở)`
+    : `${vis.length} mã tủ điện`;
+
+  const lockedAll = b.isLockedAll(p);
+  document.getElementById("pqList").innerHTML = vis.map((pr, idx) => {
+    const isSel = state.kpMode !== "MON" && idx === state.selectedParamIdx;
+    const valStr = pr.unit ? `${p[pr.code]} ${pr.unit}` : `${p[pr.code]}`;
+    return `
+      <div class="pq-row ${isSel?'selected':''} ${lockedAll && pr.code!=='H94'?'locked':''}" onclick="quickSelectParam(${idx})">
+        <span class="pq-code">${pr.code}</span>
+        <span class="pq-name">${pr.name}</span>
+        <span class="pq-val">${valStr}</span>
+      </div>
+    `;
+  }).join("");
+}
+
+function quickSelectParam(idx){
+  state.kpMode = "PARAM_LIST";
+  state.selectedParamIdx = idx;
+  updateFaceplate();
+  renderParamQuickList();
+}
+
+function blinkLed(){
+  const d = document.getElementById("ledDigits");
+  d.classList.remove("blink");
+  void d.offsetWidth;
+  d.classList.add("blink");
+}
+
+// ==================== KEYPAD LOGIC ====================
+function kpAction(act){
+  const b = getBrand(), p = getParams(), vis = getVisibleParams();
+
+  if(act === "STOP"){
+    if(state.fault){
+      state.fault = null;
+      state.faultCustomName = null;
+      state.thermal = 0;
+      toast("Đã xóa lỗi " + b.name + " thành công");
+      updateFaceplate();
+      return;
+    }
+    state.running = false;
+    state.extFwd = false;
+    state.extRev = false;
+    updateExtButtons();
+    updateFaceplate();
+    return;
+  }
+
+  if(act === "RUN"){
+    if(state.fault){ toast("Đang báo lỗi " + state.fault + " — nhấn STOP để Reset trước!"); return; }
+    if(b.getRunSource(p) !== "KEYPAD"){
+      toast("Biến tần đang cài chạy Công tắc ngoài (EXT/Terminal). Hãy bật nút FWD/REV bên phải!");
+      return;
+    }
+    state.running = true;
+    if(state.kpMode === "MON") state.targetHz = state.keypadTargetHz;
+    updateFaceplate();
+    return;
+  }
+
+  if(act === "REV"){
+    state.dir = state.dir === 1 ? -1 : 1;
+    toast("Chiều quay Keypad: " + (state.dir === 1 ? "Thuận (FWD)" : "Nghịch (REV)"));
+    updateFaceplate();
+    return;
+  }
+
+  if(b.id === "ls" && (act === "MODE" || act === "RIGHT") && state.kpMode !== "PARAM_EDIT"){
+    const groups = b.groups;
+    if(state.kpMode === "MON"){
+      state.kpMode = "PARAM_LIST";
+      state.activeGroupIdx = act === "RIGHT" ? 1 : groups.length - 1;
+    } else {
+      state.activeGroupIdx = (state.activeGroupIdx + (act === "RIGHT" ? 1 : -1) + groups.length) % groups.length;
+      if(state.activeGroupIdx === 0){
+        state.kpMode = "MON";
+        updateFaceplate(); renderParamQuickList(); return;
+      }
+    }
+    const gName = groups[state.activeGroupIdx];
+    const firstIdx = vis.findIndex(x => x.grp === gName);
+    if(firstIdx >= 0) state.selectedParamIdx = firstIdx;
+    updateFaceplate(); renderParamQuickList();
+    return;
+  }
+
+  if(act === "MODE"){
+    if(state.kpMode === "MON"){
+      state.kpMode = "PARAM_LIST";
+      if(state.selectedParamIdx >= vis.length) state.selectedParamIdx = 0;
+    } else if(state.kpMode === "PARAM_EDIT"){
+      state.kpMode = "PARAM_LIST";
+      toast("Đã thoát chỉnh sửa (chưa lưu)");
+    } else {
+      state.kpMode = "MON";
+    }
+    updateFaceplate(); renderParamQuickList();
+    return;
+  }
+
+  if(act === "RIGHT"){
+    if(b.id === "mitsu"){
+      if(state.running){ toast("Dừng máy (STOP) trước khi đổi PU/EXT!"); return; }
+      p["Pr.79"] = p["Pr.79"] === 1 ? 2 : 1;
+      toast("Đã chuyển Pr.79 = " + p["Pr.79"] + (p["Pr.79"]===1?" (PU Mặt máy)":" (EXT Ngoài tủ)"));
+      updateFaceplate(); renderParamQuickList();
+      return;
+    }
+    if(b.id === "schneider"){
+      state.kpMode = state.kpMode === "MON" ? "PARAM_LIST" : "MON";
+      updateFaceplate(); renderParamQuickList();
+      return;
+    }
+    if(state.kpMode === "PARAM_EDIT"){
+      const pr = vis[state.selectedParamIdx];
+      state.editVal = clampVal(state.editVal + pr.step * 5, pr);
+      updateFaceplate();
+    } else {
+      state.kpMode = "PARAM_LIST";
+      updateFaceplate(); renderParamQuickList();
+    }
+    return;
+  }
+
+  if(act === "UP" || act === "DOWN"){
+    const delta = act === "UP" ? 1 : -1;
+    if(state.kpMode === "MON"){
+      if(b.getFreqSource(p) === "KEYPAD"){
+        const maxHz = b.getMaxHz(p);
+        state.keypadTargetHz = Math.max(0, Math.min(maxHz, +(state.keypadTargetHz + delta * 1.0).toFixed(1)));
+        updateFaceplate();
+      } else {
+        toast("Đang chọn Biến trở ngoài! Hãy kéo thanh Biến trở 10kΩ bên phải.");
+      }
+      return;
+    }
+    if(state.kpMode === "PARAM_LIST"){
+      state.selectedParamIdx = (state.selectedParamIdx + delta + vis.length) % vis.length;
+      updateFaceplate(); renderParamQuickList();
+      return;
+    }
+    if(state.kpMode === "PARAM_EDIT"){
+      const pr = vis[state.selectedParamIdx];
+      let nextV = state.editVal + delta * pr.step;
+      if(pr.code === "Pr.160") nextV = state.editVal === 9999 ? 0 : 9999;
+      if(pr.code === "102") nextV = state.editVal === 0 ? 64 : 0;
+      if(pr.code === "401") nextV = state.editVal === 1 ? 183 : 1;
+      state.editVal = clampVal(nextV, pr);
+      updateFaceplate();
+      return;
+    }
+  }
+
+  if(act === "ENT"){
+    if(state.kpMode === "MON"){
+      state.kpMode = "PARAM_LIST";
+      updateFaceplate(); renderParamQuickList();
+      return;
+    }
+    const pr = vis[state.selectedParamIdx];
+    if(!pr) return;
+
+    if(state.kpMode === "PARAM_LIST"){
+      state.kpMode = "PARAM_EDIT";
+      state.editVal = p[pr.code];
+      updateFaceplate();
+      return;
+    }
+
+    if(state.kpMode === "PARAM_EDIT"){
+      if(pr.isJump){
+        const grp = pr.grp;
+        const targetCode1 = grp + state.editVal;
+        const targetCode2 = grp + " " + state.editVal;
+        const found = vis.findIndex(x => x.code === targetCode1 || x.code === targetCode2);
+        state.kpMode = "PARAM_LIST";
+        if(found >= 0){
+          state.selectedParamIdx = found;
+          blinkLed();
+          toast("Jump thành công tới mã " + vis[found].code + "!");
+        } else {
+          toast("Không có mã " + grp + state.editVal + " trong danh sách mô phỏng.");
+        }
+        updateFaceplate(); renderParamQuickList();
+        return;
+      }
+
+      if(b.isLockedAll(p) && pr.code !== "H94"){
+        toast("BỊ KHÓA! Mã H94 = 1 đang khóa toàn bộ thông số. Hãy vào H94 đặt về 0 trước.");
+        state.kpMode = "PARAM_LIST";
+        updateFaceplate();
+        return;
+      }
+
+      if(pr.stopOnly && state.running){
+        toast("Không thể lưu " + pr.code + " khi động cơ đang RUN! Nhấn STOP trước.");
+        state.kpMode = "PARAM_LIST";
+        updateFaceplate();
+        return;
+      }
+
+      if(pr.isReset && state.editVal > 0){
+        b.params.forEach(item => { p[item.code] = item.def; });
+        state.didReset[state.brand] = true;
+        state.kpMode = "PARAM_LIST";
+        blinkLed();
+        toast("Đã khôi phục mặc định nhà máy (" + pr.code + ") thành công!");
+        updateFaceplate(); renderParamQuickList();
+        return;
+      }
+
+      p[pr.code] = state.editVal;
+      state.kpMode = "PARAM_LIST";
+      blinkLed();
+      toast(`Đã lưu ${pr.code} = ${state.editVal}${pr.unit ? ' ' + pr.unit : ''}`);
+      updateFaceplate(); renderParamQuickList();
+    }
+  }
+}
+
+function clampVal(v, pr){
+  const clamped = Math.max(pr.min, Math.min(pr.max, v));
+  return +(clamped.toFixed(2));
+}
+
+// ==================== EXTERNAL CONTROLS ====================
+function toggleExtSwitch(which){
+  const b = getBrand(), p = getParams();
+  if(which === "fwd"){
+    state.extFwd = !state.extFwd;
+    if(state.extFwd) state.extRev = false;
+  } else {
+    state.extRev = !state.extRev;
+    if(state.extRev) state.extFwd = false;
+  }
+  updateExtButtons();
+  if(b.getRunSource(p) !== "EXT"){
+    toast("Lưu ý: Biến tần đang ở chế độ Keypad. Vào tab Tra Cứu hoặc cài mã cầu đấu ngoài để dùng công tắc này.");
+    return;
+  }
+  if(state.fault){ toast("Đang báo lỗi " + state.fault + " — nhấn STOP trên mặt máy để xóa lỗi!"); return; }
+  if(state.extFwd){ state.running = true; state.dir = 1; }
+  else if(state.extRev){ state.running = true; state.dir = -1; }
+  else { state.running = false; }
+  updateFaceplate();
+}
+
+function updateExtButtons(){
+  const f = document.getElementById("btnExtFwd");
+  const r = document.getElementById("btnExtRev");
+  f.textContent = state.extFwd ? "FWD: BẬT" : "FWD: TẮT";
+  r.textContent = state.extRev ? "REV: BẬT" : "REV: TẮT";
+  f.classList.toggle("on-fwd", state.extFwd);
+  r.classList.toggle("on-rev", state.extRev);
+}
+
+function onPotChange(v){
+  state.potPct = Number(v);
+  const b = getBrand(), p = getParams();
+  const volt = (state.potPct / 10).toFixed(1);
+  const hz = (b.getMaxHz(p) * state.potPct / 100).toFixed(1);
+  document.getElementById("potValLbl").textContent = `${volt}V → ${hz} Hz`;
+}
+
+function onLoadChange(v){
+  state.loadPct = Number(v);
+  const lbl = document.getElementById("loadValLbl");
+  lbl.textContent = state.loadPct + "%" + (state.loadPct > 110 ? " (QUÁ TẢI!)" : "");
+  lbl.style.color = state.loadPct > 110 ? "#ef4444" : (state.loadPct > 90 ? "#fb923c" : "#facc15");
+}
+
+function stopMotorImmediate(){
+  state.running = false;
+  state.outHz = 0;
+  state.amp = 0;
+  state.extFwd = false;
+  state.extRev = false;
+  updateExtButtons();
+}
+
+// ==================== FACEPLATE & PHYSICS LOOP ====================
+function openFaultGuideFromSim(code){
+  state.faultAllBrands = false;
+  state.faultCat = "all";
+  state.faultHighlightCode = code;
+  const searchEl = document.getElementById("faultSearchInput");
+  if(searchEl) searchEl.value = "";
+  switchTab("faults");
+  setTimeout(() => {
+    const target = document.querySelector(".fault-card.highlight");
+    if(target) target.scrollIntoView({ behavior:"smooth", block:"center" });
+  }, 60);
+}
+
+function updateFaceplate(){
+  const b = getBrand(), p = getParams(), vis = getVisibleParams();
+  document.getElementById("vfdTitle").textContent = "Biến tần " + b.name;
+  document.getElementById("vfdLogoText").textContent = b.short;
+  document.getElementById("vfdLogoText").style.color = b.color;
+
+  const runSrc = b.getRunSource(p);
+  const freqSrc = b.getFreqSource(p);
+  document.getElementById("vfdModeBadge").textContent =
+    (runSrc === "EXT" ? "Cầu đấu ngoài" : "Keypad") + " · " + (freqSrc === "POT" ? "Biến trở 10k" : "Chỉnh phím");
+
+  document.getElementById("ledRun").className = "s-led " + (state.running ? "on-green" : "");
+  document.getElementById("ledFwd").className = "s-led " + (state.running && state.dir===1 ? "on-green" : "");
+  document.getElementById("ledRev").className = "s-led " + (state.running && state.dir===-1 ? "on-yellow" : "");
+  document.getElementById("ledHz").className  = "s-led " + (state.kpMode==="MON" && !state.fault ? "on-red" : "");
+  document.getElementById("ledPr").className  = "s-led " + (state.kpMode!=="MON" ? "on-yellow" : "");
+  document.getElementById("ledErr").className = "s-led " + (state.fault ? "on-red" : "");
+
+  const digits = document.getElementById("ledDigits");
+  const unit = document.getElementById("ledUnit");
+  const grpTag = document.getElementById("vfdGroupTag");
+
+  if(state.fault){
+    digits.textContent = state.fault;
+    unit.textContent = "ERR";
+    grpTag.textContent = "FAULT";
+  } else if(state.kpMode === "MON"){
+    const showHz = state.running || state.outHz > 0.05 ? state.outHz : state.targetHz;
+    digits.textContent = showHz.toFixed(2);
+    unit.textContent = "Hz";
+    grpTag.textContent = state.running ? "RUN" : (b.id==="schneider" ? "rdy" : "MON");
+  } else if(state.kpMode === "PARAM_LIST"){
+    const pr = vis[state.selectedParamIdx] || vis[0];
+    digits.textContent = pr.code;
+    unit.textContent = "PRM";
+    grpTag.textContent = "GRP " + pr.grp;
+  } else {
+    const pr = vis[state.selectedParamIdx] || vis[0];
+    digits.textContent = String(state.editVal);
+    unit.textContent = pr.unit || "VAL";
+    grpTag.textContent = "EDIT " + pr.code;
+  }
+  renderLedSub();
+}
+
+function renderLedSub(){
+  const el = document.getElementById("ledSub");
+  const b = getBrand(), p = getParams(), vis = getVisibleParams();
+  if(state.fault){
+    const safeCode = state.fault.replace(/'/g, "");
+    let desc = state.faultCustomName
+      ? `<b style="color:#f87171;">MÃ LỖI ${state.fault}:</b> ${state.faultCustomName}. Nhấn <b>STOP</b> để thử Reset.`
+      : (state.fault === b.faultOL
+        ? `<b style="color:#f87171;">LỖI QUÁ TẢI NHIỆT (${state.fault}):</b> Dòng tải vượt ngưỡng cài đặt (${b.getThermalA(p)}A). Giảm tải hoặc kiểm tra lại dòng nhiệt rồi nhấn <b>STOP</b>.`
+        : `<b style="color:#f87171;">LỖI QUÁ ÁP XẢ (${state.fault}):</b> DEC (${b.getDec(p)}s) quá ngắn trên tải quán tính khiến DC Bus vọt cao. Tăng DEC hoặc bật <b>Dừng tự do</b> rồi nhấn <b>STOP</b>.`);
+    el.innerHTML = `${desc}<br><button class="led-fix-btn" onclick="openFaultGuideFromSim('${safeCode}')">🔍 Xem nguyên nhân &amp; cách xử lý ${state.fault}</button>`;
+    return;
+  }
+  if(!state.hintsOn){
+    el.textContent = "Chế độ gợi ý đang tắt.";
+    return;
+  }
+  if(state.kpMode === "MON"){
+    const runSrc = b.getRunSource(p), freqSrc = b.getFreqSource(p);
+    el.innerHTML = `<b>Màn hình chạy:</b> Lệnh chạy = <b>${runSrc==="EXT"?"Công tắc ngoài":"Keypad"}</b> | Tần số = <b>${freqSrc==="POT"?"Biến trở 10kΩ":"Phím ▲/▼"}</b>. Bấm <b>MODE/PRG</b> (hoặc ◀/▶ trên LS) để vào cài thông số.`;
+  } else if(state.kpMode === "PARAM_LIST"){
+    const pr = vis[state.selectedParamIdx] || vis[0];
+    el.innerHTML = `<b>${pr.code}</b> — ${pr.name} (Hiện tại: <b>${p[pr.code]}${pr.unit}</b>). ${pr.note}. Bấm <b>SET/ENT</b> để sửa.`;
+  } else {
+    const pr = vis[state.selectedParamIdx] || vis[0];
+    el.innerHTML = `<b>Đang chỉnh ${pr.code}:</b> Dùng <b>▲/▼</b> đổi số rồi bấm <b>SET/ENT</b> lần nữa để LƯU vào bộ nhớ.`;
+  }
+}
+
+setInterval(() => {
+  const b = getBrand(), p = getParams(), m = getMotor();
+  const maxHz = b.getMaxHz(p);
+  const acc = Math.max(0.5, b.getAcc(p));
+  const dec = Math.max(0.5, b.getDec(p));
+  const stopMode = b.getStopMode(p);
+
+  if(b.getFreqSource(p) === "POT"){
+    state.targetHz = +(maxHz * state.potPct / 100).toFixed(1);
+  } else {
+    state.targetHz = Math.min(maxHz, state.keypadTargetHz);
+  }
+
+  if(state.running && state.outHz >= 10 && state.outHz <= 20 && !state.fault){
+    state.didRun15Hz[state.brand] = true;
+  }
+
+  const prevHz = state.outHz;
+  if(!state.fault && state.running){
+    const stepUp = (maxHz / acc) * 0.1;
+    const stepDn = (maxHz / dec) * 0.1;
+    if(state.outHz < state.targetHz) state.outHz = Math.min(state.targetHz, state.outHz + stepUp);
+    else if(state.outHz > state.targetHz) state.outHz = Math.max(state.targetHz, state.outHz - stepDn);
+  } else {
+    if(state.outHz > 0){
+      if(stopMode === "COAST" || state.fault){
+        state.outHz = Math.max(0, state.outHz - 1.4);
+      } else {
+        const stepDn = (maxHz / dec) * 0.1;
+        state.outHz = Math.max(0, state.outHz - stepDn);
+      }
+    }
+  }
+
+  const decelRate = (prevHz - state.outHz) / 0.1;
+  if(!state.fault && !state.running && stopMode === "RAMP" && prevHz > 28 && dec < 1.8 && state.loadPct >= 75){
+    state.dcBus = Math.min(820, state.dcBus + 65);
+    if(state.dcBus >= 780){
+      state.fault = b.faultOV;
+      state.faultCustomName = null;
+      state.running = false;
+      toast("NGẮT LỖI QUÁ ÁP " + b.faultOV + "! DEC quá ngắn trên tải quán tính.");
+      updateFaceplate();
+    }
+  } else {
+    const regen = (decelRate > 12 && stopMode === "RAMP") ? 85 : 0;
+    const desiredBus = 538 + regen;
+    state.dcBus += (desiredBus - state.dcBus) * 0.25;
+  }
+
+  if(state.running && !state.fault && state.outHz > 0.2){
+    const noLoadAmp = m.amp * 0.35;
+    const loadFactor = state.loadPct / 100;
+    state.amp = +(noLoadAmp + (m.amp - noLoadAmp) * loadFactor * (0.4 + 0.6 * (state.outHz / 50))).toFixed(2);
+  } else {
+    state.amp = 0;
+  }
+
+  const thermLimit = Math.max(0.5, b.getThermalA(p));
+  if(state.amp > thermLimit * 1.05 && !state.fault){
+    const ratio = state.amp / thermLimit;
+    state.thermal = Math.min(100, state.thermal + (ratio - 1.0) * 14);
+    if(state.thermal >= 100){
+      state.fault = b.faultOL;
+      state.faultCustomName = null;
+      state.running = false;
+      toast("NGẮT BẢO VỆ QUÁ TẢI NHIỆT " + b.faultOL + "!");
+      updateFaceplate();
+    }
+  } else if(!state.fault){
+    state.thermal = Math.max(0, state.thermal - 2.2);
+  }
+
+  if(state.outHz > 0.1){
+    state.rotorAngle = (state.rotorAngle + state.dir * state.outHz * 1.15) % 360;
+    const rEl = document.getElementById("motorRotor");
+    if(rEl) rEl.setAttribute("transform", `rotate(${state.rotorAngle.toFixed(1)} 60 60)`);
+  }
+
+  const rpm = Math.round((state.outHz / 50) * m.rpm);
+  document.getElementById("telHz").textContent = state.outHz.toFixed(1) + " Hz";
+  document.getElementById("telRpm").textContent = rpm + " RPM";
+  document.getElementById("telAmp").textContent = state.amp.toFixed(1) + " A";
+  document.getElementById("telBus").textContent = Math.round(state.dcBus) + " V";
+  document.getElementById("thermalBar").style.width = state.thermal.toFixed(0) + "%";
+  const tPct = document.getElementById("thermalPct");
+  tPct.textContent = state.thermal.toFixed(0) + "%";
+  tPct.style.color = state.thermal > 75 ? "#ef4444" : (state.thermal > 40 ? "#facc15" : "#4ade80");
+
+  const stBadge = document.getElementById("motorStateBadge");
+  if(state.fault){ stBadge.textContent = "LỖI: " + state.fault; stBadge.style.color = "#f87171"; }
+  else if(state.outHz > 0.1){
+    stBadge.textContent = (state.running ? "Đang chạy " : "Đang giảm tốc ") + (state.dir===1 ? "THUẬN" : "NGHỊCH");
+    stBadge.style.color = "#4ade80";
+  } else { stBadge.textContent = "Đang dừng"; stBadge.style.color = "#94a3b8"; }
+
+  if(state.kpMode === "MON" && !state.fault){
+    const showHz = state.running || state.outHz > 0.05 ? state.outHz : state.targetHz;
+    document.getElementById("ledDigits").textContent = showHz.toFixed(2);
+  }
+}, 100);
+
+// ==================== TAB 2: FAULT CODES & TROUBLESHOOTING (NEW v2.2) ====================
+function setFaultCat(c){
+  state.faultCat = c;
+  document.querySelectorAll(".cat-pill").forEach(el => el.classList.toggle("active", el.dataset.cat === c));
+  renderFaultsTab();
+}
+
+function toggleFaultScope(){
+  state.faultAllBrands = !state.faultAllBrands;
+  const btn = document.getElementById("btnFaultScope");
+  btn.textContent = state.faultAllBrands ? "Phạm vi: Cả 5 hãng" : "Phạm vi: Hãng đang chọn";
+  btn.classList.toggle("active", state.faultAllBrands);
+  renderFaultsTab();
+}
+
+function toggleExpandAllFaults(){
+  state.faultExpandAll = !state.faultExpandAll;
+  const btn = document.getElementById("btnExpandAll");
+  btn.textContent = state.faultExpandAll ? "Thu gọn hết" : "Mở hết";
+  btn.classList.toggle("active", state.faultExpandAll);
+  document.querySelectorAll(".fault-card").forEach(c => c.classList.toggle("open", state.faultExpandAll));
+}
+
+function toggleFaultCard(el){
+  el.closest(".fault-card").classList.toggle("open");
+}
+
+function simulateFaultFromGuide(brandKey, code, name){
+  if(state.brand !== brandKey){
+    state.brand = brandKey;
+    renderBrandsBar();
+    renderKeypadButtons();
+    renderParamQuickList();
+  }
+  stopMotorImmediate();
+  // Display concise primary code on LED
+  const ledCode = code.split("/")[0].trim();
+  state.fault = ledCode;
+  state.faultCustomName = name;
+  state.kpMode = "MON";
+  switchTab("sim");
+  updateFaceplate();
+  blinkLed();
+  toast("Đã giả lập lỗi " + ledCode + " trên " + BRANDS[brandKey].name);
+}
+
+function normStr(s){
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function renderFaultsTab(){
+  const b = getBrand();
+  const qRaw = (document.getElementById("faultSearchInput")?.value || "").trim();
+  const q = normStr(qRaw);
+
+  let items = [];
+  if(state.faultAllBrands){
+    Object.keys(FAULTS_DB).forEach(bk => {
+      FAULTS_DB[bk].forEach(f => items.push({ ...f, _brandKey: bk, _brandName: BRANDS[bk].name, _brandColor: BRANDS[bk].color }));
+    });
+  } else {
+    (FAULTS_DB[state.brand] || []).forEach(f => {
+      items.push({ ...f, _brandKey: state.brand, _brandName: b.name, _brandColor: b.color });
+    });
+  }
+
+  if(state.faultCat !== "all"){
+    items = items.filter(f => f.cat === state.faultCat);
+  }
+  if(q){
+    items = items.filter(f => {
+      const hay = normStr([f.code, f.name, f.when, f.causes.join(" "), f.steps.join(" "), f.params.join(" "), f._brandName].join(" "));
+      return hay.includes(q);
+    });
+  }
+
+  document.getElementById("faultsTitle").textContent = state.faultAllBrands
+    ? "🚨 Cẩm Nang Mã Lỗi — Toàn Bộ 5 Dòng Biến Tần"
+    : "🚨 Bảng Mã Lỗi & Xử Lý — " + b.name;
+  document.getElementById("faultsCountBadge").textContent = items.length + " mã lỗi";
+
+  const wrap = document.getElementById("faultsListWrap");
+  if(!items.length){
+    wrap.innerHTML = `<div class="tip-box">Không tìm thấy mã lỗi khớp với từ khóa "<b>${qRaw}</b>". Thử bật nút <b>Phạm vi: Cả 5 hãng</b> hoặc xóa bộ lọc danh mục.</div>`;
+    return;
+  }
+
+  const sevMap = {
+    high: { cls:"sev-high", lbl:"🔴 Mức cao · Kiểm tra ngay" },
+    med:  { cls:"sev-med",  lbl:"🟠 Cảnh báo · Tải / Thông số" },
+    low:  { cls:"sev-low",  lbl:"🔵 Ngoại vi / Cài đặt" }
+  };
+
+  wrap.innerHTML = items.map((f, idx) => {
+    const sv = sevMap[f.sev] || sevMap.med;
+    const isHi = !!(state.faultHighlightCode && f.code.toLowerCase().includes(state.faultHighlightCode.toLowerCase()));
+    const isOpen = state.faultExpandAll || isHi || (items.length <= 3) || (idx === 0 && !q && !state.faultHighlightCode);
+    const escCode = f.code.replace(/'/g, "\\'");
+    const escName = f.name.replace(/'/g, "\\'");
+    return `
+      <div class="fault-card ${isOpen?'open':''} ${isHi?'highlight':''}">
+        <div class="fc-head" onclick="toggleFaultCard(this)">
+          <div class="fc-led">${f.code}</div>
+          <div class="fc-title-wrap">
+            <div class="fc-name">${f.name}</div>
+            <div class="fc-meta">
+              ${state.faultAllBrands ? `<span class="brand-mini" style="border-left:3px solid ${f._brandColor}">${f._brandName}</span>` : ""}
+              <span class="sev-tag ${sv.cls}">${sv.lbl}</span>
+            </div>
+          </div>
+          <span class="fc-chevron">▼</span>
+        </div>
+        <div class="fc-body">
+          <div class="fc-sec">
+            <div class="fc-sec-t">1. Điều kiện phát sinh</div>
+            <div class="fc-when">${f.when}</div>
+          </div>
+          <div class="fc-sec">
+            <div class="fc-sec-t">2. Nguyên nhân chi tiết</div>
+            <ul class="fc-ul">${f.causes.map(c => `<li>${c}</li>`).join("")}</ul>
+          </div>
+          <div class="fc-sec">
+            <div class="fc-sec-t">3. Hướng dẫn kiểm tra &amp; xử lý từng bước</div>
+            <ol class="fc-ol">${f.steps.map(s => `<li>${s}</li>`).join("")}</ol>
+          </div>
+          <div class="fc-sec">
+            <div class="fc-sec-t">4. Thông số / hạng mục liên quan</div>
+            <div class="fc-params">${f.params.map(p => `<span class="fc-pchip">${p}</span>`).join("")}</div>
+          </div>
+          <div class="fc-footer">
+            <span class="fc-reset-txt">🔄 Reset lỗi: ${f.reset}</span>
+            <button class="fc-sim-btn" onclick="simulateFaultFromGuide('${f._brandKey}','${escCode}','${escName}')">⚡ Giả lập lên mặt máy</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+// ==================== TAB 3: COMMISSIONING CHECKLIST ====================
+function getSetupCodes(b, m){
+  if(b.id === "mitsu") return {
+    reset: "ALLC = 1 (bấm SET)",
+    motor: `Pr.160 = 0 → mở Pr.9 = ${m.amp}A & Pr.80 = ${m.kw}kW`,
+    freq:  "Pr.1 = 50.0Hz, Pr.7 = 5.0s, Pr.8 = 5.0s",
+    src:   "Pr.79 = 1 (Mặt máy) hoặc 2 (Công tắc + Biến trở ngoài)"
+  };
+  if(b.id === "delta") return {
+    reset: "P00.02 = 9 (Reset hệ 50Hz)",
+    motor: `P05.01 = ${m.amp}A, P05.02 = ${m.kw}kW, P05.03 = ${m.rpm}`,
+    freq:  "P01.00 = 50.0Hz, P01.12 = 5.0s, P01.13 = 5.0s",
+    src:   "P00.21 (Chạy) & P00.20 (Tần số)"
+  };
+  if(b.id === "invt") return {
+    reset: "P00.18 = 1 (Reset nhà máy)",
+    motor: `P02.01 = ${m.kw}kW, P02.05 = ${m.amp}A`,
+    freq:  "P00.03 = 50.0Hz, P00.11 = 5.0s, P00.12 = 5.0s",
+    src:   "P00.01 (Chạy) & P00.06 (Tần số)"
+  };
+  if(b.id === "ls") return {
+    reset: "H93 = 1 (bấm ENT 2 lần)",
+    motor: `H30 = ${m.kw}kW, H33 = ${m.amp}A`,
+    freq:  "F21 = 50.0Hz, ACC = 5.0s, dEC = 5.0s",
+    src:   "drv (0:Keypad / 1:Ngoài) & Frq (0:Keypad / 3:V1)"
+  };
+  return {
+    reset: "102 = 64 (nhấn giữ Jog Dial)",
+    motor: `302 = ${m.kw}kW, 305 = ${m.amp}A, 604.0 (ItH) = ${m.amp}A`,
+    freq:  "512 = 50.0Hz, 501 = 5.0s, 502 = 5.0s",
+    src:   "407 (0:Local / 1:LI1-LI2) & 401 (1:Dial / 183:AI1)"
+  };
+}
+
+function renderSetupTab(){
+  const b = getBrand(), m = getMotor(), c = getSetupCodes(b, m);
+  document.getElementById("setupTitle").textContent = "Quy Trình 6 Bước Cài Mới — " + b.name;
+  document.getElementById("setupMotorBadge").textContent = `Tem: ${m.kw}kW · ${m.amp}A`;
+
+  const steps = [
+    { id:"s1", t:"Bước 1: Kiểm tra nguồn & đấu dây động lực", d:"Đảm bảo nguồn vào 3 pha 380V cấp đúng cọc R-S-T (tuyệt đối không cấp nhầm vào U-V-W), dây motor đấu chắc chắn và nối đất PE an toàn.", code:"R-S-T (Nguồn vào) → U-V-W (Ra Motor) + PE" },
+    { id:"s2", t:"Bước 2: Khôi phục mặc định nhà máy (Factory Reset)", d:"Xóa sạch mọi thông số cài cũ trước khi lập trình để tránh xung đột ngầm.", code:c.reset },
+    { id:"s3", t:"Bước 3: Khai báo nhãn động cơ & dòng bảo vệ nhiệt", d:`Đọc đúng tem màu vàng (${m.kw}kW, ${m.amp}A) để cài dòng nhiệt bảo vệ chống cháy cuộn dây khi kẹt tải.`, code:c.motor },
+    { id:"s4", t:"Bước 4: Cài giới hạn tần số & thời gian ACC / DEC", d:"Cài tần số tối đa 50Hz và thời gian tăng/giảm tốc an toàn (≥ 3.0s cho tải thường).", code:c.freq },
+    { id:"s5", t:"Bước 5: Chọn nguồn điều khiển Chạy & Tần số", d:"Xác định vận hành ngay tại mặt tủ (Keypad) hay qua công tắc + biến trở 10kΩ ngoài cánh tủ.", code:c.src },
+    { id:"s6", t:"Bước 6: Chạy thử không tải ở tốc độ thấp (15 Hz)", d:"Đặt tần số 15.0Hz rồi nhấn RUN chạy thử, quan sát chiều quay trục và kiểm tra dòng thực tế phải nhỏ hơn dòng tem.", code:"Chạy thử 10–20Hz · Kiểm tra chiều quay & dòng A" }
+  ];
+
+  document.getElementById("checklistWrap").innerHTML = steps.map((st, i) => `
+    <div class="step-item" id="chk-${st.id}">
+      <div class="step-num">${i+1}</div>
+      <div class="step-body">
+        <div class="step-title">${st.t}</div>
+        <div class="step-desc">${st.d}</div>
+        <div class="step-code">${st.code}</div>
+      </div>
+    </div>
+  `).join("");
+  document.getElementById("gradeResult").innerHTML = "";
+}
+
+function gradeCommissioning(){
+  const b = getBrand(), p = getParams(), m = getMotor();
+  const thermOk = Math.abs(b.getThermalA(p) - m.amp) <= 0.25;
+  const freqOk = b.getMaxHz(p) >= 45 && b.getMaxHz(p) <= 60 && b.getAcc(p) >= 2 && b.getDec(p) >= 2;
+  const resetOk = !!state.didReset[b.id];
+  const runOk = !!state.didRun15Hz[b.id];
+  const results = [
+    { id:"s1", ok:true, msg:"Đấu nối nguồn R-S-T / U-V-W hợp lệ." },
+    { id:"s2", ok:resetOk, msg: resetOk ? "Đã thực hiện Reset mặc định." : "Chưa bấm Reset mặc định (khuyến nghị Reset trước khi cài máy mới)." },
+    { id:"s3", ok:thermOk, msg: thermOk ? `Dòng bảo vệ nhiệt (${b.getThermalA(p)}A) khớp chuẩn tem ${m.amp}A.` : `Sai dòng bảo vệ nhiệt! Đang cài ${b.getThermalA(p)}A trong khi tem động cơ là ${m.amp}A.` },
+    { id:"s4", ok:freqOk, msg: freqOk ? `Max Hz (${b.getMaxHz(p)}Hz) và ACC/DEC an toàn.` : "Kiểm tra lại tần số tối đa (50Hz) và ACC/DEC (≥ 2s)." },
+    { id:"s5", ok:true, msg: `Đã chọn nguồn chạy: ${b.getRunSource(p)} / Tần số: ${b.getFreqSource(p)}.` },
+    { id:"s6", ok:runOk, msg: runOk ? "Đã chạy thử tốc độ thấp (10–20Hz) an toàn." : "Chưa chạy thử không tải ở dải 10–20Hz." }
+  ];
+
+  let score = 0;
+  results.forEach(r => {
+    if(r.ok) score++;
+    const el = document.getElementById("chk-" + r.id);
+    if(el){
+      el.classList.remove("pass","fail");
+      el.classList.add(r.ok ? "pass" : "fail");
+    }
+  });
+
+  document.getElementById("gradeResult").innerHTML = `
+    <div class="${score>=5?'tip-box':'warn-box'}">
+      <b>Kết quả chấm điểm cấu hình ${b.name}: ${score}/6 tiêu chí đạt.</b><br>
+      ${results.filter(r=>!r.ok).map(r => "• " + r.msg).join("<br>") || "Xuất sắc! Cấu hình đạt chuẩn vận hành tủ điện thực tế."}
+    </div>
+  `;
+}
+
+// ==================== TAB 4: KEYPAD GUIDE ====================
+function renderKeypadGuideTab(){
+  const b = getBrand(), g = b.keypadGuide;
+  document.getElementById("kpGuideTitle").textContent = "⌨️ Cách Bấm Phím Mặt Máy — " + b.name;
+  document.getElementById("kpGuideBody").innerHTML = `
+    <div class="guide-section">
+      <h3>1. Chức năng các phím vật lý trên mặt máy</h3>
+      <div class="key-map-grid">
+        ${g.keys.map(x => `<div class="key-chip"><b>${x.k}</b><p>${x.d}</p></div>`).join("")}
+      </div>
+    </div>
+
+    <div class="guide-section">
+      <h3>2. Sơ đồ luồng bấm phím &amp; chuyển nhóm hàm</h3>
+      <div class="flow-box">${g.flow}</div>
+    </div>
+
+    <div class="guide-section">
+      <h3>3. Quy trình 5 bước vào mã, chỉnh sửa và LƯU thông số</h3>
+      <ol class="guide-ol">
+        ${g.steps.map(s => `<li>${s}</li>`).join("")}
+      </ol>
+    </div>
+
+    <div class="guide-section">
+      <h3>4. Mẹo thao tác nhanh &amp; Lỗi thường gặp ngoài tủ điện</h3>
+      <div class="tip-box"><b>💡 Mẹo thợ điện:</b> ${g.tips}</div>
+      <div class="warn-box"><b>⚠️ Lưu ý khi bấm không lưu được:</b> ${g.warns}</div>
+    </div>
+  `;
+}
+
+// ==================== TAB 5: WIRING ====================
+function renderWiringTab(){
+  const b = getBrand(), t = b.terminals;
+  document.getElementById("wiringTitle").textContent = "Sơ Đồ Đấu Dây Thực Tế — " + b.name;
+  document.getElementById("wiringSvgWrap").innerHTML = `
+    <svg viewBox="0 0 680 280" width="100%" style="min-width:520px;display:block;">
+      <rect x="12" y="20" width="120" height="84" rx="8" fill="#1e293b" stroke="#64748b"/>
+      <text x="72" y="42" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">NGUỒN 3 PHA</text>
+      <text x="72" y="60" fill="#fde047" font-size="11" text-anchor="middle">380V · 50Hz</text>
+      <text x="72" y="80" fill="#94a3b8" font-size="11" text-anchor="middle">MCCB / CB 3P</text>
+
+      <rect x="195" y="16" width="275" height="248" rx="12" fill="#172033" stroke="${b.color}" stroke-width="2.5"/>
+      <text x="332" y="38" fill="#ffffff" font-size="14" font-weight="bold" text-anchor="middle">${b.name}</text>
+
+      <line x1="132" y1="45" x2="215" y2="45" stroke="#ef4444" stroke-width="3"/>
+      <line x1="132" y1="62" x2="215" y2="62" stroke="#eab308" stroke-width="3"/>
+      <line x1="132" y1="79" x2="215" y2="79" stroke="#3b82f6" stroke-width="3"/>
+      <text x="225" y="50" fill="#fca5a5" font-size="11" font-weight="bold">R/L1</text>
+      <text x="225" y="67" fill="#fde047" font-size="11" font-weight="bold">S/L2</text>
+      <text x="225" y="84" fill="#93c5fd" font-size="11" font-weight="bold">T/L3</text>
+
+      <line x1="450" y1="45" x2="538" y2="45" stroke="#ef4444" stroke-width="3"/>
+      <line x1="450" y1="62" x2="538" y2="62" stroke="#eab308" stroke-width="3"/>
+      <line x1="450" y1="79" x2="538" y2="79" stroke="#3b82f6" stroke-width="3"/>
+      <text x="415" y="50" fill="#fca5a5" font-size="11" font-weight="bold">U/T1</text>
+      <text x="415" y="67" fill="#fde047" font-size="11" font-weight="bold">V/T2</text>
+      <text x="415" y="84" fill="#93c5fd" font-size="11" font-weight="bold">W/T3</text>
+
+      <circle cx="595" cy="62" r="42" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2.5"/>
+      <text x="595" y="58" fill="#fff" font-size="15" font-weight="bold" text-anchor="middle">M 3~</text>
+      <text x="595" y="76" fill="#fde047" font-size="11" text-anchor="middle">${getMotor().kw}kW / ${getMotor().amp}A</text>
+
+      <line x1="210" y1="108" x2="455" y2="108" stroke="#334155" stroke-dasharray="4 4"/>
+      <text x="332" y="126" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">CẦU ĐẤU ĐIỀU KHIỂN (CONTROL)</text>
+
+      <rect x="12" y="138" width="130" height="118" rx="8" fill="#0f172a" stroke="#22c55e"/>
+      <text x="77" y="158" fill="#4ade80" font-size="12" font-weight="bold" text-anchor="middle">CÔNG TẮC NGOÀI</text>
+      <text x="77" y="182" fill="#e2e8f0" font-size="11" text-anchor="middle">Chạy Thuận: ${t.fwd} ↔ ${t.com}</text>
+      <text x="77" y="206" fill="#e2e8f0" font-size="11" text-anchor="middle">Chạy Nghịch: ${t.rev} ↔ ${t.com}</text>
+      <text x="77" y="232" fill="#94a3b8" font-size="10.5" text-anchor="middle">Chân chung: ${t.com}</text>
+
+      <line x1="142" y1="168" x2="215" y2="168" stroke="#22c55e" stroke-width="2"/>
+      <line x1="142" y1="196" x2="215" y2="196" stroke="#f59e0b" stroke-width="2"/>
+      <line x1="142" y1="224" x2="215" y2="224" stroke="#94a3b8" stroke-width="2"/>
+      <text x="223" y="172" fill="#4ade80" font-size="11" font-weight="bold">${t.fwd} (FWD)</text>
+      <text x="223" y="200" fill="#fbbf24" font-size="11" font-weight="bold">${t.rev} (REV)</text>
+      <text x="223" y="228" fill="#cbd5e1" font-size="11" font-weight="bold">${t.com} (COM)</text>
+
+      <rect x="528" y="138" width="140" height="118" rx="8" fill="#0f172a" stroke="#38bdf8"/>
+      <text x="598" y="158" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">BIẾN TRỞ 10kΩ</text>
+      <text x="598" y="182" fill="#fca5a5" font-size="11" text-anchor="middle">Chân 3 (Nguồn): ${t.v10}</text>
+      <text x="598" y="206" fill="#fde047" font-size="11" text-anchor="middle">Chân 2 (Giữa): ${t.ai}</text>
+      <text x="598" y="230" fill="#cbd5e1" font-size="11" text-anchor="middle">Chân 1 (Mass): ${t.gnd}</text>
+
+      <line x1="450" y1="168" x2="528" y2="168" stroke="#ef4444" stroke-width="2"/>
+      <line x1="450" y1="196" x2="528" y2="196" stroke="#facc15" stroke-width="2"/>
+      <line x1="450" y1="224" x2="528" y2="224" stroke="#94a3b8" stroke-width="2"/>
+      <text x="415" y="172" fill="#fca5a5" font-size="11" font-weight="bold">${t.v10}</text>
+      <text x="415" y="200" fill="#fde047" font-size="11" font-weight="bold">${t.ai}</text>
+      <text x="415" y="228" fill="#cbd5e1" font-size="11" font-weight="bold">${t.gnd}</text>
+    </svg>
+  `;
+  document.getElementById("wiringNotes").innerHTML = `
+    <div class="tip-box">
+      <b>Lưu ý đấu nối ${b.name}:</b> Công tắc chọn chiều đấu giữa <b>${t.com}</b> với <b>${t.fwd}</b> (thuận) hoặc <b>${t.rev}</b> (nghịch).
+      Biến trở ngoài 10kΩ đấu chân giữa (tín hiệu) vào <b>${t.ai}</b>, hai chân bìa vào <b>${t.v10}</b> và <b>${t.gnd}</b> (nếu vặn tăng mà tần số lại giảm thì đảo 2 dây bìa cho nhau).
+    </div>
+  `;
+}
+
+// ==================== TAB 6: LOOKUP & SCENARIOS ====================
+function renderLookupTab(){
+  const b = getBrand(), p = getParams();
+  document.getElementById("lookupScenTitle").textContent = "Kịch Bản Nạp Nhanh — " + b.name;
+  document.getElementById("lookupTblTitle").textContent = "Bảng Mã Thông Số — " + b.name;
+
+  document.getElementById("scenarioList").innerHTML = b.scenarios.map((sc, i) => `
+    <div class="scenario-card">
+      <h4>${sc.title}</h4>
+      <p>${sc.desc}</p>
+      <button class="btn-danger" onclick="applyScenario(${i})">⚡ Áp dụng cấu hình này</button>
+    </div>
+  `).join("");
+
+  document.getElementById("paramTableBody").innerHTML = b.params.map(pr => {
+    const hidden = b.isParamHidden(pr, p);
+    return `
+      <tr style="${hidden?'opacity:0.55;':''}">
+        <td><code>${pr.code}</code></td>
+        <td>${pr.name}${hidden?' <span style="color:#f87171;">(Đang ẩn)</span>':''}</td>
+        <td>${pr.def}${pr.unit}</td>
+        <td style="color:#4ade80;font-weight:800;">${p[pr.code]}${pr.unit}</td>
+        <td style="color:var(--muted);">${pr.note}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function applyScenario(idx){
+  const b = getBrand(), p = getParams(), m = getMotor();
+  const sc = b.scenarios[idx];
+  stopMotorImmediate();
+  state.fault = null;
+  state.faultCustomName = null;
+  state.thermal = 0;
+
+  Object.keys(sc.vals).forEach(k => { p[k] = sc.vals[k]; });
+  if(sc.useMotor){
+    if(b.id === "mitsu"){ p["Pr.9"] = m.amp; p["Pr.80"] = m.kw; }
+    if(b.id === "delta"){ p["P05.01"] = m.amp; p["P05.02"] = m.kw; p["P05.03"] = m.rpm; p["P05.04"] = m.poles; }
+    if(b.id === "invt"){ p["P02.01"] = m.kw; p["P02.02"] = m.hz; p["P02.03"] = m.rpm; p["P02.04"] = m.volt; p["P02.05"] = m.amp; }
+    if(b.id === "ls"){ p["H30"] = m.kw; p["H31"] = m.poles; p["H33"] = m.amp; }
+    if(b.id === "schneider"){ p["302"] = m.kw; p["305"] = m.amp; p["306"] = m.hz; p["604.0"] = m.amp; }
+  }
+  switchTab("sim");
+  updateFaceplate();
+  renderParamQuickList();
+  toast("Đã nạp kịch bản: " + sc.title);
+}
+
+
+// ==================== TAB 3: SIZING CALCULATOR (v2.3) ====================
+const KW_PRESETS = [0.4, 0.75, 1.5, 2.2, 3.7, 5.5, 7.5, 11, 15, 18.5, 22, 30, 37, 45, 55, 75];
+const CB_STD = [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400];
+const MC_STD = [9, 12, 18, 22, 32, 40, 50, 65, 85, 100, 125, 150, 185, 225, 265, 300];
+const WIRE_TABLE = [
+  { s:1.5, maxA:13, cosse:"1.5-4 / 2-4" },
+  { s:2.5, maxA:18, cosse:"2.5-4 / 2-5" },
+  { s:4,   maxA:25, cosse:"5.5-5" },
+  { s:6,   maxA:32, cosse:"5.5-6 / 8-6" },
+  { s:10,  maxA:45, cosse:"14-6" },
+  { s:16,  maxA:62, cosse:"14-6 / 22-6" },
+  { s:25,  maxA:82, cosse:"22-8 / 38-8" },
+  { s:35,  maxA:102, cosse:"38-8" },
+  { s:50,  maxA:125, cosse:"60-8 / 60-10" },
+  { s:70,  maxA:160, cosse:"70-10" },
+  { s:95,  maxA:195, cosse:"95-10 / 95-12" },
+  { s:120, maxA:230, cosse:"120-12" },
+  { s:150, maxA:265, cosse:"150-12" }
+];
+const BRAKE_W_STD = [80, 100, 150, 200, 300, 400, 500, 800, 1000, 1500, 2000, 3000, 4000, 5000, 6000, 8000, 10000, 12000, 15000];
+const BRAKE_OHM_STD = [8, 10, 12, 15, 16, 18, 20, 22, 25, 27, 30, 35, 40, 45, 50, 60, 68, 75, 80, 90, 100, 120, 150, 200, 220, 250, 300, 350, 400, 500, 600, 750];
+
+// Reference catalog lookup for standard 380V braking resistors (Ohm rec, Rmin)
+const BRAKE_REF_380 = [
+  { kw:0.4,  rRec:750, rMin:250 },
+  { kw:0.75, rRec:500, rMin:180 },
+  { kw:1.5,  rRec:300, rMin:120 },
+  { kw:2.2,  rRec:200, rMin:100 },
+  { kw:3.7,  rRec:150, rMin:75 },
+  { kw:5.5,  rRec:100, rMin:50 },
+  { kw:7.5,  rRec:75,  rMin:40 },
+  { kw:11,   rRec:50,  rMin:30 },
+  { kw:15,   rRec:40,  rMin:22 },
+  { kw:18.5, rRec:30,  rMin:18 },
+  { kw:22,   rRec:25,  rMin:15 },
+  { kw:30,   rRec:20,  rMin:12 },
+  { kw:37,   rRec:16,  rMin:10 },
+  { kw:45,   rRec:13,  rMin:8 },
+  { kw:55,   rRec:10,  rMin:6.5 },
+  { kw:75,   rRec:8,   rMin:5 }
+];
+
+const BRAND_BRAKE_INFO = {
+  mitsu: {
+    term:"P/+ và PR",
+    params:"Pr.30 (Chế độ xả), Pr.70 (Tỷ lệ chu kỳ xả %)",
+    note:"FR-D700 tích hợp sẵn transistor xả từ 0.4kW trở lên (với tải rất nhẹ 0.1–0.2kW không có sẵn). Khi lắp trở xả rời, kiểm tra cầu nối P/+-PR (nếu có) và đặt Pr.30 = 1, Pr.70 phù hợp công suất trở."
+  },
+  delta: {
+    term:"+1/B1 và B2",
+    params:"P06.01 = 0 (Tắt tự giãn DEC), P07.00 (Mức điện áp xả)",
+    note:"Delta MS300 tích hợp sẵn mạch xả đến 22kW (từ 30kW trở lên cần gắn bộ xả rời VFDB). Khi đã đấu điện trở xả, nhớ đặt P06.01 = 0 để biến tần dùng điện trở xả hãm nhanh thay vì tự kéo dài thời gian DEC."
+  },
+  invt: {
+    term:"(+) và PB",
+    params:"P08.37 = 1 (Bật xả), P08.38 (Áp xả ~700V), P11.03 = 0",
+    note:"INVT GD20 tích hợp sẵn bộ xả cho dải 0.4kW – 30kW (từ 37kW trở lên cần lắp thêm bộ xả ngoài DBU vào (+) và (-)). Đảm bảo trị số điện trở tuyệt đối không nhỏ hơn Rmin."
+  },
+  ls: {
+    term:"B1 và B2",
+    params:"H75 (Bật bảo vệ trở xả), H76 (Chu kỳ xả % ED)",
+    note:"LS iG5A tích hợp mạch xả DB Unit trên đa số dải công suất (kiểm tra ký hiệu cầu đấu B1–B2 trên nhãn máy). Khuyến nghị đặt R bằng hoặc lớn hơn R khuyến nghị để bảo vệ transistor xả."
+  },
+  schneider: {
+    term:"PA/+ và PC/- (Qua bộ xả rời)",
+    params:"503 = 1 (Dừng tự do) hoặc 502 (Tăng DEC)",
+    note:"LƯU Ý ĐẶC BIỆT SCHNEIDER ATV310: Dòng kinh tế ATV310 KHÔNG tích hợp sẵn transistor hãm tái sinh như ATV312/ATV320. Không đấu trực tiếp điện trở xả vào PA/+ và PC/- (sẽ gây chập DC Bus). Nếu tải quán tính lớn không cần dừng gấp, cài 503 = 1 (Dừng tự do) hoặc tăng 502; nếu bắt buộc hãm nhanh cần gắn Bộ hãm ngoài (Braking Unit) hoặc đổi sang dòng ATV320."
+  }
+};
+
+function pickStd(arr, val){
+  for(let i=0;i<arr.length;i++){ if(arr[i] >= val) return arr[i]; }
+  return arr[arr.length - 1];
+}
+
+function nearestStd(arr, val){
+  let best = arr[0], diff = Math.abs(arr[0] - val);
+  for(let i=1;i<arr.length;i++){
+    const d = Math.abs(arr[i] - val);
+    if(d < diff){ diff = d; best = arr[i]; }
+  }
+  return best;
+}
+
+function estimateMotorEffPf(kw){
+  if(kw <= 0.5) return 0.62;
+  if(kw <= 1.1) return 0.68;
+  if(kw <= 2.5) return 0.74;
+  if(kw <= 5.5) return 0.78;
+  if(kw <= 15)  return 0.81;
+  return 0.84;
+}
+
+function calcSizing(kw, voltMode, loadMode, cableLen){
+  const k = Math.max(0.2, Math.min(110, Number(kw) || 1.5));
+  const effPf = estimateMotorEffPf(k);
+  const is220 = voltMode === "220";
+
+  // Motor rated current (3-phase 380V or 3-phase 220V)
+  const vMotor = is220 ? 220 : 380;
+  const iMotor = +( (k * 1000) / (1.732 * vMotor * effPf) ).toFixed(1);
+
+  // VFD input current (1-phase 220V draws ~1.95x motor 3p220V current; 3-phase 380V draws ~1.18x)
+  const iInput = is220 ? +(iMotor * 1.95).toFixed(1) : +(iMotor * 1.18).toFixed(1);
+
+  // Load multipliers
+  const loadCfg = {
+    normal:  { cbK:1.45, edPct:10, wRatio:0.18, vfdNote:"Chọn biến tần đúng bằng công suất motor (" + k + " kW)." },
+    heavy:   { cbK:1.65, edPct:20, wRatio:0.35, vfdNote:"Nên chọn biến tần tải nặng (Heavy Duty) hoặc nâng lên 1 cấp công suất nếu khởi động tải nặng liên tục." },
+    inertia: { cbK:1.80, edPct:30, wRatio:0.60, vfdNote:"BẮT BUỘC cân nhắc nâng 1 cấp biến tần và lắp điện trở xả công suất lớn (chu kỳ 30% ED)." }
+  }[loadMode] || { cbK:1.65, edPct:20, wRatio:0.35, vfdNote:"" };
+
+  // Breaker (CB)
+  const cbA = pickStd(CB_STD, iInput * loadCfg.cbK);
+  const cbPole = is220 ? "2P" : "3P";
+  const cbType = cbA <= 63 ? `MCB ${cbPole} ${cbA}A (Curve C/D)` : `MCCB ${cbPole} ${cbA}A`;
+
+  // Contactor (MC)
+  const mcA = pickStd(MC_STD, iInput * 1.25);
+
+  // Cable selection (Input & Motor Output)
+  let inIdx = WIRE_TABLE.findIndex(w => w.maxA >= iInput * 1.2);
+  if(inIdx < 0) inIdx = WIRE_TABLE.length - 1;
+  let outIdx = WIRE_TABLE.findIndex(w => w.maxA >= iMotor * 1.2);
+  if(outIdx < 0) outIdx = WIRE_TABLE.length - 1;
+
+  // Bump output cable size for long runs to limit voltage drop < 3%
+  let lenBump = 0;
+  if(cableLen >= 100) lenBump = 2;
+  else if(cableLen >= 50) lenBump = 1;
+  outIdx = Math.min(WIRE_TABLE.length - 1, outIdx + lenBump);
+
+  const wireIn = WIRE_TABLE[inIdx];
+  const wireOut = WIRE_TABLE[outIdx];
+
+  // Voltage drop on motor cable (%)
+  // dU = sqrt(3) * I * L * (0.021 / S) * 0.85
+  const dU = 1.732 * iMotor * cableLen * (0.021 / wireOut.s) * 0.85;
+  const dUPct = +((dU / vMotor) * 100).toFixed(2);
+
+  // PE Earth cable size (IEC 60364-5-54)
+  const maxS = Math.max(wireIn.s, wireOut.s);
+  let peS = maxS;
+  if(maxS > 35) peS = pickStd([16, 25, 35, 50, 70], maxS / 2);
+  else if(maxS > 16) peS = 16;
+
+  // Braking Resistor (Ohm & Watt)
+  let rRec, rMin;
+  const exact = BRAKE_REF_380.find(x => Math.abs(x.kw - k) < 0.05);
+  if(exact){
+    rRec = exact.rRec;
+    rMin = exact.rMin;
+  } else {
+    // Physics fallback: V_dc_brake ~ 710V => R_rec ~ 710^2 / (1.25 * P)
+    rRec = nearestStd(BRAKE_OHM_STD, (710 * 710) / (k * 1000 * 1.25));
+    rMin = Math.max(5, Math.round(rRec * 0.52));
+  }
+  if(is220){
+    rRec = nearestStd(BRAKE_OHM_STD, rRec / 3.4);
+    rMin = Math.max(20, Math.round(rRec * 0.5));
+  }
+  const brakeW = pickStd(BRAKE_W_STD, k * 1000 * loadCfg.wRatio);
+
+  return {
+    kw:k, hp:+(k * 1.341).toFixed(2), is220, vMotor,
+    iMotor, iInput, cbA, cbType, cbPole, mcA,
+    wireIn, wireOut, peS, dUPct, cableLen,
+    rRec, rMin, brakeW, edPct:loadCfg.edPct, vfdNote:loadCfg.vfdNote
+  };
+}
+
+function selectCalcKw(kw){
+  state.calcKw = kw;
+  const inp = document.getElementById("calcKwInput");
+  if(inp) inp.value = kw;
+  renderCalcTab();
+}
+
+function onCalcKwInput(v){
+  const n = parseFloat(v);
+  if(!isNaN(n) && n >= 0.2){
+    state.calcKw = Math.min(110, n);
+    renderCalcTab(true);
+  }
+}
+
+function onCalcInputChange(){
+  state.calcVolt = document.getElementById("calcVoltSelect").value;
+  state.calcLoad = document.getElementById("calcLoadSelect").value;
+  state.calcLen = Number(document.getElementById("calcLenSelect").value);
+  renderCalcTab();
+}
+
+function syncCalcMotorToSim(){
+  const r = calcSizing(state.calcKw, state.calcVolt, state.calcLoad, state.calcLen);
+  state.customMotor = {
+    id: -1,
+    kw: r.kw,
+    amp: r.iMotor,
+    volt: r.vMotor,
+    hz: 50,
+    rpm: 1440,
+    poles: 4,
+    label: `${r.kw}kW · ${r.iMotor}A`
+  };
+  renderMotorPresets();
+  renderNameplate();
+  switchTab("sim");
+  toast(`Đã nạp Motor ${r.kw}kW (${r.iMotor}A - ${r.vMotor}V) sang Tủ Điện!`);
+}
+
+function renderCalcTab(skipInputSync){
+  const b = getBrand();
+  const r = calcSizing(state.calcKw, state.calcVolt, state.calcLoad, state.calcLen);
+
+  document.getElementById("calcBrandBadge").textContent = b.name;
+  document.getElementById("calcHpBadge").textContent = `${r.kw} kW ≈ ${r.hp} HP`;
+  if(!skipInputSync){
+    const inp = document.getElementById("calcKwInput");
+    if(inp) inp.value = state.calcKw;
+  }
+
+  // Preset pills
+  document.getElementById("kwPresetsWrap").innerHTML = KW_PRESETS.map(k => `
+    <button class="kw-pill ${Math.abs(k - state.calcKw) < 0.01 ? 'active' : ''}" onclick="selectCalcKw(${k})">${k}kW</button>
+  `).join("");
+
+  // Current summary
+  document.getElementById("calcCurrentSummary").innerHTML = r.is220
+    ? `I motor (3P 220V): <span style="color:#4ade80;">${r.iMotor} A</span> &nbsp;|&nbsp; I nguồn vào (1P 220V): <span style="color:#fb923c;">${r.iInput} A</span>`
+    : `I motor (3P 380V): <span style="color:#4ade80;">${r.iMotor} A</span> &nbsp;|&nbsp; I nguồn vào (3P 380V): <span style="color:#38bdf8;">${r.iInput} A</span>`;
+
+  // Warnings
+  let warns = [];
+  if(r.is220 && r.kw > 2.2){
+    warns.push(`Biến tần nguồn vào <b>1 pha 220V</b> thực tế thường chỉ sản xuất tối đa tới <b>2.2kW</b> (hiếm loại 3.7kW). Với công suất <b>${r.kw}kW</b>, nên chuyển sang lưới <b>3 pha 380V</b>.`);
+  }
+  if(r.cableLen >= 50){
+    warns.push(`Cáp ra motor dài <b>${r.cableLen}m</b>: đã tự nâng tiết diện dây để giữ sụt áp (${r.dUPct}%). Ngoài tủ thật nên <b>hạ tần số sóng mang PWM xuống 2–4kHz</b> (và cân nhắc lắp cuộn kháng đầu ra Output Choke nếu &gt; 80–100m) để tránh lỗi chạm đất giả và sốc áp đầu cuộn dây motor.`);
+  }
+  if(!r.is220 && r.kw >= 22){
+    warns.push(`Ở công suất <b>${r.kw}kW</b>, nhiều dòng biến tần không tích hợp sẵn transistor xả — cần kiểm tra catalog để gắn thêm <b>Bộ xả ngoài (Braking Unit / DBU)</b> cùng điện trở xả.`);
+  }
+  document.getElementById("calcWarnWrap").innerHTML = warns.length
+    ? `<div class="warn-box" style="margin-bottom:10px;">${warns.map(w => "• " + w).join("<br>")}</div>`
+    : "";
+
+  // 4 Result Cards
+  const brkInfo = BRAND_BRAKE_INFO[b.id];
+  document.getElementById("calcCardsWrap").innerHTML = `
+    <div class="res-card c-cb">
+      <div class="res-h">1. Aptomat bảo vệ nguồn (CB)</div>
+      <div class="res-main">${r.cbType}</div>
+      <div class="res-sub">Dòng nguồn vào ước tính: <b>${r.iInput} A</b> (${r.is220 ? "1 pha L-N" : "3 pha R-S-T"})</div>
+      <div class="res-sub">Phạm vi công suất biến tần: ${r.vfdNote}</div>
+      <div class="res-note">💡 Nếu dùng chống giật (ELCB/RCCB), bắt buộc chọn loại chuyên dụng cho biến tần (<b>Type B / ≥ 100–300mA</b>), không dùng loại 30mA dân dụng vì tụ lọc EMC sẽ gây nhảy giả.</div>
+    </div>
+
+    <div class="res-card c-wire">
+      <div class="res-h">2. Tiết diện dây đồng (Cu/PVC · XLPE)</div>
+      <div class="res-main">Vào: ${r.wireIn.s} mm² · Ra: ${r.wireOut.s} mm²</div>
+      <div class="res-sub">Tiếp địa an toàn (PE): <b>≥ ${r.peS} mm²</b> &nbsp;|&nbsp; Sụt áp cáp ra: <b>${r.dUPct}%</b></div>
+      <div class="res-sub">Đầu cosse tham khảo: <b>${r.wireOut.cosse}</b> &nbsp;|&nbsp; Dây điều khiển/biến trở: <b>0.5–0.75 mm² bọc chống nhiễu</b></div>
+      <div class="res-note">💡 Đi dây tín hiệu AI (0–10V) tách riêng máng với dây động lực U-V-W; nối 1 đầu giáp chống nhiễu về mass PE tủ để không bị nhảy tần số.</div>
+    </div>
+
+    <div class="res-card c-brk">
+      <div class="res-h">3. Điện trở xả hãm (${r.edPct}% ED)</div>
+      <div class="res-main">${r.rRec} Ω — ${r.brakeW} W</div>
+      <div class="res-sub">Trị số tối thiểu cho phép (R<sub>min</sub>): <b style="color:#f87171;">≥ ${r.rMin} Ω</b></div>
+      <div class="res-sub">Chân đấu trên ${b.name}: <b>${brkInfo.term}</b></div>
+      <div class="res-note">⚠️ <b>Tuyệt đối không đấu điện trở nhỏ hơn ${r.rMin} Ω</b> (sẽ gây quá dòng nổ transistor xả IGBT). Gắn điện trở lên nóc tủ/vị trí thoáng vì tỏa nhiệt rất nóng.</div>
+    </div>
+
+    <div class="res-card c-mc">
+      <div class="res-h">4. Contactor nguồn (Nếu dùng mạch dừng khẩn)</div>
+      <div class="res-main">MC ${r.mcA}A (AC-3)</div>
+      <div class="res-sub">Vị trí lắp: <b>Phía trước cọc R-S-T</b> (giữa CB và biến tần)</div>
+      <div class="res-sub">Bảo vệ nhiệt motor: Cài trực tiếp dòng <b>${r.iMotor} A</b> trong biến tần</div>
+      <div class="res-note">⚠️ Không đóng cắt Contactor nguồn để bật/tắt máy liên tục thay cho lệnh RUN/STOP (nhanh hỏng tụ &amp; rơ-le nạp). Không đóng cắt Contactor ở đầu ra U-V-W khi biến tần đang chạy.</div>
+    </div>
+  `;
+
+  document.getElementById("calcBrandBrakeNote").innerHTML = `
+    <div class="${b.id==='schneider'?'warn-box':'tip-box'}">
+      <b>🔧 Lưu ý điện trở xả riêng cho ${b.name}:</b><br>
+      • <b>Cầu đấu:</b> ${brkInfo.term} &nbsp;|&nbsp; <b>Mã thông số:</b> <code>${brkInfo.params}</code><br>
+      • ${brkInfo.note}
+    </div>
+  `;
+
+  // Quick reference table (0.4kW - 37kW, 380V)
+  const refKws = [0.4, 0.75, 1.5, 2.2, 3.7, 5.5, 7.5, 11, 15, 18.5, 22, 30, 37];
+  document.getElementById("calcRefTableBody").innerHTML = refKws.map(k => {
+    const row = calcSizing(k, "380", state.calcLoad, 15);
+    const isAct = Math.abs(k - state.calcKw) < 0.01 && state.calcVolt === "380";
+    return `
+      <tr class="${isAct?'ref-row-active':''}" style="cursor:pointer;" onclick="selectCalcKw(${k})">
+        <td><b>${k} kW</b> <span style="color:var(--muted);">(${row.hp}HP)</span></td>
+        <td style="font-family:monospace;">${row.iMotor} A</td>
+        <td><code>${row.cbA}A</code></td>
+        <td style="font-family:monospace;color:#fde047;">${row.wireOut.s} mm²</td>
+        <td style="font-family:monospace;color:#4ade80;">${row.rRec}Ω / ${row.brakeW}W</td>
+        <td style="font-family:monospace;color:#f87171;">≥ ${row.rMin}Ω</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+// ==================== MASTER RENDER ====================
+function renderCurrentTab(){
+  if(state.tab === "sim"){
+    renderKeypadButtons();
+    renderParamQuickList();
+    updateFaceplate();
+  } else if(state.tab === "faults"){
+    renderFaultsTab();
+  } else if(state.tab === "calc"){
+    renderCalcTab();
+  } else if(state.tab === "setup"){
+    renderSetupTab();
+  } else if(state.tab === "keypad"){
+    renderKeypadGuideTab();
+  } else if(state.tab === "wiring"){
+    renderWiringTab();
+  } else if(state.tab === "lookup"){
+    renderLookupTab();
+  }
+}
+
+function renderAll(){
+  renderBrandsBar();
+  renderMotorPresets();
+  renderNameplate();
+  renderCurrentTab();
+  onPotChange(state.potPct);
+  onLoadChange(state.loadPct);
+}
+
+renderAll();
+</script>
+</body>
+</html>
