@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Mô Phỏng Tủ Biến Tần 3 Pha v2.2</title>
+<title>Mô Phỏng Tủ Biến Tần 3 Pha v2.3</title>
 <style>
 :root{
   --bg:#0b111d;
@@ -62,18 +62,23 @@ button,input,select{font-family:inherit;}
 }
 .hint-btn.off{color:var(--muted);border-color:var(--border);}
 
-/* Main Tabs: 3x2 on mobile so nothing clips, 6x1 on desktop */
+/* Main Tabs: clean flex-wrap on mobile (no clipping), 7 cols on desktop */
 .tabs-bar{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+  display:flex;flex-wrap:wrap;gap:5px;
   background:var(--panel);border:1px solid var(--border);
   border-radius:var(--radius);padding:6px;margin-bottom:10px;
 }
-@media(min-width:680px){.tabs-bar{grid-template-columns:repeat(6,1fr);}}
+@media(min-width:740px){.tabs-bar{display:grid;grid-template-columns:repeat(7,1fr);}}
 .tab-btn{
+  flex:1 1 22%;min-width:74px;
   background:transparent;border:1px solid transparent;color:var(--muted);
-  border-radius:8px;padding:7px 4px;font-size:12px;font-weight:700;
+  border-radius:8px;padding:7px 4px;font-size:11.5px;font-weight:700;
   cursor:pointer;text-align:center;transition:all .15s;
   display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.tab-btn.calc-tab.active{
+  background:linear-gradient(180deg,#164e3b,#0f3528);
+  border-color:#4ade80;box-shadow:0 2px 8px rgba(34,197,94,0.25);
 }
 .tab-btn .t-ic{font-size:15px;line-height:1;}
 .tab-btn.active{
@@ -455,6 +460,55 @@ td code{color:#fde047;font-weight:800;}
   background:#0a101d;border:1px solid var(--border);border-radius:10px;
   padding:10px;overflow-x:auto;
 }
+
+/* ================= SIZING CALCULATOR TAB (v2.3) ================= */
+.calc-controls{
+  background:#0f172a;border:1px solid var(--border);border-radius:10px;
+  padding:11px;margin-bottom:12px;
+}
+.calc-lbl{font-size:12px;font-weight:800;color:#93c5fd;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;}
+.kw-presets{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
+.kw-pill{
+  background:#162238;border:1px solid #2b3c5e;color:#cbd5e1;
+  border-radius:7px;padding:5px 9px;font-size:12px;font-weight:800;
+  font-family:monospace;cursor:pointer;transition:all .12s;
+}
+.kw-pill.active{background:#0284c7;color:#fff;border-color:#38bdf8;box-shadow:0 0 8px rgba(56,189,248,0.3);}
+.calc-row-3{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px;}
+@media(min-width:640px){.calc-row-3{grid-template-columns:1fr 1fr 1fr;}}
+.calc-input-box{background:#141e33;border:1px solid var(--border);border-radius:8px;padding:8px;}
+.calc-input-box label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;}
+.calc-input-box input,.calc-input-box select{
+  width:100%;background:#0b1220;border:1px solid #334155;color:#fff;
+  border-radius:6px;padding:7px 8px;font-size:13px;font-weight:700;outline:none;
+}
+.calc-input-box input:focus,.calc-input-box select:focus{border-color:#38bdf8;}
+.calc-cards{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px;}
+@media(min-width:680px){.calc-cards{grid-template-columns:1fr 1fr;}}
+.res-card{
+  background:#141e33;border:1px solid var(--border);border-radius:11px;padding:11px 12px;
+}
+.res-card.c-cb{border-top:3px solid #38bdf8;}
+.res-card.c-wire{border-top:3px solid #facc15;}
+.res-card.c-brk{border-top:3px solid #ef4444;}
+.res-card.c-mc{border-top:3px solid #22c55e;}
+.res-h{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:4px;}
+.res-main{font-size:18px;font-weight:900;color:#fff;font-family:monospace;margin-bottom:6px;line-height:1.25;}
+.res-sub{font-size:12.3px;color:#dbeafe;margin-bottom:4px;}
+.res-sub b{color:#fde047;}
+.res-note{
+  font-size:11.5px;color:#94a6c4;margin-top:6px;padding-top:6px;
+  border-top:1px dashed #263552;line-height:1.45;
+}
+.calc-sync-bar{
+  display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;
+}
+.btn-green{
+  background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;
+  border:none;border-radius:9px;padding:10px 14px;font-size:13px;font-weight:800;
+  cursor:pointer;flex:1;
+}
+.ref-row-active{background:rgba(56,189,248,0.16)!important;}
 </style>
 </head>
 <body>
@@ -467,18 +521,19 @@ td code{color:#fde047;font-weight:800;}
       <div class="title-col">
         <div class="title-row">
           <h1>Mô Phỏng Tủ Biến Tần 3 Pha</h1>
-          <span class="ver-badge">v2.2 · Đầy Đủ Mã Lỗi 5 Hãng</span>
+          <span class="ver-badge">v2.3 · Tính Chọn CB, Dây &amp; Trở Xả</span>
         </div>
-        <div class="subtitle">Thông số tủ điện · Cẩm nang xử lý sự cố · Bấm phím mặt máy Offline</div>
+        <div class="subtitle">Mô phỏng tủ điện · Mã lỗi 5 hãng · Tính chọn CB/Dây/Trở xả · Bấm phím Offline</div>
       </div>
     </div>
     <button id="btnHint" class="hint-btn" onclick="toggleHints()">Gợi ý: Bật</button>
   </div>
 
-  <!-- 6 MAIN TABS -->
+  <!-- 7 MAIN TABS -->
   <div class="tabs-bar" role="tablist">
     <button class="tab-btn active" data-tab="sim" onclick="switchTab('sim')"><span class="t-ic">⚡</span>Tủ Điện</button>
     <button class="tab-btn fault-tab" data-tab="faults" onclick="switchTab('faults')"><span class="t-ic">🚨</span>Mã Lỗi</button>
+    <button class="tab-btn calc-tab" data-tab="calc" onclick="switchTab('calc')"><span class="t-ic">📐</span>Tính Tủ</button>
     <button class="tab-btn" data-tab="setup" onclick="switchTab('setup')"><span class="t-ic">🛠️</span>Cài Máy Mới</button>
     <button class="tab-btn" data-tab="keypad" onclick="switchTab('keypad')"><span class="t-ic">⌨️</span>Bấm Phím</button>
     <button class="tab-btn" data-tab="wiring" onclick="switchTab('wiring')"><span class="t-ic">🔌</span>Đấu Dây</button>
@@ -661,6 +716,95 @@ td code{color:#fde047;font-weight:800;}
     </div>
   </div>
 
+
+  <!-- ================= TAB 3: TÍNH CHỌN CB, DÂY & ĐIỆN TRỞ XẢ (NEW v2.3) ================= -->
+  <div id="tab-calc" class="tab-pane hidden">
+    <div class="card" style="margin-bottom:12px;">
+      <div class="card-h">
+        <span id="calcTitle">📐 Tính Nhanh CB, Dây Động Lực &amp; Điện Trở Xả</span>
+        <span class="badge" id="calcBrandBadge">Mitsubishi FR-D700</span>
+      </div>
+
+      <div class="calc-controls">
+        <div class="calc-lbl">
+          <span>1. Chọn nhanh công suất động cơ (kW)</span>
+          <span id="calcHpBadge" style="color:#4ade80;font-family:monospace;">1.5 kW ≈ 2.0 HP</span>
+        </div>
+        <div class="kw-presets" id="kwPresetsWrap"></div>
+
+        <div class="calc-row-3">
+          <div class="calc-input-box">
+            <label for="calcKwInput">Hoặc nhập kW tùy chỉnh</label>
+            <input type="number" id="calcKwInput" min="0.2" max="110" step="0.1" value="1.5" oninput="onCalcKwInput(this.value)">
+          </div>
+          <div class="calc-input-box">
+            <label for="calcVoltSelect">Hệ điện áp nguồn vào</label>
+            <select id="calcVoltSelect" onchange="onCalcInputChange()">
+              <option value="380" selected>3 Pha 380V → 3 Pha 380V</option>
+              <option value="220">1 Pha 220V → 3 Pha 220V (≤ 2.2kW)</option>
+            </select>
+          </div>
+          <div class="calc-input-box">
+            <label for="calcLoadSelect">Chế độ tải &amp; tần suất hãm</label>
+            <select id="calcLoadSelect" onchange="onCalcInputChange()">
+              <option value="normal">Tải thường (Bơm / Quạt · 10% ED)</option>
+              <option value="heavy" selected>Tải nặng (Băng tải / Trộn · 20% ED)</option>
+              <option value="inertia">Quán tính lớn / Nâng hạ (30% ED)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="calc-row-3" style="margin-top:8px;">
+          <div class="calc-input-box">
+            <label for="calcLenSelect">Chiều dài cáp từ biến tần ra motor</label>
+            <select id="calcLenSelect" onchange="onCalcInputChange()">
+              <option value="15" selected>Ngắn (≤ 20 mét)</option>
+              <option value="35">Trung bình (20 – 50 mét)</option>
+              <option value="75">Dài (50 – 100 mét)</option>
+              <option value="120">Rất dài (&gt; 100 mét)</option>
+            </select>
+          </div>
+          <div class="calc-input-box" style="grid-column:span 2;display:flex;flex-direction:column;justify-content:center;">
+            <label>Ước tính dòng làm việc thực tế</label>
+            <div id="calcCurrentSummary" style="font-family:monospace;font-size:13px;font-weight:800;color:#fde047;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="calcWarnWrap"></div>
+
+      <div class="calc-cards" id="calcCardsWrap"></div>
+
+      <div class="calc-sync-bar">
+        <button class="btn-green" onclick="syncCalcMotorToSim()">⚡ Nạp công suất &amp; dòng này sang Motor mô phỏng (Tab Tủ Điện)</button>
+      </div>
+
+      <div id="calcBrandBrakeNote"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <span>📊 Bảng Tra Nhanh Tủ Biến Tần 3 Pha 380V (0.4kW – 37kW)</span>
+        <span class="badge">Chạm dòng bất kỳ để chọn</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>kW (HP)</th>
+              <th>I motor</th>
+              <th>CB 3P</th>
+              <th>Dây Cu (mm²)</th>
+              <th>Trở xả (Ω / W)</th>
+              <th>R<sub>min</sub></th>
+            </tr>
+          </thead>
+          <tbody id="calcRefTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= TAB 3: CÀI MÁY MỚI ================= -->
   <div id="tab-setup" class="tab-pane hidden">
     <div class="card">
@@ -756,9 +900,9 @@ const BRANDS = {
       { code:"Pr.2",  grp:"ALL", name:"Tần số tối thiểu (Min Hz)", def:0.0, min:0, max:30, step:0.5, unit:"Hz", note:"Tần số chạy thấp nhất" },
       { code:"Pr.7",  grp:"ALL", name:"Thời gian tăng tốc (ACC)", def:5.0, min:0.5, max:60, step:0.5, unit:"s", note:"Thời gian lên từ 0 đến 50Hz" },
       { code:"Pr.8",  grp:"ALL", name:"Thời gian giảm tốc (DEC)", def:5.0, min:0.5, max:60, step:0.5, unit:"s", note:"Đặt quá nhỏ dễ báo E.OV3 khi tải quán tính lớn" },
-      { code:"Pr.9",  grp:"ALL", name:"Dòng bảo vệ nhiệt motor", def:2.1, min:0.5, max:20, step:0.1, unit:"A", reqUnlock:true, stopOnly:true, note:"Nhập đúng dòng A trên tem motor (phải mở Pr.160=0)" },
+      { code:"Pr.9",  grp:"ALL", name:"Dòng bảo vệ nhiệt motor", def:2.1, min:0.5, max:200, step:0.1, unit:"A", reqUnlock:true, stopOnly:true, note:"Nhập đúng dòng A trên tem motor (phải mở Pr.160=0)" },
       { code:"Pr.79", grp:"ALL", name:"Chế độ vận hành (PU/EXT)", def:1, min:0, max:3, step:1, unit:"", stopOnly:true, note:"1: Mặt máy (PU) | 2: Công tắc + Biến trở ngoài (EXT) | 3: Kết hợp" },
-      { code:"Pr.80", grp:"ALL", name:"Công suất động cơ (kW)", def:0.75, min:0.4, max:15, step:0.25, unit:"kW", reqUnlock:true, stopOnly:true, note:"Khai báo công suất tem motor (phải mở Pr.160=0)" },
+      { code:"Pr.80", grp:"ALL", name:"Công suất động cơ (kW)", def:0.75, min:0.4, max:110, step:0.25, unit:"kW", reqUnlock:true, stopOnly:true, note:"Khai báo công suất tem motor (phải mở Pr.160=0)" },
       { code:"Pr.160",grp:"ALL", name:"Mở khóa hiển thị nhóm hàm", def:9999, min:0, max:9999, step:9999, unit:"", note:"9999: Ẩn nhóm mở rộng (ẩn Pr.9, Pr.80) | 0: Hiện toàn bộ thông số" },
       { code:"Pr.250",grp:"ALL", name:"Kiểu dừng động cơ", def:0, min:0, max:1, step:1, unit:"", stopOnly:true, note:"0: Dừng giảm tốc theo Pr.8 | 1: Dừng tự do (Coast) chống lỗi E.OV3" },
       { code:"ALLC",  grp:"ALL", name:"Khôi phục mặc định nhà máy", def:0, min:0, max:1, step:1, unit:"", stopOnly:true, isReset:true, note:"Cài = 1 rồi bấm SET để Reset toàn bộ thông số về gốc" }
@@ -814,8 +958,8 @@ const BRANDS = {
       { code:"P01.01", grp:"P01", name:"Tần số định mức motor", def:50.0, min:50, max:60, step:10, unit:"Hz", stopOnly:true, note:"50Hz (Việt Nam/Châu Âu) hoặc 60Hz" },
       { code:"P01.12", grp:"P01", name:"Thời gian tăng tốc 1 (ACC)", def:5.0, min:0.5, max:60, step:0.5, unit:"s", note:"Thời gian tăng tốc từ 0 lên Max Hz" },
       { code:"P01.13", grp:"P01", name:"Thời gian giảm tốc 1 (DEC)", def:5.0, min:0.5, max:60, step:0.5, unit:"s", note:"Đặt quá thấp gây lỗi quá áp ovd" },
-      { code:"P05.01", grp:"P05", name:"Dòng định mức motor (A)", def:2.1, min:0.5, max:20, step:0.1, unit:"A", stopOnly:true, note:"Nhập đúng dòng A trên tem động cơ để bảo vệ nhiệt EoL1" },
-      { code:"P05.02", grp:"P05", name:"Công suất motor (kW)", def:0.75, min:0.4, max:15, step:0.25, unit:"kW", stopOnly:true, note:"Khai báo đúng công suất tem động cơ" },
+      { code:"P05.01", grp:"P05", name:"Dòng định mức motor (A)", def:2.1, min:0.5, max:200, step:0.1, unit:"A", stopOnly:true, note:"Nhập đúng dòng A trên tem động cơ để bảo vệ nhiệt EoL1" },
+      { code:"P05.02", grp:"P05", name:"Công suất motor (kW)", def:0.75, min:0.4, max:110, step:0.25, unit:"kW", stopOnly:true, note:"Khai báo đúng công suất tem động cơ" },
       { code:"P05.03", grp:"P05", name:"Tốc độ định mức (RPM)", def:1420, min:700, max:3000, step:10, unit:"RPM", stopOnly:true, note:"Ví dụ motor 4 cực thường là 1420–1450 vòng/phút" },
       { code:"P05.04", grp:"P05", name:"Số cực động cơ (Poles)", def:4, min:2, max:8, step:2, unit:"P", stopOnly:true, note:"4 cực (~1450rpm) hoặc 2 cực (~2900rpm)" }
     ],
@@ -870,11 +1014,11 @@ const BRANDS = {
       { code:"P00.12", grp:"P00", name:"Thời gian giảm tốc 1", def:5.0, min:0.5, max:60, step:0.5, unit:"s", note:"DEC nhỏ quá dễ báo OV2 khi dừng tải nặng" },
       { code:"P00.18", grp:"P00", name:"Khôi phục mặc định", def:0, min:0, max:1, step:1, unit:"", stopOnly:true, isReset:true, note:"Cài = 1 rồi bấm DATA/ENT để Reset nhà máy" },
       { code:"P01.08", grp:"P01", name:"Chế độ dừng máy", def:0, min:0, max:1, step:1, unit:"", stopOnly:true, note:"0: Dừng giảm tốc | 1: Dừng tự do (Coast)" },
-      { code:"P02.01", grp:"P02", name:"Công suất motor (kW)", def:0.75, min:0.4, max:15, step:0.25, unit:"kW", stopOnly:true, note:"Nhập theo tem motor" },
+      { code:"P02.01", grp:"P02", name:"Công suất motor (kW)", def:0.75, min:0.4, max:110, step:0.25, unit:"kW", stopOnly:true, note:"Nhập theo tem motor" },
       { code:"P02.02", grp:"P02", name:"Tần số motor (Hz)", def:50.0, min:50, max:60, step:10, unit:"Hz", stopOnly:true, note:"50Hz tiêu chuẩn" },
       { code:"P02.03", grp:"P02", name:"Tốc độ motor (RPM)", def:1420, min:700, max:3000, step:10, unit:"RPM", stopOnly:true, note:"Tốc độ định mức trên tem" },
       { code:"P02.04", grp:"P02", name:"Điện áp motor (V)", def:380, min:220, max:440, step:20, unit:"V", stopOnly:true, note:"380V (3 pha) hoặc 220V" },
-      { code:"P02.05", grp:"P02", name:"Dòng định mức motor (A)", def:2.1, min:0.5, max:20, step:0.1, unit:"A", stopOnly:true, note:"Cơ sở bảo vệ quá tải nhiệt OL1" }
+      { code:"P02.05", grp:"P02", name:"Dòng định mức motor (A)", def:2.1, min:0.5, max:200, step:0.1, unit:"A", stopOnly:true, note:"Cơ sở bảo vệ quá tải nhiệt OL1" }
     ],
     getRunSource: (p) => p["P00.01"] === 1 ? "EXT" : "KEYPAD",
     getFreqSource:(p) => p["P00.06"] === 2 ? "POT" : "KEYPAD",
@@ -928,9 +1072,9 @@ const BRANDS = {
       { code:"F21", grp:"F",   name:"Tần số tối đa (Max Freq)", def:50.0, min:10, max:120, step:1, unit:"Hz", stopOnly:true, note:"Đặt 50.0 Hz cho motor chuẩn" },
       { code:"F22", grp:"F",   name:"Tần số cơ sở (Base Freq)", def:50.0, min:50, max:60, step:10, unit:"Hz", stopOnly:true, note:"50Hz chuẩn lưới điện Việt Nam" },
       { code:"H 0", grp:"H",   name:"Jump Code nhóm H (nhảy nhanh)", def:0, min:0, max:99, step:1, unit:"", isJump:true, note:"Nhập 30, 33 hoặc 93 rồi bấm ENT để nhảy thẳng tới H30/H33/H93" },
-      { code:"H30", grp:"H",   name:"Công suất động cơ (kW)", def:0.75, min:0.4, max:15, step:0.25, unit:"kW", stopOnly:true, note:"Khai báo công suất tem motor" },
+      { code:"H30", grp:"H",   name:"Công suất động cơ (kW)", def:0.75, min:0.4, max:110, step:0.25, unit:"kW", stopOnly:true, note:"Khai báo công suất tem motor" },
       { code:"H31", grp:"H",   name:"Số cực động cơ (Poles)", def:4, min:2, max:8, step:2, unit:"P", stopOnly:true, note:"4 cực (~1430rpm) hoặc 2 cực" },
-      { code:"H33", grp:"H",   name:"Dòng định mức motor (A)", def:2.1, min:0.5, max:20, step:0.1, unit:"A", stopOnly:true, note:"Nhập đúng dòng A trên tem để bảo vệ nhiệt EtH/OLt" },
+      { code:"H33", grp:"H",   name:"Dòng định mức motor (A)", def:2.1, min:0.5, max:200, step:0.1, unit:"A", stopOnly:true, note:"Nhập đúng dòng A trên tem để bảo vệ nhiệt EtH/OLt" },
       { code:"H93", grp:"H",   name:"Khôi phục mặc định (Reset)", def:0, min:0, max:1, step:1, unit:"", stopOnly:true, isReset:true, note:"Đặt = 1 rồi bấm ENT 2 lần để Reset toàn bộ nhóm hàm" },
       { code:"H94", grp:"H",   name:"Khóa tham số (Param Lock)", def:0, min:0, max:1, step:1, unit:"", note:"0: Mở khóa cho phép sửa | 1: Khóa toàn bộ chống chỉnh nhầm" },
       { code:"I 0", grp:"I",   name:"Jump Code nhóm I (nhảy nhanh)", def:0, min:0, max:99, step:1, unit:"", isJump:true, note:"Nhập 17 hoặc 20 rồi bấm ENT để nhảy tới cấu hình V1" },
@@ -980,8 +1124,8 @@ const BRANDS = {
     groups:["COnF"],
     params:[
       { code:"102",   grp:"COnF", name:"Khôi phục mặc định (FCS)", def:0, min:0, max:64, step:64, unit:"", stopOnly:true, isReset:true, note:"Cài = 64 rồi nhấn giữ núm xoay (ENT) để Reset nhà máy" },
-      { code:"302",   grp:"COnF", name:"Công suất motor nPr (kW)", def:0.75, min:0.4, max:15, step:0.25, unit:"kW", stopOnly:true, note:"Menu COnF → FULL → 300- → 302" },
-      { code:"305",   grp:"COnF", name:"Dòng định mức nCr (A)", def:2.1, min:0.5, max:20, step:0.1, unit:"A", stopOnly:true, note:"Dòng định mức trên tem động cơ" },
+      { code:"302",   grp:"COnF", name:"Công suất motor nPr (kW)", def:0.75, min:0.4, max:110, step:0.25, unit:"kW", stopOnly:true, note:"Menu COnF → FULL → 300- → 302" },
+      { code:"305",   grp:"COnF", name:"Dòng định mức nCr (A)", def:2.1, min:0.5, max:200, step:0.1, unit:"A", stopOnly:true, note:"Dòng định mức trên tem động cơ" },
       { code:"306",   grp:"COnF", name:"Tần số định mức FrS (Hz)", def:50.0, min:50, max:60, step:10, unit:"Hz", stopOnly:true, note:"50Hz tiêu chuẩn" },
       { code:"401",   grp:"COnF", name:"Kênh tần số Fr1", def:1, min:1, max:183, step:182, unit:"", stopOnly:true, note:"1: Núm xoay mặt máy (Local) | 183: Biến trở ngoài AI1" },
       { code:"407",   grp:"COnF", name:"Kênh điều khiển Cd1", def:0, min:0, max:1, step:1, unit:"", stopOnly:true, note:"0: Mặt máy (Local) | 1: Cầu đấu ngoài LI1/LI2" },
@@ -989,7 +1133,7 @@ const BRANDS = {
       { code:"502",   grp:"COnF", name:"Thời gian giảm tốc DEC", def:5.0, min:0.5, max:60, step:0.5, unit:"s", note:"Đặt ngắn quá dễ báo F009 (Overbraking)" },
       { code:"503",   grp:"COnF", name:"Kiểu dừng động cơ Stt", def:0, min:0, max:1, step:1, unit:"", stopOnly:true, note:"0: Dừng giảm tốc (rMP) | 1: Dừng tự do (nSt / Freewheel)" },
       { code:"512",   grp:"COnF", name:"Tần số tốc độ cao HSP", def:50.0, min:10, max:120, step:1, unit:"Hz", note:"Tần số tối đa khi chạy 100%" },
-      { code:"604.0", grp:"COnF", name:"Dòng nhiệt bảo vệ ItH (A)", def:2.1, min:0.5, max:20, step:0.1, unit:"A", note:"Cài bằng dòng A tem motor để chống cháy (báo F013)" }
+      { code:"604.0", grp:"COnF", name:"Dòng nhiệt bảo vệ ItH (A)", def:2.1, min:0.5, max:200, step:0.1, unit:"A", note:"Cài bằng dòng A tem motor để chống cháy (báo F013)" }
     ],
     getRunSource: (p) => p["407"] === 1 ? "EXT" : "KEYPAD",
     getFreqSource:(p) => p["401"] === 183 ? "POT" : "KEYPAD",
@@ -1056,11 +1200,18 @@ let state = {
   loadPct: 60,
   didReset: {},
   didRun15Hz: {},
+  // Custom motor synced from calculator
+  customMotor: null,
   // Fault tab state
   faultCat: "all",
   faultAllBrands: false,
   faultExpandAll: false,
-  faultHighlightCode: null
+  faultHighlightCode: null,
+  // Calculator state
+  calcKw: 1.5,
+  calcVolt: "380",
+  calcLoad: "heavy",
+  calcLen: 15
 };
 
 Object.keys(BRANDS).forEach(bk => {
@@ -1072,7 +1223,7 @@ Object.keys(BRANDS).forEach(bk => {
 
 function getBrand(){ return BRANDS[state.brand]; }
 function getParams(){ return state.params[state.brand]; }
-function getMotor(){ return MOTORS[state.motorIdx]; }
+function getMotor(){ return state.customMotor || MOTORS[state.motorIdx]; }
 function getVisibleParams(){
   const b = getBrand(), p = getParams();
   return b.params.filter(pr => !b.isParamHidden(pr, p));
@@ -1118,6 +1269,7 @@ function selectBrand(bk){
 }
 
 function selectMotor(idx){
+  state.customMotor = null;
   state.motorIdx = idx;
   renderMotorPresets();
   renderNameplate();
@@ -1138,7 +1290,7 @@ function renderBrandsBar(){
 
 function renderMotorPresets(){
   document.getElementById("motorPresets").innerHTML = MOTORS.map((m,i) => `
-    <button class="mp-btn ${i===state.motorIdx?'active':''}" onclick="selectMotor(${i})">${m.kw}kW<br>${m.amp}A</button>
+    <button class="mp-btn ${!state.customMotor && i===state.motorIdx?'active':''}" onclick="selectMotor(${i})">${m.kw}kW<br>${m.amp}A</button>
   `).join("");
 }
 
@@ -2038,6 +2190,316 @@ function applyScenario(idx){
   toast("Đã nạp kịch bản: " + sc.title);
 }
 
+
+// ==================== TAB 3: SIZING CALCULATOR (v2.3) ====================
+const KW_PRESETS = [0.4, 0.75, 1.5, 2.2, 3.7, 5.5, 7.5, 11, 15, 18.5, 22, 30, 37, 45, 55, 75];
+const CB_STD = [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400];
+const MC_STD = [9, 12, 18, 22, 32, 40, 50, 65, 85, 100, 125, 150, 185, 225, 265, 300];
+const WIRE_TABLE = [
+  { s:1.5, maxA:13, cosse:"1.5-4 / 2-4" },
+  { s:2.5, maxA:18, cosse:"2.5-4 / 2-5" },
+  { s:4,   maxA:25, cosse:"5.5-5" },
+  { s:6,   maxA:32, cosse:"5.5-6 / 8-6" },
+  { s:10,  maxA:45, cosse:"14-6" },
+  { s:16,  maxA:62, cosse:"14-6 / 22-6" },
+  { s:25,  maxA:82, cosse:"22-8 / 38-8" },
+  { s:35,  maxA:102, cosse:"38-8" },
+  { s:50,  maxA:125, cosse:"60-8 / 60-10" },
+  { s:70,  maxA:160, cosse:"70-10" },
+  { s:95,  maxA:195, cosse:"95-10 / 95-12" },
+  { s:120, maxA:230, cosse:"120-12" },
+  { s:150, maxA:265, cosse:"150-12" }
+];
+const BRAKE_W_STD = [80, 100, 150, 200, 300, 400, 500, 800, 1000, 1500, 2000, 3000, 4000, 5000, 6000, 8000, 10000, 12000, 15000];
+const BRAKE_OHM_STD = [8, 10, 12, 15, 16, 18, 20, 22, 25, 27, 30, 35, 40, 45, 50, 60, 68, 75, 80, 90, 100, 120, 150, 200, 220, 250, 300, 350, 400, 500, 600, 750];
+
+// Reference catalog lookup for standard 380V braking resistors (Ohm rec, Rmin)
+const BRAKE_REF_380 = [
+  { kw:0.4,  rRec:750, rMin:250 },
+  { kw:0.75, rRec:500, rMin:180 },
+  { kw:1.5,  rRec:300, rMin:120 },
+  { kw:2.2,  rRec:200, rMin:100 },
+  { kw:3.7,  rRec:150, rMin:75 },
+  { kw:5.5,  rRec:100, rMin:50 },
+  { kw:7.5,  rRec:75,  rMin:40 },
+  { kw:11,   rRec:50,  rMin:30 },
+  { kw:15,   rRec:40,  rMin:22 },
+  { kw:18.5, rRec:30,  rMin:18 },
+  { kw:22,   rRec:25,  rMin:15 },
+  { kw:30,   rRec:20,  rMin:12 },
+  { kw:37,   rRec:16,  rMin:10 },
+  { kw:45,   rRec:13,  rMin:8 },
+  { kw:55,   rRec:10,  rMin:6.5 },
+  { kw:75,   rRec:8,   rMin:5 }
+];
+
+const BRAND_BRAKE_INFO = {
+  mitsu: {
+    term:"P/+ và PR",
+    params:"Pr.30 (Chế độ xả), Pr.70 (Tỷ lệ chu kỳ xả %)",
+    note:"FR-D700 tích hợp sẵn transistor xả từ 0.4kW trở lên (với tải rất nhẹ 0.1–0.2kW không có sẵn). Khi lắp trở xả rời, kiểm tra cầu nối P/+-PR (nếu có) và đặt Pr.30 = 1, Pr.70 phù hợp công suất trở."
+  },
+  delta: {
+    term:"+1/B1 và B2",
+    params:"P06.01 = 0 (Tắt tự giãn DEC), P07.00 (Mức điện áp xả)",
+    note:"Delta MS300 tích hợp sẵn mạch xả đến 22kW (từ 30kW trở lên cần gắn bộ xả rời VFDB). Khi đã đấu điện trở xả, nhớ đặt P06.01 = 0 để biến tần dùng điện trở xả hãm nhanh thay vì tự kéo dài thời gian DEC."
+  },
+  invt: {
+    term:"(+) và PB",
+    params:"P08.37 = 1 (Bật xả), P08.38 (Áp xả ~700V), P11.03 = 0",
+    note:"INVT GD20 tích hợp sẵn bộ xả cho dải 0.4kW – 30kW (từ 37kW trở lên cần lắp thêm bộ xả ngoài DBU vào (+) và (-)). Đảm bảo trị số điện trở tuyệt đối không nhỏ hơn Rmin."
+  },
+  ls: {
+    term:"B1 và B2",
+    params:"H75 (Bật bảo vệ trở xả), H76 (Chu kỳ xả % ED)",
+    note:"LS iG5A tích hợp mạch xả DB Unit trên đa số dải công suất (kiểm tra ký hiệu cầu đấu B1–B2 trên nhãn máy). Khuyến nghị đặt R bằng hoặc lớn hơn R khuyến nghị để bảo vệ transistor xả."
+  },
+  schneider: {
+    term:"PA/+ và PC/- (Qua bộ xả rời)",
+    params:"503 = 1 (Dừng tự do) hoặc 502 (Tăng DEC)",
+    note:"LƯU Ý ĐẶC BIỆT SCHNEIDER ATV310: Dòng kinh tế ATV310 KHÔNG tích hợp sẵn transistor hãm tái sinh như ATV312/ATV320. Không đấu trực tiếp điện trở xả vào PA/+ và PC/- (sẽ gây chập DC Bus). Nếu tải quán tính lớn không cần dừng gấp, cài 503 = 1 (Dừng tự do) hoặc tăng 502; nếu bắt buộc hãm nhanh cần gắn Bộ hãm ngoài (Braking Unit) hoặc đổi sang dòng ATV320."
+  }
+};
+
+function pickStd(arr, val){
+  for(let i=0;i<arr.length;i++){ if(arr[i] >= val) return arr[i]; }
+  return arr[arr.length - 1];
+}
+
+function nearestStd(arr, val){
+  let best = arr[0], diff = Math.abs(arr[0] - val);
+  for(let i=1;i<arr.length;i++){
+    const d = Math.abs(arr[i] - val);
+    if(d < diff){ diff = d; best = arr[i]; }
+  }
+  return best;
+}
+
+function estimateMotorEffPf(kw){
+  if(kw <= 0.5) return 0.62;
+  if(kw <= 1.1) return 0.68;
+  if(kw <= 2.5) return 0.74;
+  if(kw <= 5.5) return 0.78;
+  if(kw <= 15)  return 0.81;
+  return 0.84;
+}
+
+function calcSizing(kw, voltMode, loadMode, cableLen){
+  const k = Math.max(0.2, Math.min(110, Number(kw) || 1.5));
+  const effPf = estimateMotorEffPf(k);
+  const is220 = voltMode === "220";
+
+  // Motor rated current (3-phase 380V or 3-phase 220V)
+  const vMotor = is220 ? 220 : 380;
+  const iMotor = +( (k * 1000) / (1.732 * vMotor * effPf) ).toFixed(1);
+
+  // VFD input current (1-phase 220V draws ~1.95x motor 3p220V current; 3-phase 380V draws ~1.18x)
+  const iInput = is220 ? +(iMotor * 1.95).toFixed(1) : +(iMotor * 1.18).toFixed(1);
+
+  // Load multipliers
+  const loadCfg = {
+    normal:  { cbK:1.45, edPct:10, wRatio:0.18, vfdNote:"Chọn biến tần đúng bằng công suất motor (" + k + " kW)." },
+    heavy:   { cbK:1.65, edPct:20, wRatio:0.35, vfdNote:"Nên chọn biến tần tải nặng (Heavy Duty) hoặc nâng lên 1 cấp công suất nếu khởi động tải nặng liên tục." },
+    inertia: { cbK:1.80, edPct:30, wRatio:0.60, vfdNote:"BẮT BUỘC cân nhắc nâng 1 cấp biến tần và lắp điện trở xả công suất lớn (chu kỳ 30% ED)." }
+  }[loadMode] || { cbK:1.65, edPct:20, wRatio:0.35, vfdNote:"" };
+
+  // Breaker (CB)
+  const cbA = pickStd(CB_STD, iInput * loadCfg.cbK);
+  const cbPole = is220 ? "2P" : "3P";
+  const cbType = cbA <= 63 ? `MCB ${cbPole} ${cbA}A (Curve C/D)` : `MCCB ${cbPole} ${cbA}A`;
+
+  // Contactor (MC)
+  const mcA = pickStd(MC_STD, iInput * 1.25);
+
+  // Cable selection (Input & Motor Output)
+  let inIdx = WIRE_TABLE.findIndex(w => w.maxA >= iInput * 1.2);
+  if(inIdx < 0) inIdx = WIRE_TABLE.length - 1;
+  let outIdx = WIRE_TABLE.findIndex(w => w.maxA >= iMotor * 1.2);
+  if(outIdx < 0) outIdx = WIRE_TABLE.length - 1;
+
+  // Bump output cable size for long runs to limit voltage drop < 3%
+  let lenBump = 0;
+  if(cableLen >= 100) lenBump = 2;
+  else if(cableLen >= 50) lenBump = 1;
+  outIdx = Math.min(WIRE_TABLE.length - 1, outIdx + lenBump);
+
+  const wireIn = WIRE_TABLE[inIdx];
+  const wireOut = WIRE_TABLE[outIdx];
+
+  // Voltage drop on motor cable (%)
+  // dU = sqrt(3) * I * L * (0.021 / S) * 0.85
+  const dU = 1.732 * iMotor * cableLen * (0.021 / wireOut.s) * 0.85;
+  const dUPct = +((dU / vMotor) * 100).toFixed(2);
+
+  // PE Earth cable size (IEC 60364-5-54)
+  const maxS = Math.max(wireIn.s, wireOut.s);
+  let peS = maxS;
+  if(maxS > 35) peS = pickStd([16, 25, 35, 50, 70], maxS / 2);
+  else if(maxS > 16) peS = 16;
+
+  // Braking Resistor (Ohm & Watt)
+  let rRec, rMin;
+  const exact = BRAKE_REF_380.find(x => Math.abs(x.kw - k) < 0.05);
+  if(exact){
+    rRec = exact.rRec;
+    rMin = exact.rMin;
+  } else {
+    // Physics fallback: V_dc_brake ~ 710V => R_rec ~ 710^2 / (1.25 * P)
+    rRec = nearestStd(BRAKE_OHM_STD, (710 * 710) / (k * 1000 * 1.25));
+    rMin = Math.max(5, Math.round(rRec * 0.52));
+  }
+  if(is220){
+    rRec = nearestStd(BRAKE_OHM_STD, rRec / 3.4);
+    rMin = Math.max(20, Math.round(rRec * 0.5));
+  }
+  const brakeW = pickStd(BRAKE_W_STD, k * 1000 * loadCfg.wRatio);
+
+  return {
+    kw:k, hp:+(k * 1.341).toFixed(2), is220, vMotor,
+    iMotor, iInput, cbA, cbType, cbPole, mcA,
+    wireIn, wireOut, peS, dUPct, cableLen,
+    rRec, rMin, brakeW, edPct:loadCfg.edPct, vfdNote:loadCfg.vfdNote
+  };
+}
+
+function selectCalcKw(kw){
+  state.calcKw = kw;
+  const inp = document.getElementById("calcKwInput");
+  if(inp) inp.value = kw;
+  renderCalcTab();
+}
+
+function onCalcKwInput(v){
+  const n = parseFloat(v);
+  if(!isNaN(n) && n >= 0.2){
+    state.calcKw = Math.min(110, n);
+    renderCalcTab(true);
+  }
+}
+
+function onCalcInputChange(){
+  state.calcVolt = document.getElementById("calcVoltSelect").value;
+  state.calcLoad = document.getElementById("calcLoadSelect").value;
+  state.calcLen = Number(document.getElementById("calcLenSelect").value);
+  renderCalcTab();
+}
+
+function syncCalcMotorToSim(){
+  const r = calcSizing(state.calcKw, state.calcVolt, state.calcLoad, state.calcLen);
+  state.customMotor = {
+    id: -1,
+    kw: r.kw,
+    amp: r.iMotor,
+    volt: r.vMotor,
+    hz: 50,
+    rpm: 1440,
+    poles: 4,
+    label: `${r.kw}kW · ${r.iMotor}A`
+  };
+  renderMotorPresets();
+  renderNameplate();
+  switchTab("sim");
+  toast(`Đã nạp Motor ${r.kw}kW (${r.iMotor}A - ${r.vMotor}V) sang Tủ Điện!`);
+}
+
+function renderCalcTab(skipInputSync){
+  const b = getBrand();
+  const r = calcSizing(state.calcKw, state.calcVolt, state.calcLoad, state.calcLen);
+
+  document.getElementById("calcBrandBadge").textContent = b.name;
+  document.getElementById("calcHpBadge").textContent = `${r.kw} kW ≈ ${r.hp} HP`;
+  if(!skipInputSync){
+    const inp = document.getElementById("calcKwInput");
+    if(inp) inp.value = state.calcKw;
+  }
+
+  // Preset pills
+  document.getElementById("kwPresetsWrap").innerHTML = KW_PRESETS.map(k => `
+    <button class="kw-pill ${Math.abs(k - state.calcKw) < 0.01 ? 'active' : ''}" onclick="selectCalcKw(${k})">${k}kW</button>
+  `).join("");
+
+  // Current summary
+  document.getElementById("calcCurrentSummary").innerHTML = r.is220
+    ? `I motor (3P 220V): <span style="color:#4ade80;">${r.iMotor} A</span> &nbsp;|&nbsp; I nguồn vào (1P 220V): <span style="color:#fb923c;">${r.iInput} A</span>`
+    : `I motor (3P 380V): <span style="color:#4ade80;">${r.iMotor} A</span> &nbsp;|&nbsp; I nguồn vào (3P 380V): <span style="color:#38bdf8;">${r.iInput} A</span>`;
+
+  // Warnings
+  let warns = [];
+  if(r.is220 && r.kw > 2.2){
+    warns.push(`Biến tần nguồn vào <b>1 pha 220V</b> thực tế thường chỉ sản xuất tối đa tới <b>2.2kW</b> (hiếm loại 3.7kW). Với công suất <b>${r.kw}kW</b>, nên chuyển sang lưới <b>3 pha 380V</b>.`);
+  }
+  if(r.cableLen >= 50){
+    warns.push(`Cáp ra motor dài <b>${r.cableLen}m</b>: đã tự nâng tiết diện dây để giữ sụt áp (${r.dUPct}%). Ngoài tủ thật nên <b>hạ tần số sóng mang PWM xuống 2–4kHz</b> (và cân nhắc lắp cuộn kháng đầu ra Output Choke nếu &gt; 80–100m) để tránh lỗi chạm đất giả và sốc áp đầu cuộn dây motor.`);
+  }
+  if(!r.is220 && r.kw >= 22){
+    warns.push(`Ở công suất <b>${r.kw}kW</b>, nhiều dòng biến tần không tích hợp sẵn transistor xả — cần kiểm tra catalog để gắn thêm <b>Bộ xả ngoài (Braking Unit / DBU)</b> cùng điện trở xả.`);
+  }
+  document.getElementById("calcWarnWrap").innerHTML = warns.length
+    ? `<div class="warn-box" style="margin-bottom:10px;">${warns.map(w => "• " + w).join("<br>")}</div>`
+    : "";
+
+  // 4 Result Cards
+  const brkInfo = BRAND_BRAKE_INFO[b.id];
+  document.getElementById("calcCardsWrap").innerHTML = `
+    <div class="res-card c-cb">
+      <div class="res-h">1. Aptomat bảo vệ nguồn (CB)</div>
+      <div class="res-main">${r.cbType}</div>
+      <div class="res-sub">Dòng nguồn vào ước tính: <b>${r.iInput} A</b> (${r.is220 ? "1 pha L-N" : "3 pha R-S-T"})</div>
+      <div class="res-sub">Phạm vi công suất biến tần: ${r.vfdNote}</div>
+      <div class="res-note">💡 Nếu dùng chống giật (ELCB/RCCB), bắt buộc chọn loại chuyên dụng cho biến tần (<b>Type B / ≥ 100–300mA</b>), không dùng loại 30mA dân dụng vì tụ lọc EMC sẽ gây nhảy giả.</div>
+    </div>
+
+    <div class="res-card c-wire">
+      <div class="res-h">2. Tiết diện dây đồng (Cu/PVC · XLPE)</div>
+      <div class="res-main">Vào: ${r.wireIn.s} mm² · Ra: ${r.wireOut.s} mm²</div>
+      <div class="res-sub">Tiếp địa an toàn (PE): <b>≥ ${r.peS} mm²</b> &nbsp;|&nbsp; Sụt áp cáp ra: <b>${r.dUPct}%</b></div>
+      <div class="res-sub">Đầu cosse tham khảo: <b>${r.wireOut.cosse}</b> &nbsp;|&nbsp; Dây điều khiển/biến trở: <b>0.5–0.75 mm² bọc chống nhiễu</b></div>
+      <div class="res-note">💡 Đi dây tín hiệu AI (0–10V) tách riêng máng với dây động lực U-V-W; nối 1 đầu giáp chống nhiễu về mass PE tủ để không bị nhảy tần số.</div>
+    </div>
+
+    <div class="res-card c-brk">
+      <div class="res-h">3. Điện trở xả hãm (${r.edPct}% ED)</div>
+      <div class="res-main">${r.rRec} Ω — ${r.brakeW} W</div>
+      <div class="res-sub">Trị số tối thiểu cho phép (R<sub>min</sub>): <b style="color:#f87171;">≥ ${r.rMin} Ω</b></div>
+      <div class="res-sub">Chân đấu trên ${b.name}: <b>${brkInfo.term}</b></div>
+      <div class="res-note">⚠️ <b>Tuyệt đối không đấu điện trở nhỏ hơn ${r.rMin} Ω</b> (sẽ gây quá dòng nổ transistor xả IGBT). Gắn điện trở lên nóc tủ/vị trí thoáng vì tỏa nhiệt rất nóng.</div>
+    </div>
+
+    <div class="res-card c-mc">
+      <div class="res-h">4. Contactor nguồn (Nếu dùng mạch dừng khẩn)</div>
+      <div class="res-main">MC ${r.mcA}A (AC-3)</div>
+      <div class="res-sub">Vị trí lắp: <b>Phía trước cọc R-S-T</b> (giữa CB và biến tần)</div>
+      <div class="res-sub">Bảo vệ nhiệt motor: Cài trực tiếp dòng <b>${r.iMotor} A</b> trong biến tần</div>
+      <div class="res-note">⚠️ Không đóng cắt Contactor nguồn để bật/tắt máy liên tục thay cho lệnh RUN/STOP (nhanh hỏng tụ &amp; rơ-le nạp). Không đóng cắt Contactor ở đầu ra U-V-W khi biến tần đang chạy.</div>
+    </div>
+  `;
+
+  document.getElementById("calcBrandBrakeNote").innerHTML = `
+    <div class="${b.id==='schneider'?'warn-box':'tip-box'}">
+      <b>🔧 Lưu ý điện trở xả riêng cho ${b.name}:</b><br>
+      • <b>Cầu đấu:</b> ${brkInfo.term} &nbsp;|&nbsp; <b>Mã thông số:</b> <code>${brkInfo.params}</code><br>
+      • ${brkInfo.note}
+    </div>
+  `;
+
+  // Quick reference table (0.4kW - 37kW, 380V)
+  const refKws = [0.4, 0.75, 1.5, 2.2, 3.7, 5.5, 7.5, 11, 15, 18.5, 22, 30, 37];
+  document.getElementById("calcRefTableBody").innerHTML = refKws.map(k => {
+    const row = calcSizing(k, "380", state.calcLoad, 15);
+    const isAct = Math.abs(k - state.calcKw) < 0.01 && state.calcVolt === "380";
+    return `
+      <tr class="${isAct?'ref-row-active':''}" style="cursor:pointer;" onclick="selectCalcKw(${k})">
+        <td><b>${k} kW</b> <span style="color:var(--muted);">(${row.hp}HP)</span></td>
+        <td style="font-family:monospace;">${row.iMotor} A</td>
+        <td><code>${row.cbA}A</code></td>
+        <td style="font-family:monospace;color:#fde047;">${row.wireOut.s} mm²</td>
+        <td style="font-family:monospace;color:#4ade80;">${row.rRec}Ω / ${row.brakeW}W</td>
+        <td style="font-family:monospace;color:#f87171;">≥ ${row.rMin}Ω</td>
+      </tr>
+    `;
+  }).join("");
+}
+
 // ==================== MASTER RENDER ====================
 function renderCurrentTab(){
   if(state.tab === "sim"){
@@ -2046,6 +2508,8 @@ function renderCurrentTab(){
     updateFaceplate();
   } else if(state.tab === "faults"){
     renderFaultsTab();
+  } else if(state.tab === "calc"){
+    renderCalcTab();
   } else if(state.tab === "setup"){
     renderSetupTab();
   } else if(state.tab === "keypad"){
