@@ -1,5 +1,5 @@
 {
-  "web_version": 5,
+  "web_version": 6,
   "html_url": "https://raw.githubusercontent.com/trantuanmanh007-byte/VfdSimulatorApp/main/app/src/main/assets/index.html",
-  "changelog": "Bản v2.2: Bổ sung tab Mã Lỗi chi tiết (66 nhóm lỗi) kèm nguyên nhân và quy trình xử lý cho cả 5 hãng"
+  "changelog": "Bản v2.3: Bổ sung tab Tính Tủ (tính nhanh CB, dây dẫn, Contactor, điện trở xả cho 5 hãng)"
 }
