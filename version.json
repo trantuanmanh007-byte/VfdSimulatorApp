@@ -1,5 +1,5 @@
 {
-  "web_version": 8,
+  "web_version": 9,
   "html_url": "https://raw.githubusercontent.com/trantuanmanh007-byte/VfdSimulatorApp/main/app/src/main/assets/index.html",
-  "changelog": "Bản v2.4: Tích hợp tab PLC Ladder Logic 2 chuẩn (Mitsubishi/Delta & Siemens S7-1200) liên kết trực tiếp biến tần và bảng đầy đủ ký hiệu"
+  "changelog": "Bản v2.5: Bổ sung hướng dẫn tự viết PLC Ladder 2 chuẩn, 4 lỗi tủ điện thường gặp và mạch mẫu Còi báo 3s chạy VFD"
 }
