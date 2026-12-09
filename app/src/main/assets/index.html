@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Mô Phỏng Tủ Biến Tần 3 Pha &amp; PLC Ladder v2.4</title>
+<title>Mô Phỏng Tủ Biến Tần 3 Pha &amp; PLC Ladder v2.5</title>
 <style>
 :root{
   --bg:#0b111d;
@@ -728,6 +728,46 @@ td code{color:#fde047;font-weight:800;}
   color:#4ade80;background:#090f1c;border:1px solid #263552;
   padding:2px 6px;border-radius:5px;white-space:nowrap;display:inline-block;
 }
+
+/* ================= PLC WRITING GUIDE (v2.5) ================= */
+.plc-guide-block{
+  background:#0f172a;border:1px solid var(--border);border-radius:10px;
+  padding:11px 12px;margin-bottom:10px;
+}
+.plc-guide-block:last-child{margin-bottom:0;}
+.plc-guide-block h4{
+  margin:0 0 7px 0;font-size:13.5px;font-weight:800;color:#38bdf8;
+  display:flex;align-items:center;gap:6px;
+}
+.pg-steps{margin:0;padding-left:18px;font-size:12.8px;color:#e2e8f0;}
+.pg-steps li{margin-bottom:7px;line-height:1.5;}
+.pg-steps b{color:#fff;}
+.pg-steps code{
+  background:#090f1c;border:1px solid #263552;color:#fde047;
+  padding:1px 5px;border-radius:4px;font-family:monospace;font-size:12px;
+}
+.pg-formula{
+  background:#090f1c;border:1px solid #38bdf8;border-radius:8px;
+  padding:8px 10px;font-family:monospace;font-size:12px;color:#86efac;
+  margin:6px 0;line-height:1.5;
+}
+.pg-ladder-code{
+  background:#070b14;border:1px solid #2b3c5e;border-radius:8px;
+  padding:9px 10px;font-family:"Courier New",Consolas,monospace;
+  font-size:11.5px;color:#e2e8f0;overflow-x:auto;white-space:pre;
+  line-height:1.55;margin:6px 0 8px 0;
+}
+.pg-pitfall{
+  background:rgba(239,68,68,0.09);border:1px solid rgba(239,68,68,0.38);
+  border-radius:8px;padding:8px 10px;margin-bottom:7px;font-size:12.5px;color:#fecaca;
+}
+.pg-pitfall:last-child{margin-bottom:0;}
+.pg-pitfall b{color:#fca5a5;}
+.pg-pitfall code{
+  background:#1f0a0a;border:1px solid #7f1d1d;color:#fde047;
+  padding:1px 5px;border-radius:4px;font-family:monospace;font-size:11.5px;
+}
+.pg-btn-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;}
 </style>
 </head>
 <body>
@@ -740,7 +780,7 @@ td code{color:#fde047;font-weight:800;}
       <div class="title-col">
         <div class="title-row">
           <h1>Mô Phỏng Tủ Biến Tần 3 Pha</h1>
-          <span class="ver-badge">v2.4 · PLC Ladder 2 Chuẩn + VFD</span>
+          <span class="ver-badge">v2.5 · PLC Ladder + Hướng Dẫn Viết</span>
         </div>
         <div class="subtitle">Tủ biến tần 5 hãng · PLC Ladder (Mitsu/Siemens) · Mã lỗi · Tính tủ Offline</div>
       </div>
@@ -920,6 +960,7 @@ td code{color:#fde047;font-weight:800;}
         <div class="plc-run-group">
           <button id="btnPlcRun" class="plc-run-btn" onclick="togglePlcRun()">▶ CHẠY PLC</button>
           <button id="btnPlcLink" class="plc-link-btn on" onclick="togglePlcVfdLink()">🔗 Liên kết VFD: BẬT</button>
+          <button class="plc-std-btn" style="border-color:#38bdf8;color:#7dd3fc;" onclick="jumpToPlcGuide()">🎓 Hướng dẫn viết</button>
         </div>
       </div>
 
@@ -975,6 +1016,15 @@ td code{color:#fde047;font-weight:800;}
         <button class="scope-btn" onclick="clearPlcProgram()">🗑️ Xóa trống mạch</button>
         <button class="scope-btn" style="margin-left:auto;" onclick="switchTab('sim')">⚡ Xem Motor quay bên Tủ Điện</button>
       </div>
+    </div>
+
+    <!-- STEP-BY-STEP PLC WRITING GUIDE (NEW v2.5) -->
+    <div class="card" id="plcGuideCard" style="margin-bottom:12px;">
+      <div class="card-h">
+        <span id="plcGuideCardTitle">🎓 Hướng Dẫn Tự Viết Chương Trình PLC Ladder Từ A–Z</span>
+        <button id="btnTogglePlcGuide" class="scope-btn active" onclick="togglePlcGuide()">Thu gọn</button>
+      </div>
+      <div id="plcWriteGuideBody"></div>
     </div>
 
     <!-- COMPLETE SYMBOL REFERENCE DICTIONARY -->
@@ -2995,6 +3045,37 @@ const PLC_PRESETS = [
         out:{ t:"COIL", a:"Y2", p:0 }
       }
     ]
+  },
+  {
+    id:"alarm_start",
+    label:"6. Còi báo 3s → Chạy VFD",
+    desc:"Bài thực hành viết mạch: Bấm Start → Hú còi Y3 trước 3.0s bằng TON T0 → Hết 3s tự tắt còi và chạy biến tần Thuận Y0. Bấm Stop hoặc VFD lỗi sẽ dừng toàn bộ.",
+    rungs:[
+      {
+        comment:"Tự giữ cờ hệ thống M0 (X1=Stop NC vật lý, X7=VFD lỗi)",
+        main:[ {t:"NO",a:"X0"}, {t:"NO",a:"X1"}, {t:"NC",a:"X7"}, {t:"WIRE",a:""} ],
+        hasBranch:true, branchSpan:1, branch:[ {t:"NO",a:"M0"}, {t:"WIRE",a:""} ],
+        out:{ t:"COIL", a:"M0", p:0 }
+      },
+      {
+        comment:"Đếm trễ 3.0 giây bằng Timer TON T0 khi M0=1",
+        main:[ {t:"NO",a:"M0"}, {t:"WIRE",a:""}, {t:"WIRE",a:""}, {t:"WIRE",a:""} ],
+        hasBranch:false, branchSpan:1, branch:[ {t:"EMPTY",a:""}, {t:"WIRE",a:""} ],
+        out:{ t:"TON", a:"T0", p:3.0 }
+      },
+      {
+        comment:"Trong 3 giây đầu (M0=1 và T0 chưa xong) → Hú còi Y3",
+        main:[ {t:"NO",a:"M0"}, {t:"NC",a:"T0"}, {t:"WIRE",a:""}, {t:"WIRE",a:""} ],
+        hasBranch:false, branchSpan:1, branch:[ {t:"EMPTY",a:""}, {t:"WIRE",a:""} ],
+        out:{ t:"COIL", a:"Y3", p:0 }
+      },
+      {
+        comment:"Hết 3 giây (T0=1) → Tắt còi, chạy biến tần Thuận Y0",
+        main:[ {t:"NO",a:"M0"}, {t:"NO",a:"T0"}, {t:"WIRE",a:""}, {t:"WIRE",a:""} ],
+        hasBranch:false, branchSpan:1, branch:[ {t:"EMPTY",a:""}, {t:"WIRE",a:""} ],
+        out:{ t:"COIL", a:"Y0", p:0 }
+      }
+    ]
   }
 ];
 
@@ -3004,6 +3085,7 @@ let plc = {
   linkVfd: true,
   activePreset: "latch",
   symDictOpen: true,
+  guideOpen: true,
   rungs: [],
   // Bit memory
   bits: {},
@@ -3845,6 +3927,121 @@ function renderPlcEditor(){
   `;
 }
 
+
+// ==================== PLC WRITING GUIDE (NEW v2.5) ====================
+function togglePlcGuide(){
+  plc.guideOpen = !plc.guideOpen;
+  document.getElementById("plcWriteGuideBody").classList.toggle("hidden", !plc.guideOpen);
+  document.getElementById("btnTogglePlcGuide").textContent = plc.guideOpen ? "Thu gọn" : "Mở xem hướng dẫn";
+}
+
+function jumpToPlcGuide(){
+  if(!plc.guideOpen) togglePlcGuide();
+  const card = document.getElementById("plcGuideCard");
+  if(card) card.scrollIntoView({ behavior:"smooth", block:"start" });
+}
+
+function runAlarmTutorialDemo(){
+  loadPlcPreset("alarm_start");
+  plc.linkVfd = true;
+  if(!plc.run){
+    plc.run = true;
+    forceVfdToExternalForPlc();
+  }
+  renderPlcTab();
+  const topEl = document.getElementById("tab-plc");
+  if(topEl) topEl.scrollIntoView({ behavior:"smooth", block:"start" });
+  toast("Đã nạp & bật RUN bài mẫu Còi 3s → Chạy VFD! Hãy bấm nút " + plcAddr("X0") + " (Start FWD).");
+}
+
+function startBlankPractice(){
+  if(plc.run) plc.run = false;
+  clearPlcProgram();
+  const wrap = document.getElementById("plcLadderWrap");
+  if(wrap) wrap.scrollIntoView({ behavior:"smooth", block:"center" });
+  toast("Đã tạo bảng trống — chạm từng ô trên NW1 để tự viết mạch!");
+}
+
+function renderPlcWriteGuide(){
+  const aX0 = plcAddr("X0"), aX1 = plcAddr("X1"), aX3 = plcAddr("X3"), aX7 = plcAddr("X7");
+  const aM0 = plcAddr("M0"), aM1 = plcAddr("M1"), aM2 = plcAddr("M2");
+  const aY0 = plcAddr("Y0"), aY1 = plcAddr("Y1"), aY3 = plcAddr("Y3");
+  const posSym = plc.std === "siemens" ? "─┤ P ├─" : "─┤ ↑ ├─";
+  const stdName = plc.std === "siemens" ? "Siemens S7-1200 (I / Q / M)" : "Mitsubishi FX / Delta (X / Y / M)";
+
+  document.getElementById("plcGuideCardTitle").textContent = "🎓 Hướng Dẫn Tự Viết PLC Ladder (" + (plc.std==="siemens"?"Siemens S7":"Mitsu/Delta") + ")";
+
+  const asciiLadder = [
+    `NW1: Tự giữ cờ hệ thống ${aM0} (${aX1} là Stop NC vật lý nên viết tiếp điểm NO)`,
+    `├──┤ ${aX0} ├──┬──┤ ${aX1} ├──┤/ ${aX7} ├───────────( ${aM0} )──┤`,
+    `├──┤ ${aM0} ├──┘`,
+    ``,
+    `NW2: Khi ${aM0} = 1, bắt đầu đếm trễ 3.0 giây bằng Timer TON T0`,
+    `├──┤ ${aM0} ├─────────────────────────────────[ TON T0 · 3.0s ]┤`,
+    ``,
+    `NW3: Trong 3s đầu (${aM0} = 1 và T0 chưa xong) → Hú còi ${aY3}`,
+    `├──┤ ${aM0} ├────┤/ T0 ├───────────────────────────( ${aY3} )──┤`,
+    ``,
+    `NW4: Hết 3 giây (T0 = 1) → Tắt còi, chạy biến tần Thuận ${aY0}`,
+    `├──┤ ${aM0} ├────┤ T0 ├────────────────────────────( ${aY0} )──┤`
+  ].join("\n");
+
+  document.getElementById("plcWriteGuideBody").innerHTML = `
+    <div class="plc-guide-block">
+      <h4>1. Quy trình 5 bước tự viết chương trình PLC chuẩn tủ điện (${stdName})</h4>
+      <ol class="pg-steps">
+        <li><b>Lập bảng địa chỉ I/O trước khi vẽ:</b> Liệt kê toàn bộ nút nhấn, cảm biến (Input <code>${aX0}..${aX7}</code>), cuộn hút/biến tần (Output <code>${aY0}..${aY3}</code>) và ghi rõ nút nào đấu tiếp điểm thường đóng <b>NC vật lý</b> ngoài tủ.</li>
+        <li><b>Tách mạch thành 3 lớp logic (từ trên xuống dưới):</b>
+          Lớp 1: Cờ chế độ / an toàn (<code>${aM0}</code>, Stop, lỗi VFD) →
+          Lớp 2: Trình tự thời gian &amp; đếm (<code>TON/TOF</code>, <code>CTU</code>) →
+          Lớp 3: Xuất ngõ ra vật lý (<code>${aY0}</code>, <code>${aY1}</code>) kèm khóa chéo.
+        </li>
+        <li><b>Áp dụng công thức chuẩn của 1 bậc thang (Rung):</b>
+          <div class="pg-formula">[ Điều kiện BẬT (Start) OR Tiếp điểm Tự giữ ] + [ Điều kiện DỪNG (Stop / Lỗi) ] + [ Khóa chéo ] ──▶ ( Cuộn dây )</div>
+        </li>
+        <li><b>Chọn đúng lệnh theo yêu cầu bài toán:</b>
+          Tự giữ dùng nhánh <b>OR</b> hoặc <code>(S)/(R)</code> · Chờ đủ giây rồi mới chạy dùng <code>TON</code> · Chạy thêm rồi mới tắt (quạt/xả đà) dùng <code>TOF</code> · Đếm sản phẩm / bắt khoảnh khắc cảm biến vừa chạm dùng sườn lên <code>${posSym}</code> vào <code>CTU</code>.
+        </li>
+        <li><b>Kiểm thử bắt buộc 4 kịch bản khi mô phỏng:</b> (1) Chạy đúng trình tự · (2) Bấm Stop giữa chừng ngắt sạch Timer/Output · (3) Kích thử lỗi VFD <code>${aX7}</code> phải tự ngắt · (4) Xóa lỗi xong máy <b>không được tự chạy lại bất ngờ</b> nếu chưa bấm Start.</li>
+      </ol>
+    </div>
+
+    <div class="plc-guide-block">
+      <h4>2. Bài thực hành mẫu: Hú còi cảnh báo 3 giây → Tự chạy biến tần</h4>
+      <div style="font-size:12.5px;color:#cbd5e1;margin-bottom:6px;">
+        <b>Đề bài:</b> Bấm <code>${aX0}</code> (Start) → còi <code>${aY3}</code> hú trước 3.0 giây → hết 3s tự tắt còi và chạy biến tần Thuận <code>${aY0}</code>. Bấm <code>${aX1}</code> (Stop NC) hoặc khi biến tần lỗi <code>${aX7}</code> thì dừng ngay.
+      </div>
+      <div class="pg-ladder-code">${asciiLadder}</div>
+      <ol class="pg-steps">
+        <li>Bấm <b>🗑️ Xóa trống mạch</b> (hoặc nút tạo bảng trống bên dưới), bật <b>+ Nhánh OR (1 ô)</b> ở <b>NW1</b>.</li>
+        <li>Chạm từng ô trên <b>NW1</b> chọn: cột 1 = <code>NO ${aX0}</code>, nhánh dưới = <code>NO ${aM0}</code>, cột 2 = <code>NO ${aX1}</code>, cột 3 = <code>NC ${aX7}</code>, cột 4 = <code>Dây nối</code>, ngõ ra = <code>( ) ${aM0}</code>.</li>
+        <li>Bấm <b>➕ Thêm bậc (Rung)</b> 3 lần cho <b>NW2–NW4</b>, nhập <code>TON T0 = 3.0s</code> ở NW2, <code>${aY3}</code> ở NW3 và <code>${aY0}</code> ở NW4.</li>
+        <li>Bấm <b>▶ CHẠY PLC</b> (bật <b>🔗 Liên kết VFD</b>), chạm nút <code>${aX0}</code> để xem còi <code>${aY3}</code> sáng 3 giây rồi chuyển sang kéo biến tần quay!</li>
+      </ol>
+      <div class="pg-btn-row">
+        <button class="btn-green" onclick="runAlarmTutorialDemo()">⚡ Nạp &amp; Chạy thử bài mẫu Còi 3s → VFD</button>
+        <button class="scope-btn active" onclick="startBlankPractice()">✏️ Tạo bảng trống để tự nhập tay</button>
+      </div>
+    </div>
+
+    <div class="plc-guide-block">
+      <h4>3. Bốn lỗi kinh điển thợ tủ điện hay dính khi mới viết PLC</h4>
+      <div class="pg-pitfall">
+        <b>Lỗi 1 — Viết sai tiếp điểm nút Stop / E-Stop:</b> Ngoài tủ thật nút Stop bắt buộc đấu <b>NC vật lý</b> (đứt dây tự dừng) nên lúc nghỉ chân <code>${aX1}</code> luôn có điện mức <code>1</code>. Vì vậy trong Ladder <b>phải viết bằng tiếp điểm thường mở <code>─┤ ${aX1} ├─</code></b> (không viết <code>NC</code> như vẽ mạch rơ-le giấy).
+      </div>
+      <div class="pg-pitfall">
+        <b>Lỗi 2 — Trùng cuộn dây ngõ ra (Double Coil):</b> Tuyệt đối không viết 2 bậc thang khác nhau cùng điều khiển 1 cuộn <code>( ${aY0} )</code>. Vì PLC quét từ trên xuống dưới, bậc dưới sẽ ghi đè bậc trên. Hãy cho mỗi chế độ xuất ra bit trung gian <code>${aM1}</code>, <code>${aM2}</code> rồi ghép song song ở bậc cuối ra <code>( ${aY0} )</code>.
+      </div>
+      <div class="pg-pitfall">
+        <b>Lỗi 3 — Quên bắt sườn lên khi đếm hoặc chuyển bước:</b> PLC quét 20–100 lần/giây. Nếu dùng tiếp điểm <code>NO</code> thường cho cảm biến <code>${aX3}</code>, một sản phẩm đi qua chậm sẽ bị đếm nhảy hàng chục lần. Phải dùng tiếp điểm sườn lên <code>${posSym}</code>.
+      </div>
+      <div class="pg-pitfall">
+        <b>Lỗi 4 — Chỉ khóa chéo mềm trong PLC mà bỏ khóa chéo cứng:</b> Khi điều khiển 2 contactor đảo chiều (không qua biến tần), ngoài tiếp điểm <code>NC</code> khóa chéo trong Ladder, ngoài tủ vẫn <b>bắt buộc đấu khóa chéo tiếp điểm phụ NC</b> giữa 2 contactor để phòng dính rơ-le PLC gây nổ pha.
+      </div>
+    </div>
+  `;
+}
+
 // ==================== COMPLETE SYMBOL REFERENCE TABLE ====================
 function toggleSymDict(){
   plc.symDictOpen = !plc.symDictOpen;
@@ -3968,6 +4165,7 @@ function renderPlcTab(){
   renderPlcOutputs();
   renderPlcEditor();
   renderPlcLadder();
+  renderPlcWriteGuide();
   renderPlcSymDict();
   updatePlcLiveUI();
 }
