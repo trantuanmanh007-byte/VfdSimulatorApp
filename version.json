@@ -1,5 +1,5 @@
 {
-  "web_version": 7,
+  "web_version": 8,
   "html_url": "https://raw.githubusercontent.com/trantuanmanh007-byte/VfdSimulatorApp/main/app/src/main/assets/index.html",
-  "changelog": "Bản v2.3: Bổ sung tab Tính Tủ (tính nhanh CB, dây dẫn, Contactor, điện trở xả cho 5 hãng)"
+  "changelog": "Bản v2.4: Tích hợp tab PLC Ladder Logic 2 chuẩn (Mitsubishi/Delta & Siemens S7-1200) liên kết trực tiếp biến tần và bảng đầy đủ ký hiệu"
 }
