@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Mô Phỏng Tủ Biến Tần 3 Pha &amp; PLC Ladder v2.5</title>
+<title>Mô Phỏng Tủ Biến Tần 3 Pha &amp; PLC Trực Quan v2.6</title>
 <style>
 :root{
   --bg:#0b111d;
@@ -768,6 +768,207 @@ td code{color:#fde047;font-weight:800;}
   padding:1px 5px;border-radius:4px;font-family:monospace;font-size:11.5px;
 }
 .pg-btn-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;}
+
+/* ================= VISUAL PLC LAB (v2.6) ================= */
+.plc-mode-switch{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;
+  background:#0a101d;border:1px solid #2b3f66;border-radius:10px;
+  padding:5px;margin-bottom:10px;
+}
+.pms-btn{
+  background:transparent;border:1px solid transparent;color:#94a6c4;
+  border-radius:8px;padding:9px 8px;font-size:12.5px;font-weight:800;
+  cursor:pointer;transition:all .15s;text-align:center;
+}
+.pms-btn.active{
+  background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;
+  border-color:#60a5fa;box-shadow:0 2px 10px rgba(37,99,235,0.35);
+}
+
+.vlab-header{
+  background:linear-gradient(135deg,#132238,#0f1a2d);
+  border:1px solid #2a3f63;border-radius:12px;
+  padding:11px 12px;margin-bottom:10px;text-align:center;
+}
+.vlab-title{
+  margin:0;font-size:18px;font-weight:900;color:#fbbf24;letter-spacing:0.2px;
+}
+.vlab-sub{
+  font-size:12px;color:#cbd5e1;font-style:italic;margin-top:2px;
+}
+.vlab-dev-bar{
+  display:flex;gap:6px;overflow-x:auto;padding-bottom:5px;margin-bottom:10px;
+  scrollbar-width:thin;
+}
+.vlab-dev-btn{
+  flex:0 0 auto;background:#141e33;border:1.5px solid #2b3c5e;color:#cbd5e1;
+  border-radius:9px;padding:7px 11px;font-size:12px;font-weight:800;
+  cursor:pointer;transition:all .14s;white-space:nowrap;
+}
+.vlab-dev-btn.active{
+  background:#1e3a5f;color:#fff;border-color:#fbbf24;
+  box-shadow:0 0 10px rgba(251,191,36,0.22);
+}
+
+.vlab-controls-strip{
+  display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;
+  background:#0f172a;border:1px solid var(--border);border-radius:9px;
+  padding:7px 10px;margin-bottom:10px;
+}
+
+/* Bright high-contrast SVG Ladder canvas */
+.vlab-ladder-box{
+  background:#f8fafc;border:2px solid #cbd5e1;border-radius:12px;
+  padding:6px 4px;margin-bottom:10px;overflow-x:auto;
+  box-shadow:0 4px 14px rgba(0,0,0,0.35);
+}
+.vlab-ladder-box svg{display:block;width:100%;min-width:340px;height:auto;}
+
+/* Bright mechanical animation stage + physical control box */
+.vlab-stage-card{
+  background:#f1f5f9;border:2px solid #cbd5e1;border-radius:12px;
+  padding:8px;margin-bottom:10px;
+  box-shadow:0 4px 14px rgba(0,0,0,0.3);
+}
+.vlab-stage-grid{
+  display:grid;grid-template-columns:1fr;gap:8px;align-items:stretch;
+}
+@media(min-width:540px){
+  .vlab-stage-grid{grid-template-columns:138px 1fr;}
+}
+.vlab-ctrl-panel{
+  background:#ffffff;border:1.5px solid #cbd5e1;border-radius:10px;
+  padding:8px;display:flex;flex-direction:column;justify-content:center;gap:7px;
+  color:#0f172a;
+}
+.vcp-head{
+  font-size:10px;font-weight:900;color:#475569;text-align:center;
+  letter-spacing:0.4px;text-transform:uppercase;border-bottom:1px solid #e2e8f0;
+  padding-bottom:4px;
+}
+.vcp-btn-row{
+  display:flex;flex-wrap:wrap;gap:6px;justify-content:center;
+}
+@media(min-width:540px){.vcp-btn-row{flex-direction:column;}}
+.vcp-btn{
+  display:flex;align-items:center;gap:8px;
+  background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:9px;
+  padding:6px 8px;cursor:pointer;text-align:left;transition:all .12s;
+  flex:1;min-width:105px;user-select:none;
+}
+.vcp-btn:active{transform:scale(0.97);}
+.vcp-btn.active-on{background:#ecfdf5;border-color:#16a34a;box-shadow:0 0 0 2px rgba(22,163,74,0.2);}
+.vcp-btn.active-warn{background:#fef2f2;border-color:#dc2626;box-shadow:0 0 0 2px rgba(220,38,38,0.2);}
+.vcp-dot{
+  width:28px;height:28px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:900;color:#fff;
+  box-shadow:inset 0 2px 4px rgba(255,255,255,0.35),0 2px 5px rgba(0,0,0,0.25);
+}
+.vcp-dot.g{background:radial-gradient(circle at 35% 30%,#4ade80,#15803d);border:2px solid #166534;}
+.vcp-dot.r{background:radial-gradient(circle at 35% 30%,#f87171,#b91c1c);border:2px solid #7f1d1d;}
+.vcp-dot.b{background:radial-gradient(circle at 35% 30%,#60a5fa,#1d4ed8);border:2px solid #1e3a8a;}
+.vcp-dot.y{background:radial-gradient(circle at 35% 30%,#fde047,#ca8a04);border:2px solid #854d0e;color:#111;}
+.vcp-txt b{display:block;font-size:11.5px;font-weight:900;line-height:1.15;}
+.vcp-txt b.tg{color:#15803d;}
+.vcp-txt b.tr{color:#b91c1c;}
+.vcp-txt b.tb{color:#1d4ed8;}
+.vcp-txt b.ty{color:#b45309;}
+.vcp-txt small{display:block;font-size:10px;color:#64748b;font-weight:700;font-family:monospace;}
+
+.vlab-mech-svg{
+  background:#ffffff;border:1.5px solid #cbd5e1;border-radius:10px;
+  padding:4px;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.vlab-mech-svg svg{width:100%;height:auto;max-height:245px;display:block;}
+
+/* Bottom 2-column Diagnostic Area (PLC LEDs + Telemetry | Color-coded I/O Table) */
+.vlab-diag-grid{
+  display:grid;grid-template-columns:1fr;gap:9px;margin-bottom:10px;
+}
+@media(min-width:600px){
+  .vlab-diag-grid{grid-template-columns:0.86fr 1.14fr;}
+}
+.vlab-left-stack{display:flex;flex-direction:column;gap:8px;}
+.vlab-plc-box{
+  background:linear-gradient(180deg,#334155,#1e293b);
+  border:2px solid #475569;border-radius:10px;padding:8px 10px;
+}
+.vlab-plc-h{
+  text-align:center;font-size:12px;font-weight:900;color:#e2e8f0;
+  letter-spacing:1px;margin-bottom:6px;
+}
+.vlab-led-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:5px 8px;
+  background:#0f172a;border:1px solid #334155;border-radius:7px;padding:7px 8px;
+}
+.vl-led{
+  display:flex;align-items:center;gap:5px;font-family:monospace;
+  font-size:11px;font-weight:800;color:#94a3b8;
+}
+.vl-led i{
+  width:9px;height:9px;border-radius:50%;flex-shrink:0;
+  background:#334155;border:1px solid #475569;display:inline-block;
+}
+.vl-led.on{color:#f8fafc;}
+.vl-led.on i{background:#22c55e;border-color:#86efac;box-shadow:0 0 8px #22c55e;}
+.vl-led.err.on i{background:#ef4444;border-color:#fca5a5;box-shadow:0 0 8px #ef4444;}
+
+.vlab-meter-box{
+  background:linear-gradient(180deg,#1e293b,#0f172a);
+  border:1.5px solid #334155;border-radius:10px;padding:9px 10px;text-align:center;
+}
+.vlab-meter-lbl{font-size:10.5px;font-weight:800;color:#94a3b8;letter-spacing:0.5px;text-transform:uppercase;}
+.vlab-meter-val{
+  font-family:monospace;font-size:26px;font-weight:900;color:#fb923c;
+  line-height:1.15;margin:3px 0 6px 0;
+}
+.vlab-bar-bg{
+  height:9px;background:#334155;border-radius:999px;overflow:hidden;margin-bottom:6px;
+}
+.vlab-bar-fg{
+  height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#fb923c);
+  border-radius:999px;transition:width .06s linear;
+}
+.vlab-meter-sub{font-size:12px;font-weight:800;color:#e2e8f0;}
+
+/* Color-coded I/O table exactly like reference */
+.vlab-io-table{
+  border-radius:10px;overflow:hidden;border:1.5px solid #475569;
+  background:#ffffff;color:#0f172a;
+}
+.vlab-io-table table{width:100%;border-collapse:collapse;font-size:12px;}
+.vlab-io-table td{
+  padding:6px 8px;border-bottom:1px solid rgba(15,23,42,0.14);
+  font-weight:700;color:#0f172a;
+}
+.vlab-io-table tr:last-child td{border-bottom:none;}
+.vlab-io-table td:first-child{
+  font-family:monospace;font-weight:900;width:62px;
+  border-right:1px solid rgba(15,23,42,0.14);text-align:center;
+}
+.vlab-io-table tr.row-in{background:#fef08a;}
+.vlab-io-table tr.row-in.live{background:#fde047;}
+.vlab-io-table tr.row-out{background:#bae6fd;}
+.vlab-io-table tr.row-out.live{background:#7dd3fc;}
+.vlab-io-table tr.row-mem{background:#bbf7d0;}
+.vlab-io-table tr.row-mem.live{background:#86efac;}
+.vlab-io-dot{
+  display:inline-block;width:8px;height:8px;border-radius:50%;
+  background:rgba(15,23,42,0.2);margin-right:5px;vertical-align:middle;
+}
+.vlab-io-table tr.live .vlab-io-dot{background:#15803d;box-shadow:0 0 6px #16a34a;}
+
+/* Cause-and-effect status banner */
+.vlab-status-banner{
+  background:linear-gradient(135deg,#1e293b,#0f172a);
+  border:2px solid #38bdf8;border-radius:12px;
+  padding:11px 14px;text-align:center;
+  box-shadow:0 4px 16px rgba(0,0,0,0.35);
+}
+.vsb-vi{font-size:16px;font-weight:900;color:#7dd3fc;line-height:1.3;}
+.vsb-en{font-size:12px;color:#94a3b8;font-style:italic;margin-top:3px;}
 </style>
 </head>
 <body>
@@ -780,7 +981,7 @@ td code{color:#fde047;font-weight:800;}
       <div class="title-col">
         <div class="title-row">
           <h1>Mô Phỏng Tủ Biến Tần 3 Pha</h1>
-          <span class="ver-badge">v2.5 · PLC Ladder + Hướng Dẫn Viết</span>
+          <span class="ver-badge">v2.6 · PLC Trực Quan 5 Thiết Bị</span>
         </div>
         <div class="subtitle">Tủ biến tần 5 hãng · PLC Ladder (Mitsu/Siemens) · Mã lỗi · Tính tủ Offline</div>
       </div>
@@ -943,8 +1144,77 @@ td code{color:#fde047;font-weight:800;}
   </div>
 
 
-  <!-- ================= TAB PLC LADDER (NEW v2.4) ================= -->
+  <!-- ================= TAB PLC LADDER (v2.6: VISUAL LAB + EDITOR) ================= -->
   <div id="tab-plc" class="tab-pane hidden">
+    <!-- 2-Mode Switcher -->
+    <div class="plc-mode-switch">
+      <button id="btnPlcSubVis" class="pms-btn active" onclick="setPlcSubMode('visual')">🎬 Mô Phỏng Trực Quan (5 Thiết Bị)</button>
+      <button id="btnPlcSubEdit" class="pms-btn" onclick="setPlcSubMode('editor')">✏️ Tự Viết Ladder (+ Liên Kết VFD)</button>
+    </div>
+
+    <!-- ===== SUB-MODE A: VISUAL INTERACTIVE PLC LAB (5 DEVICES) ===== -->
+    <div id="plc-sub-visual">
+      <!-- Device Selector Bar -->
+      <div class="vlab-dev-bar" id="vlabDevBar"></div>
+
+      <!-- Standard + Speed Controls -->
+      <div class="vlab-controls-strip">
+        <div class="plc-std-group">
+          <button id="vBtnStdSiemens" class="plc-std-btn active" onclick="setPlcStd('siemens')">Siemens S7 (I / Q / M)</button>
+          <button id="vBtnStdMitsu" class="plc-std-btn" onclick="setPlcStd('mitsu')">Mitsubishi / Delta (X / Y / M)</button>
+        </div>
+        <div class="plc-run-group">
+          <span style="font-size:11.5px;color:#94a6c4;font-weight:700;">Tốc độ:</span>
+          <button id="vSpd05" class="lr-mini-btn" onclick="setVlabSpeed(0.5)">0.5x</button>
+          <button id="vSpd1" class="lr-mini-btn on" onclick="setVlabSpeed(1)">1x</button>
+          <button id="vSpd2" class="lr-mini-btn" onclick="setVlabSpeed(2)">2x</button>
+          <button class="lr-mini-btn" onclick="resetVlabDevice()">🔄 Đặt lại</button>
+        </div>
+      </div>
+
+      <!-- Device Header Banner -->
+      <div class="vlab-header">
+        <h2 class="vlab-title" id="vlabTitle">Piston tiến lùi tự động</h2>
+        <div class="vlab-sub" id="vlabSub">Auto Reciprocating Pneumatic Cylinder</div>
+      </div>
+
+      <!-- Bright High-Contrast Live SVG Ladder -->
+      <div class="vlab-ladder-box" id="vlabLadderWrap"></div>
+
+      <!-- Control Box + Animated Device Cross-Section -->
+      <div class="vlab-stage-card">
+        <div class="vlab-stage-grid">
+          <div class="vlab-ctrl-panel" id="vlabCtrlPanel"></div>
+          <div class="vlab-mech-svg" id="vlabMechWrap"></div>
+        </div>
+      </div>
+
+      <!-- Bottom 2-Column: PLC LEDs + Stroke/Meter | Color-Coded I/O Table -->
+      <div class="vlab-diag-grid">
+        <div class="vlab-left-stack">
+          <div class="vlab-plc-box">
+            <div class="vlab-plc-h" id="vlabPlcBoxTitle">PLC · SIEMENS S7</div>
+            <div class="vlab-led-grid" id="vlabLedGrid"></div>
+          </div>
+          <div class="vlab-meter-box">
+            <div class="vlab-meter-lbl" id="vlabMeterLbl">HÀNH TRÌNH / STROKE</div>
+            <div class="vlab-meter-val" id="vlabMeterVal">0%</div>
+            <div class="vlab-bar-bg"><div class="vlab-bar-fg" id="vlabMeterBar"></div></div>
+            <div class="vlab-meter-sub" id="vlabMeterSub">Chu kỳ / Cycles: 0</div>
+          </div>
+        </div>
+        <div class="vlab-io-table" id="vlabIoTable"></div>
+      </div>
+
+      <!-- Cause-and-Effect Live Status Banner -->
+      <div class="vlab-status-banner">
+        <div class="vsb-vi" id="vlabStatusVi">Sẵn sàng — Nhấn START để khởi động</div>
+        <div class="vsb-en" id="vlabStatusEn">Ready — Press START to run</div>
+      </div>
+    </div>
+
+    <!-- ===== SUB-MODE B: CUSTOM LADDER EDITOR + VFD LINK + GUIDE ===== -->
+    <div id="plc-sub-editor" class="hidden">
     <div class="card" style="margin-bottom:12px;">
       <div class="card-h">
         <span id="plcTitle">🧩 Mô Phỏng PLC Ladder Logic (2 Chuẩn)</span>
@@ -1034,6 +1304,7 @@ td code{color:#fde047;font-weight:800;}
         <button id="btnToggleSymDict" class="scope-btn active" onclick="toggleSymDict()">Thu gọn</button>
       </div>
       <div id="plcSymDictBody"></div>
+    </div>
     </div>
   </div>
 
@@ -3080,7 +3351,7 @@ const PLC_PRESETS = [
 ];
 
 let plc = {
-  std: "mitsu", // "mitsu" | "siemens"
+  std: "siemens", // "mitsu" | "siemens"
   run: false,
   linkVfd: true,
   activePreset: "latch",
@@ -3130,8 +3401,8 @@ function plcAddr(code){
 
 function setPlcStd(s){
   plc.std = s;
-  document.getElementById("btnStdMitsu").classList.toggle("active", s === "mitsu");
-  document.getElementById("btnStdSiemens").classList.toggle("active", s === "siemens");
+  ["btnStdMitsu","vBtnStdMitsu"].forEach(id => { const el=document.getElementById(id); if(el) el.classList.toggle("active", s==="mitsu"); });
+  ["btnStdSiemens","vBtnStdSiemens"].forEach(id => { const el=document.getElementById(id); if(el) el.classList.toggle("active", s==="siemens"); });
   renderPlcTab();
   toast(s === "mitsu" ? "Đã đổi sang chuẩn Mitsubishi / Delta (X, Y, M)" : "Đã đổi sang chuẩn Siemens S7-1200 (I, Q, M)");
 }
@@ -4158,7 +4429,7 @@ function updatePlcLiveUI(){
   syncPlcLadderDom();
 }
 
-function renderPlcTab(){
+function renderPlcEditorModeOnly(){
   renderPlcHeaderState();
   renderPlcPresetsBar();
   renderPlcInputs();
@@ -4170,8 +4441,1299 @@ function renderPlcTab(){
   updatePlcLiveUI();
 }
 
+function renderPlcTab(){
+  if(vlab.subMode === "visual"){
+    renderVlabFull();
+  } else {
+    renderPlcEditorModeOnly();
+  }
+}
+
 // Load Preset 1 by default at startup
 plc.rungs = JSON.parse(JSON.stringify(PLC_PRESETS[0].rungs));
+
+
+// ==================== VISUAL INTERACTIVE PLC LAB (5 DEVICES · v2.6) ====================
+const VLAB_DEVICES = [
+  { id:"cylinder", ic:"🔧", tab:"Xi-lanh khí nén", title:"Piston tiến lùi tự động", sub:"Auto Reciprocating Pneumatic Cylinder" },
+  { id:"stardelta", ic:"⚙️", tab:"Động cơ Sao-Tam Giác", title:"Khởi động Sao – Tam Giác (Y/Δ)", sub:"Star–Delta 3-Phase Motor Starter with Timer" },
+  { id:"tank", ic:"💧", tab:"Bơm nước 2 phao", title:"Bơm nước giữ mức bồn tự động", sub:"Automatic Water Tank Level Control (2 Sensors)" },
+  { id:"conveyor", ic:"📦", tab:"Băng tải đếm & gạt", title:"Băng tải đếm sản phẩm & gạt lỗi", sub:"Conveyor Counter & Reject Pusher System" },
+  { id:"hoist", ic:"🏗️", tab:"Cẩu trục có phanh", title:"Cẩu trục đảo chiều & phanh điện từ", sub:"Reversing Hoist with Limit Switches & Brake" }
+];
+
+let vlab = {
+  subMode: "visual", // "visual" | "editor"
+  dev: "cylinder",
+  speed: 1,
+  // Device 1: Pneumatic Cylinder
+  cyl: { run:false, pos:0, y1:false, y2:false, s1:true, s2:false, cycles:0, startPulse:0, stopPulse:0 },
+  // Device 2: Star-Delta Motor
+  sd:  { k1:false, k2:false, k3:false, t0:0, t0q:false, ol:false, angle:0, rpm:0, amp:0, startPulse:0, stopPulse:0 },
+  // Device 3: Water Tank
+  tank:{ auto:false, level:18, pump:false, drain:true, sLow:false, sHigh:false, cycles:0, fanAng:0, startPulse:0, stopPulse:0 },
+  // Device 4: Conveyor Counter & Reject
+  conv:{ run:false, cv:0, pv:5, c0q:false, pusher:false, pushTimer:0, sObj:false, sBad:false, rejected:0, beltOff:0, boxes:[], spawnCd:0, startPulse:0, stopPulse:0, rstPulse:0 },
+  // Device 5: Reversing Hoist with Brake
+  hoist:{ up:false, dn:false, brk:false, height:0, lsBot:true, lsTop:false, drumAng:0, trips:0, upPulse:0, dnPulse:0, stopPulse:0 }
+};
+
+function vAddr(code){
+  if(!code) return "";
+  if(plc.std === "siemens") return code;
+  // Convert Siemens I0.x / Q0.x / M0.x -> Mitsu Xx / Yx / Mx
+  if(code.startsWith("I0.")) return "X" + code.slice(3);
+  if(code.startsWith("Q0.")) return "Y" + code.slice(3);
+  if(code.startsWith("M0.")) return "M" + code.slice(3);
+  return code;
+}
+
+function setPlcSubMode(mode){
+  vlab.subMode = mode;
+  document.getElementById("btnPlcSubVis").classList.toggle("active", mode === "visual");
+  document.getElementById("btnPlcSubEdit").classList.toggle("active", mode === "editor");
+  document.getElementById("plc-sub-visual").classList.toggle("hidden", mode !== "visual");
+  document.getElementById("plc-sub-editor").classList.toggle("hidden", mode !== "editor");
+  if(mode === "visual") renderVlabFull();
+  else renderPlcEditorModeOnly();
+}
+
+function setVlabSpeed(sp){
+  vlab.speed = sp;
+  document.getElementById("vSpd05").classList.toggle("on", sp === 0.5);
+  document.getElementById("vSpd1").classList.toggle("on", sp === 1);
+  document.getElementById("vSpd2").classList.toggle("on", sp === 2);
+}
+
+function selectVlabDevice(id){
+  vlab.dev = id;
+  renderVlabFull();
+}
+
+function resetVlabDevice(){
+  if(vlab.dev === "cylinder"){
+    vlab.cyl = { run:false, pos:0, y1:false, y2:false, s1:true, s2:false, cycles:0, startPulse:0, stopPulse:0 };
+  } else if(vlab.dev === "stardelta"){
+    vlab.sd = { k1:false, k2:false, k3:false, t0:0, t0q:false, ol:false, angle:0, rpm:0, amp:0, startPulse:0, stopPulse:0 };
+  } else if(vlab.dev === "tank"){
+    vlab.tank = { auto:false, level:18, pump:false, drain:true, sLow:false, sHigh:false, cycles:0, fanAng:0, startPulse:0, stopPulse:0 };
+  } else if(vlab.dev === "conveyor"){
+    vlab.conv = { run:false, cv:0, pv:5, c0q:false, pusher:false, pushTimer:0, sObj:false, sBad:false, rejected:0, beltOff:0, boxes:[], spawnCd:0.2, startPulse:0, stopPulse:0, rstPulse:0 };
+  } else if(vlab.dev === "hoist"){
+    vlab.hoist = { up:false, dn:false, brk:false, height:0, lsBot:true, lsTop:false, drumAng:0, trips:0, upPulse:0, dnPulse:0, stopPulse:0 };
+  }
+  renderVlabFull();
+  toast("Đã đặt lại trạng thái thiết bị về ban đầu");
+}
+
+// Control panel actions for all 5 devices
+function vlabAction(cmd){
+  if(vlab.dev === "cylinder"){
+    if(cmd === "START"){ vlab.cyl.run = true; vlab.cyl.startPulse = 0.25; }
+    if(cmd === "STOP"){ vlab.cyl.run = false; vlab.cyl.y1 = false; vlab.cyl.y2 = false; vlab.cyl.stopPulse = 0.25; }
+  } else if(vlab.dev === "stardelta"){
+    if(cmd === "START"){
+      vlab.sd.startPulse = 0.25;
+      if(!vlab.sd.ol){ vlab.sd.k1 = true; }
+      else toast("Đang tác động Rơ-le nhiệt OL! Bấm nút Reset OL trước.");
+    }
+    if(cmd === "STOP"){ vlab.sd.k1 = false; vlab.sd.k2 = false; vlab.sd.k3 = false; vlab.sd.t0 = 0; vlab.sd.t0q = false; vlab.sd.stopPulse = 0.25; }
+    if(cmd === "OL"){
+      vlab.sd.ol = !vlab.sd.ol;
+      if(vlab.sd.ol){ vlab.sd.k1 = false; vlab.sd.k2 = false; vlab.sd.k3 = false; vlab.sd.t0 = 0; vlab.sd.t0q = false; toast("Đã giả lập nhảy Rơ-le nhiệt quá tải OL!"); }
+      else toast("Đã Reset Rơ-le nhiệt OL về bình thường");
+    }
+  } else if(vlab.dev === "tank"){
+    if(cmd === "START"){ vlab.tank.auto = true; vlab.tank.startPulse = 0.25; }
+    if(cmd === "STOP"){ vlab.tank.auto = false; vlab.tank.pump = false; vlab.tank.stopPulse = 0.25; }
+    if(cmd === "DRAIN"){ vlab.tank.drain = !vlab.tank.drain; }
+  } else if(vlab.dev === "conveyor"){
+    if(cmd === "START"){
+      vlab.conv.startPulse = 0.25;
+      if(vlab.conv.c0q) toast("Đã đếm đủ 5 sản phẩm (C0=1)! Hãy bấm RESET C0 để chạy mẻ mới.");
+      else vlab.conv.run = true;
+    }
+    if(cmd === "STOP"){ vlab.conv.run = false; vlab.conv.stopPulse = 0.25; }
+    if(cmd === "RESET"){ vlab.conv.cv = 0; vlab.conv.c0q = false; vlab.conv.rstPulse = 0.3; toast("Đã Reset bộ đếm C0 về 0"); }
+    if(cmd === "SPAWN_BAD"){
+      if(vlab.conv.boxes.length < 6){
+        vlab.conv.boxes.push({ x: 35, bad: true, counted: false, kicked: false, yOff: 0 });
+        toast("Đã thả 1 sản phẩm lỗi (màu đỏ) lên băng tải!");
+      }
+    }
+  } else if(vlab.dev === "hoist"){
+    if(cmd === "UP"){
+      vlab.hoist.upPulse = 0.25;
+      if(!vlab.hoist.lsTop && !vlab.hoist.dn){ vlab.hoist.up = true; }
+      else if(vlab.hoist.dn) toast("Đang khóa chéo (Interlock) với chiều XUỐNG! Nhấn STOP trước.");
+    }
+    if(cmd === "DN"){
+      vlab.hoist.dnPulse = 0.25;
+      if(!vlab.hoist.lsBot && !vlab.hoist.up){ vlab.hoist.dn = true; }
+      else if(vlab.hoist.up) toast("Đang khóa chéo (Interlock) với chiều LÊN! Nhấn STOP trước.");
+    }
+    if(cmd === "STOP"){ vlab.hoist.up = false; vlab.hoist.dn = false; vlab.hoist.stopPulse = 0.25; }
+  }
+  updateVlabFrame();
+}
+
+// ==================== HIGH-CONTRAST SVG LADDER DRAWING PRIMITIVES ====================
+function svgContact(x, y, type, topLbl, live, badgeTxt){
+  const col = live ? "#16a34a" : "#111827";
+  const w = live ? 3.2 : 2.6;
+  let g = `<line x1="${x-22}" y1="${y}" x2="${x-7}" y2="${y}" stroke="${col}" stroke-width="${w}"/>`;
+  g += `<line x1="${x+7}" y1="${y}" x2="${x+22}" y2="${y}" stroke="${col}" stroke-width="${w}"/>`;
+  g += `<line x1="${x-7}" y1="${y-11}" x2="${x-7}" y2="${y+11}" stroke="${col}" stroke-width="${w+0.4}"/>`;
+  g += `<line x1="${x+7}" y1="${y-11}" x2="${x+7}" y2="${y+11}" stroke="${col}" stroke-width="${w+0.4}"/>`;
+  if(type === "NC"){
+    g += `<line x1="${x-10}" y1="${y+11}" x2="${x+10}" y2="${y-11}" stroke="${col}" stroke-width="${w}"/>`;
+  }
+  if(topLbl){
+    g += `<text x="${x}" y="${y-16}" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="800" fill="#0f172a">${topLbl}</text>`;
+  }
+  if(badgeTxt){
+    g += `<rect x="${x-28}" y="${y+14}" width="56" height="14" rx="4" fill="#fde047" stroke="#eab308" stroke-width="1"/>`;
+    g += `<text x="${x}" y="${y+24}" text-anchor="middle" font-family="sans-serif" font-size="9.5" font-weight="800" fill="#854d0e">${badgeTxt}</text>`;
+  }
+  return g;
+}
+
+function svgCoil(x, y, topLbl, subLbl, live, subCol){
+  const col = live ? "#16a34a" : "#111827";
+  const w = live ? 3.2 : 2.6;
+  let g = `<line x1="${x-22}" y1="${y}" x2="${x-12}" y2="${y}" stroke="${col}" stroke-width="${w}"/>`;
+  g += `<line x1="${x+12}" y1="${y}" x2="${x+22}" y2="${y}" stroke="${col}" stroke-width="${w}"/>`;
+  g += `<path d="M ${x-9} ${y-11} A 13 13 0 0 0 ${x-9} ${y+11}" fill="none" stroke="${col}" stroke-width="${w+0.4}"/>`;
+  g += `<path d="M ${x+9} ${y-11} A 13 13 0 0 1 ${x+9} ${y+11}" fill="none" stroke="${col}" stroke-width="${w+0.4}"/>`;
+  if(topLbl){
+    g += `<text x="${x}" y="${y-16}" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="800" fill="#0f172a">${topLbl}</text>`;
+  }
+  if(subLbl){
+    g += `<text x="${x}" y="${y+25}" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="800" fill="${subCol || (live?'#15803d':'#475569')}">${subLbl}</text>`;
+  }
+  return g;
+}
+
+function svgFnBlock(x, y, name, valTxt, live){
+  const col = live ? "#16a34a" : "#1e293b";
+  const bg = live ? "#dcfce7" : "#f1f5f9";
+  let g = `<line x1="${x-42}" y1="${y}" x2="${x-34}" y2="${y}" stroke="${col}" stroke-width="3"/>`;
+  g += `<line x1="${x+34}" y1="${y}" x2="${x+42}" y2="${y}" stroke="${col}" stroke-width="3"/>`;
+  g += `<rect x="${x-34}" y="${y-18}" width="68" height="36" rx="5" fill="${bg}" stroke="${col}" stroke-width="2.2"/>`;
+  g += `<text x="${x}" y="${y-4}" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="900" fill="#0f172a">${name}</text>`;
+  g += `<text x="${x}" y="${y+11}" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="800" fill="${live?'#15803d':'#b45309'}">${valTxt}</text>`;
+  return g;
+}
+
+function svgWire(x1, y1, x2, y2, live){
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${live?'#16a34a':'#111827'}" stroke-width="${live?3.2:2.5}" stroke-linecap="round"/>`;
+}
+
+// ==================== 5 DEVICE PHYSICS STEPS (50ms) ====================
+function tickVlabPhysics(dt){
+  const sdt = dt * vlab.speed;
+
+  // 1. Pneumatic Cylinder
+  if(vlab.dev === "cylinder"){
+    const c = vlab.cyl;
+    if(c.startPulse > 0) c.startPulse = Math.max(0, c.startPulse - dt);
+    if(c.stopPulse > 0) c.stopPulse = Math.max(0, c.stopPulse - dt);
+    c.s1 = c.pos <= 1.5;
+    c.s2 = c.pos >= 98.5;
+    if(c.run){
+      // Ladder Rung 2: M0 & (S1 || Y1) & !S2 & !Y2 -> Y1
+      const nextY1 = (c.s1 || c.y1) && !c.s2 && !c.y2;
+      // Ladder Rung 3: M0 & (S2 || Y2) & !S1 & !Y1 -> Y2
+      const nextY2 = (c.s2 || c.y2) && !c.s1 && !nextY1;
+      const wasY2 = c.y2;
+      c.y1 = nextY1;
+      c.y2 = nextY2;
+      if(c.y1){
+        c.pos = Math.min(100, c.pos + 36 * sdt);
+      } else if(c.y2){
+        c.pos = Math.max(0, c.pos - 36 * sdt);
+        if(c.pos <= 0 && wasY2){ c.cycles++; }
+      }
+      c.s1 = c.pos <= 1.5;
+      c.s2 = c.pos >= 98.5;
+    } else {
+      c.y1 = false;
+      c.y2 = false;
+    }
+  }
+
+  // 2. Star-Delta Motor
+  else if(vlab.dev === "stardelta"){
+    const s = vlab.sd;
+    if(s.startPulse > 0) s.startPulse = Math.max(0, s.startPulse - dt);
+    if(s.stopPulse > 0) s.stopPulse = Math.max(0, s.stopPulse - dt);
+    if(s.ol) s.k1 = false;
+    if(s.k1){
+      s.t0 = Math.min(5.0, +(s.t0 + sdt).toFixed(2));
+      s.t0q = s.t0 >= 5.0;
+      s.k2 = !s.t0q;
+      s.k3 = s.t0q;
+      const targetRpm = s.k3 ? 1450 : 980;
+      s.rpm += (targetRpm - s.rpm) * Math.min(1, sdt * 2.2);
+      s.amp = s.k2 ? +(7.2 + (1 - s.t0/5)*4.5).toFixed(1) : 14.8;
+    } else {
+      s.k2 = false; s.k3 = false; s.t0 = 0; s.t0q = false;
+      s.rpm = Math.max(0, s.rpm - 650 * sdt);
+      s.amp = 0;
+    }
+    s.angle = (s.angle + (s.rpm / 60) * 360 * sdt * 0.25) % 360;
+  }
+
+  // 3. Water Tank Level Control
+  else if(vlab.dev === "tank"){
+    const t = vlab.tank;
+    if(t.startPulse > 0) t.startPulse = Math.max(0, t.startPulse - dt);
+    if(t.stopPulse > 0) t.stopPulse = Math.max(0, t.stopPulse - dt);
+    t.sLow = t.level >= 22;   // 1 when water above Low sensor
+    t.sHigh = t.level >= 85;  // 1 when water hits High sensor
+    if(t.auto){
+      const wasPump = t.pump;
+      // Ladder: Auto & (!sLow || pump) & !sHigh -> pump
+      t.pump = (!t.sLow || t.pump) && !t.sHigh;
+      if(t.pump && !wasPump) t.cycles++;
+    } else {
+      t.pump = false;
+    }
+    if(t.pump){
+      t.level = Math.min(96, t.level + 22 * sdt);
+      t.fanAng = (t.fanAng + 520 * sdt) % 360;
+    }
+    if(t.drain){
+      t.level = Math.max(5, t.level - (t.pump ? 6 : 14) * sdt);
+    }
+    t.sLow = t.level >= 22;
+    t.sHigh = t.level >= 85;
+  }
+
+  // 4. Conveyor Sorting & Counting
+  else if(vlab.dev === "conveyor"){
+    const cv = vlab.conv;
+    if(cv.startPulse > 0) cv.startPulse = Math.max(0, cv.startPulse - dt);
+    if(cv.stopPulse > 0) cv.stopPulse = Math.max(0, cv.stopPulse - dt);
+    if(cv.rstPulse > 0) cv.rstPulse = Math.max(0, cv.rstPulse - dt);
+    if(cv.c0q) cv.run = false;
+
+    if(cv.pushTimer > 0){
+      cv.pushTimer = Math.max(0, cv.pushTimer - sdt);
+      cv.pusher = cv.pushTimer > 0;
+    } else {
+      cv.pusher = false;
+    }
+
+    cv.sObj = false;
+    cv.sBad = false;
+    if(cv.run){
+      cv.beltOff = (cv.beltOff + 78 * sdt) % 24;
+      cv.spawnCd -= sdt;
+      if(cv.spawnCd <= 0 && cv.boxes.length < 5){
+        const isBad = Math.random() < 0.28;
+        cv.boxes.push({ x: 30, bad: isBad, counted: false, kicked: false, yOff: 0 });
+        cv.spawnCd = 1.95;
+      }
+      cv.boxes.forEach(bx => {
+        if(bx.kicked){
+          bx.yOff += 90 * sdt;
+        } else {
+          bx.x += 78 * sdt;
+          // Defect sensor at x ~ 170
+          if(bx.x >= 158 && bx.x <= 185 && bx.bad){
+            cv.sBad = true;
+            if(!bx.kicked){
+              bx.kicked = true;
+              cv.pusher = true;
+              cv.pushTimer = 0.55;
+              cv.rejected++;
+            }
+          }
+          // Count sensor at x ~ 295 (only good boxes reach here)
+          if(!bx.bad && bx.x >= 284 && bx.x <= 312){
+            cv.sObj = true;
+            if(!bx.counted){
+              bx.counted = true;
+              cv.cv = Math.min(cv.pv, cv.cv + 1);
+              if(cv.cv >= cv.pv){
+                cv.c0q = true;
+                cv.run = false;
+              }
+            }
+          }
+        }
+      });
+      cv.boxes = cv.boxes.filter(bx => bx.x < 390 && bx.yOff < 75);
+    }
+  }
+
+  // 5. Reversing Hoist with Brake
+  else if(vlab.dev === "hoist"){
+    const h = vlab.hoist;
+    if(h.upPulse > 0) h.upPulse = Math.max(0, h.upPulse - dt);
+    if(h.dnPulse > 0) h.dnPulse = Math.max(0, h.dnPulse - dt);
+    if(h.stopPulse > 0) h.stopPulse = Math.max(0, h.stopPulse - dt);
+    if(h.up && h.height >= 100){ h.up = false; h.trips++; }
+    if(h.dn && h.height <= 0){ h.dn = false; h.trips++; }
+    h.brk = h.up || h.dn;
+    if(h.up){
+      h.height = Math.min(100, h.height + 30 * sdt);
+      h.drumAng = (h.drumAng - 320 * sdt) % 360;
+    } else if(h.dn){
+      h.height = Math.max(0, h.height - 30 * sdt);
+      h.drumAng = (h.drumAng + 320 * sdt) % 360;
+    }
+    h.lsBot = h.height <= 1.2;
+    h.lsTop = h.height >= 98.8;
+    if(h.lsTop && h.up){ h.up = false; h.trips++; }
+    if(h.lsBot && h.dn){ h.dn = false; h.trips++; }
+  }
+}
+
+// ==================== BUILDERS FOR ALL 5 DEVICES ====================
+function buildVlabView(){
+  const d = vlab.dev;
+  if(d === "cylinder") return buildCylinderView();
+  if(d === "stardelta") return buildStarDeltaView();
+  if(d === "tank") return buildTankView();
+  if(d === "conveyor") return buildConveyorView();
+  return buildHoistView();
+}
+
+// ---------- DEVICE 1: PNEUMATIC CYLINDER (Faithful to reference UI) ----------
+function buildCylinderView(){
+  const c = vlab.cyl;
+  const iStop = vAddr("I0.0"), iStart = vAddr("I0.1"), iS1 = vAddr("I0.2"), iS2 = vAddr("I0.3");
+  const q1 = vAddr("Q0.0"), q2 = vAddr("Q0.1"), m0 = vAddr("M0.0");
+  const stopOk = c.stopPulse <= 0;
+  const stLive = c.startPulse > 0;
+  const r1StartOr = stLive || c.run;
+  const r1Out = r1StartOr && stopOk;
+
+  const r2M = c.run;
+  const r2Or = r2M && (c.s1 || c.y1);
+  const r2AfterS2 = r2Or && !c.s2;
+  const r2Out = r2AfterS2 && !c.y2;
+
+  const r3M = c.run;
+  const r3Or = r3M && (c.s2 || c.y2);
+  const r3AfterS1 = r3Or && !c.s1;
+  const r3Out = r3AfterS1 && !c.y1;
+
+  // Bright SVG Ladder (520 x 268)
+  const lad = `<svg viewBox="0 0 520 268">
+    <text x="16" y="18" font-family="sans-serif" font-size="18" font-weight="900" fill="#dc2626">+</text>
+    <text x="498" y="18" font-family="sans-serif" font-size="20" font-weight="900" fill="#2563eb">−</text>
+    <!-- Left & Right Rails -->
+    ${svgWire(22, 22, 22, 255, true)}
+    ${svgWire(498, 22, 498, 255, r1Out || r2Out || r3Out)}
+
+    <!-- RUNG 1: (Start || M0) & NC Stop -> M0 -->
+    ${svgWire(22, 44, 58, 44, true)}
+    ${svgContact(80, 44, "NO", iStart + "_Start", stLive)}
+    ${svgWire(22, 76, 58, 76, true)}
+    ${svgContact(80, 76, "NO", m0, c.run)}
+    ${svgWire(102, 44, 134, 44, stLive)}
+    ${svgWire(102, 76, 134, 76, c.run)}
+    ${svgWire(134, 44, 134, 76, r1StartOr)}
+    ${svgWire(134, 44, 248, 44, r1StartOr)}
+    ${svgContact(270, 44, "NC", iStop + "_Stop", r1Out)}
+    ${svgWire(292, 44, 408, 44, r1Out)}
+    ${svgCoil(430, 44, m0 + "_Run", "Bit chạy / Run", c.run)}
+    ${svgWire(452, 44, 498, 44, c.run)}
+
+    <!-- RUNG 2: M0 & (S1 || Q0.0) & NC S2 & NC Q0.1 -> Q0.0 -->
+    ${svgWire(22, 122, 58, 122, true)}
+    ${svgContact(80, 122, "NO", m0, r2M)}
+    ${svgWire(102, 122, 158, 122, r2M)}
+    ${svgContact(180, 122, "NO", iS1 + "_S1", r2M && c.s1)}
+    ${svgWire(132, 122, 132, 156, r2M)}
+    ${svgWire(132, 156, 158, 156, r2M)}
+    ${svgContact(180, 156, "NO", q1, r2M && c.y1)}
+    ${svgWire(202, 122, 232, 122, r2M && c.s1)}
+    ${svgWire(202, 156, 232, 156, r2M && c.y1)}
+    ${svgWire(232, 122, 232, 156, r2Or)}
+    ${svgWire(232, 122, 248, 122, r2Or)}
+    ${svgContact(270, 122, "NC", iS2 + "_S2", r2AfterS2)}
+    ${svgWire(292, 122, 328, 122, r2AfterS2)}
+    ${svgContact(350, 122, "NC", q2, r2Out, "Interlock")}
+    ${svgWire(372, 122, 408, 122, r2Out)}
+    ${svgCoil(430, 122, q1 + "_Y1", "→ Tiến / Extend", c.y1)}
+    ${svgWire(452, 122, 498, 122, c.y1)}
+
+    <!-- RUNG 3: M0 & (S2 || Q0.1) & NC S1 & NC Q0.0 -> Q0.1 -->
+    ${svgWire(22, 206, 58, 206, true)}
+    ${svgContact(80, 206, "NO", m0, r3M)}
+    ${svgWire(102, 206, 158, 206, r3M)}
+    ${svgContact(180, 206, "NO", iS2 + "_S2", r3M && c.s2)}
+    ${svgWire(132, 206, 132, 240, r3M)}
+    ${svgWire(132, 240, 158, 240, r3M)}
+    ${svgContact(180, 240, "NO", q2, r3M && c.y2)}
+    ${svgWire(202, 206, 232, 206, r3M && c.s2)}
+    ${svgWire(202, 240, 232, 240, r3M && c.y2)}
+    ${svgWire(232, 206, 232, 240, r3Or)}
+    ${svgWire(232, 206, 248, 206, r3Or)}
+    ${svgContact(270, 206, "NC", iS1 + "_S1", r3AfterS1)}
+    ${svgWire(292, 206, 328, 206, r3AfterS1)}
+    ${svgContact(350, 206, "NC", q1, r3Out, "Interlock")}
+    ${svgWire(372, 206, 408, 206, r3Out)}
+    ${svgCoil(430, 206, q2 + "_Y2", "← Lùi / Retract", c.y2)}
+    ${svgWire(452, 206, 498, 206, c.y2)}
+  </svg>`;
+
+  // Animated Cylinder Cross-Section SVG (420 x 215)
+  const px = 78 + (c.pos / 100) * 102; // piston X center (78..180)
+  const colA = c.y1 ? "#ef4444" : "#2563eb";
+  const colB = c.y2 ? "#ef4444" : "#2563eb";
+  const fillA = c.y1 ? "rgba(239,68,68,0.28)" : "rgba(59,130,246,0.18)";
+  const fillB = c.y2 ? "rgba(239,68,68,0.28)" : "rgba(59,130,246,0.18)";
+  const dirTxt = c.y1 ? "TIẾN / EXTEND →" : (c.y2 ? "← LÙI / RETRACT" : "ĐANG DỪNG / IDLE");
+  const dirCol = c.y1 ? "#15803d" : (c.y2 ? "#1d4ed8" : "#64748b");
+
+  const mech = `<svg viewBox="0 0 420 215">
+    <!-- Sensor labels -->
+    <text x="86" y="18" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e293b">S1 - Lùi / Back</text>
+    <text x="86" y="30" text-anchor="middle" font-family="monospace" font-size="10" font-weight="800" fill="#475569">${iS1}</text>
+    <text x="184" y="18" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e293b">S2 - Tiến / Front</text>
+    <text x="184" y="30" text-anchor="middle" font-family="monospace" font-size="10" font-weight="800" fill="#475569">${iS2}</text>
+    <text x="330" y="32" text-anchor="middle" font-size="11.5" font-weight="900" fill="${dirCol}">${dirTxt}</text>
+
+    <!-- Proximity sensors S1 & S2 -->
+    <rect x="74" y="36" width="24" height="10" rx="3" fill="${c.s1?'#16a34a':'#334155'}"/>
+    <circle cx="86" cy="41" r="3" fill="${c.s1?'#bbf7d0':'#94a3b8'}"/>
+    <rect x="172" y="36" width="24" height="10" rx="3" fill="${c.s2?'#16a34a':'#334155'}"/>
+    <circle cx="184" cy="41" r="3" fill="${c.s2?'#bbf7d0':'#94a3b8'}"/>
+
+    <!-- Cylinder Barrel -->
+    <rect x="44" y="47" width="166" height="62" rx="5" fill="#e2e8f0" stroke="#475569" stroke-width="3"/>
+    <!-- Chamber A & Chamber B pressure colors -->
+    <rect x="60" y="51" width="${Math.max(2, px-60-9)}" height="54" fill="${fillA}"/>
+    <rect x="${px+9}" y="51" width="${Math.max(2, 194-(px+9))}" height="54" fill="${fillB}"/>
+    <!-- End Caps -->
+    <rect x="42" y="45" width="18" height="66" rx="3" fill="#475569"/>
+    <rect x="194" y="45" width="18" height="66" rx="3" fill="#475569"/>
+
+    <!-- Piston Rod & Load Block -->
+    <rect x="${px+8}" y="72" width="128" height="12" rx="2" fill="#cbd5e1" stroke="#475569" stroke-width="1.8"/>
+    <rect x="${px+130}" y="58" width="28" height="40" rx="5" fill="#f59e0b" stroke="#92400e" stroke-width="2.2"/>
+    <rect x="${px+141}" y="98" width="6" height="14" fill="#475569"/>
+    <line x1="215" y1="112" x2="395" y2="112" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- Magnetic Piston Head -->
+    <rect x="${px-9}" y="50" width="18" height="56" rx="2" fill="#475569" stroke="#1e293b" stroke-width="1.5"/>
+    <rect x="${px-5}" y="55" width="10" height="46" rx="1" fill="#be123c"/>
+    <text x="${px}" y="82" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">N</text>
+
+    <!-- Air Tubes A & B -->
+    <polyline points="68,109 68,140 165,140 165,158" fill="none" stroke="${colA}" stroke-width="4" stroke-linejoin="round"/>
+    <polyline points="186,109 186,140 215,140 215,158" fill="none" stroke="${colB}" stroke-width="4" stroke-linejoin="round"/>
+    <text x="76" y="135" font-size="10" font-weight="900" fill="${colA}">A</text>
+    <text x="195" y="135" font-size="10" font-weight="900" fill="${colB}">B</text>
+
+    <!-- 5/3 Solenoid Valve Symbol -->
+    <rect x="86" y="160" width="32" height="32" fill="${c.y1?'#1d4ed8':'#e2e8f0'}" stroke="#1e293b" stroke-width="2"/>
+    <line x1="92" y1="186" x2="112" y2="166" stroke="${c.y1?'#fff':'#1e293b'}" stroke-width="2"/>
+    <text x="102" y="206" text-anchor="middle" font-family="monospace" font-size="11" font-weight="900" fill="#0f172a">Y1</text>
+
+    <rect x="118" y="160" width="46" height="32" fill="${c.y1?'#dbeafe':'#ffffff'}" stroke="#1e293b" stroke-width="2"/>
+    <line x1="128" y1="186" x2="128" y2="166" stroke="#1e293b" stroke-width="2"/>
+    <line x1="138" y1="186" x2="154" y2="166" stroke="#1e293b" stroke-width="2"/>
+
+    <rect x="164" y="160" width="46" height="32" fill="${(!c.y1&&!c.y2)?'#e2e8f0':'#ffffff'}" stroke="#1e293b" stroke-width="2"/>
+    <text x="187" y="180" text-anchor="middle" font-size="12" font-weight="900" fill="#1e293b">⊥ ⊥</text>
+
+    <rect x="210" y="160" width="46" height="32" fill="${c.y2?'#dbeafe':'#ffffff'}" stroke="#1e293b" stroke-width="2"/>
+    <line x1="220" y1="186" x2="246" y2="166" stroke="#1e293b" stroke-width="2"/>
+    <line x1="220" y1="166" x2="246" y2="186" stroke="#1e293b" stroke-width="2"/>
+
+    <rect x="256" y="160" width="32" height="32" fill="${c.y2?'#1d4ed8':'#e2e8f0'}" stroke="#1e293b" stroke-width="2"/>
+    <line x1="262" y1="186" x2="282" y2="166" stroke="${c.y2?'#fff':'#1e293b'}" stroke-width="2"/>
+    <text x="272" y="206" text-anchor="middle" font-family="monospace" font-size="11" font-weight="900" fill="#0f172a">Y2</text>
+  </svg>`;
+
+  const ctrls = `
+    <div class="vcp-head">ĐIỀU KHIỂN / CONTROL</div>
+    <div class="vcp-btn-row">
+      <button class="vcp-btn ${c.run?'active-on':''}" onclick="vlabAction('START')">
+        <span class="vcp-dot g">▶</span>
+        <span class="vcp-txt"><b class="tg">START</b><small>Chạy · ${iStart}</small></span>
+      </button>
+      <button class="vcp-btn ${!c.run?'active-warn':''}" onclick="vlabAction('STOP')">
+        <span class="vcp-dot r">■</span>
+        <span class="vcp-txt"><b class="tr">STOP</b><small>Dừng · ${iStop}</small></span>
+      </button>
+    </div>
+  `;
+
+  const leds = [
+    { a:iStop, on:c.stopPulse>0 }, { a:iS1, on:c.s1 }, { a:q2, on:c.y2 },
+    { a:iStart, on:c.startPulse>0 }, { a:iS2, on:c.s2 }, { a:q1, on:c.y1 },
+    { a:m0, on:c.run }
+  ];
+
+  const ioRows = [
+    { cls:"row-in", a:iStop, live:c.stopPulse>0, desc:"STOP – Dừng" },
+    { cls:"row-in", a:iStart, live:c.startPulse>0, desc:"START – Chạy" },
+    { cls:"row-in", a:iS1, live:c.s1, desc:"S1 – Cảm biến lùi / Back sensor" },
+    { cls:"row-in", a:iS2, live:c.s2, desc:"S2 – Cảm biến tiến / Front sensor" },
+    { cls:"row-out", a:q1, live:c.y1, desc:"Y1 – Van tiến / Extend" },
+    { cls:"row-out", a:q2, live:c.y2, desc:"Y2 – Van lùi / Retract" },
+    { cls:"row-mem", a:m0, live:c.run, desc:"Bit chạy / Run memory" }
+  ];
+
+  let stVi = "Hệ thống đang dừng — Nhấn START để chạy tự động";
+  let stEn = "System stopped — Press START to begin reciprocating";
+  if(c.run && c.y1){
+    stVi = c.s1 ? `Chạm S1 → Y1 (${q1}) có điện → TIẾN` : `Y1 (${q1}) đang tự giữ → Piston đang TIẾN (${Math.round(c.pos)}%)`;
+    stEn = c.s1 ? `S1 reached → Y1 ON → EXTEND` : `Y1 latched → Cylinder extending`;
+  } else if(c.run && c.y2){
+    stVi = c.s2 ? `Chạm S2 → Y2 (${q2}) có điện → LÙI` : `Y2 (${q2}) đang tự giữ → Piston đang LÙI (${Math.round(c.pos)}%)`;
+    stEn = c.s2 ? `S2 reached → Y2 ON → RETRACT` : `Y2 latched → Cylinder retracting`;
+  }
+
+  return {
+    lad, mech, ctrls, leds, ioRows,
+    meterLbl:"HÀNH TRÌNH / STROKE", meterVal:Math.round(c.pos) + "%", meterPct:c.pos,
+    meterSub:"Chu kỳ / Cycles: " + c.cycles,
+    stVi, stEn
+  };
+}
+
+// ---------- DEVICE 2: STAR-DELTA 3-PHASE MOTOR STARTER ----------
+function buildStarDeltaView(){
+  const s = vlab.sd;
+  const iStop = vAddr("I0.0"), iStart = vAddr("I0.1"), iOL = vAddr("I0.2");
+  const q1 = vAddr("Q0.0"), q2 = vAddr("Q0.1"), q3 = vAddr("Q0.2");
+  const stopOk = s.stopPulse <= 0;
+  const stLive = s.startPulse > 0;
+  const r1Or = stLive || s.k1;
+  const r1Out = r1Or && stopOk && !s.ol;
+
+  const lad = `<svg viewBox="0 0 520 278">
+    <text x="16" y="18" font-family="sans-serif" font-size="18" font-weight="900" fill="#dc2626">+</text>
+    <text x="498" y="18" font-family="sans-serif" font-size="20" font-weight="900" fill="#2563eb">−</text>
+    ${svgWire(22, 22, 22, 265, true)}
+    ${svgWire(498, 22, 498, 265, s.k1)}
+
+    <!-- RUNG 1: (Start || K1) & NC Stop & NC OL -> K1 Main -->
+    ${svgWire(22, 42, 58, 42, true)}
+    ${svgContact(80, 42, "NO", iStart + "_Start", stLive)}
+    ${svgWire(22, 74, 58, 74, true)}
+    ${svgContact(80, 74, "NO", q1, s.k1)}
+    ${svgWire(102, 42, 134, 42, stLive)}
+    ${svgWire(102, 74, 134, 74, s.k1)}
+    ${svgWire(134, 42, 134, 74, r1Or)}
+    ${svgWire(134, 42, 188, 42, r1Or)}
+    ${svgContact(210, 42, "NC", iStop + "_Stop", r1Or && stopOk)}
+    ${svgWire(232, 42, 288, 42, r1Or && stopOk)}
+    ${svgContact(310, 42, "NC", iOL + "_OL", r1Out)}
+    ${svgWire(332, 42, 408, 42, r1Out)}
+    ${svgCoil(430, 42, q1 + "_K1", "Chính / Main", s.k1)}
+    ${svgWire(452, 42, 498, 42, s.k1)}
+
+    <!-- RUNG 2: K1 -> TON T0 (5.0s) -->
+    ${svgWire(22, 118, 58, 118, true)}
+    ${svgContact(80, 118, "NO", q1 + "_K1", s.k1)}
+    ${svgWire(102, 118, 388, 118, s.k1)}
+    ${svgFnBlock(430, 118, "TON T0", s.t0.toFixed(1) + "s / 5.0s", s.t0q)}
+    ${svgWire(472, 118, 498, 118, s.t0q)}
+
+    <!-- RUNG 3: K1 & NC T0 & NC K3 -> K2 Star -->
+    ${svgWire(22, 178, 58, 178, true)}
+    ${svgContact(80, 178, "NO", q1 + "_K1", s.k1)}
+    ${svgWire(102, 178, 188, 178, s.k1)}
+    ${svgContact(210, 178, "NC", "T0", s.k1 && !s.t0q)}
+    ${svgWire(232, 178, 288, 178, s.k1 && !s.t0q)}
+    ${svgContact(310, 178, "NC", q3, s.k2, "Interlock")}
+    ${svgWire(332, 178, 408, 178, s.k2)}
+    ${svgCoil(430, 178, q2 + "_K2", "★ Sao / Star", s.k2)}
+    ${svgWire(452, 178, 498, 178, s.k2)}
+
+    <!-- RUNG 4: K1 & NO T0 & NC K2 -> K3 Delta -->
+    ${svgWire(22, 238, 58, 238, true)}
+    ${svgContact(80, 238, "NO", q1 + "_K1", s.k1)}
+    ${svgWire(102, 238, 188, 238, s.k1)}
+    ${svgContact(210, 238, "NO", "T0", s.k1 && s.t0q)}
+    ${svgWire(232, 238, 288, 238, s.k1 && s.t0q)}
+    ${svgContact(310, 238, "NC", q2, s.k3, "Interlock")}
+    ${svgWire(332, 238, 408, 238, s.k3)}
+    ${svgCoil(430, 238, q3 + "_K3", "△ Tam giác / Delta", s.k3)}
+    ${svgWire(452, 238, 498, 238, s.k3)}
+  </svg>`;
+
+  const modeLbl = s.ol ? "LỖI QUÁ TẢI OL" : (s.k3 ? "CHẠY TAM GIÁC (△)" : (s.k2 ? "KHỞI ĐỘNG SAO (Y)" : "ĐANG DỪNG"));
+  const modeCol = s.ol ? "#dc2626" : (s.k3 ? "#15803d" : (s.k2 ? "#d97706" : "#64748b"));
+
+  const mech = `<svg viewBox="0 0 420 215">
+    <!-- 3-Phase Busbar -->
+    <line x1="20" y1="22" x2="395" y2="22" stroke="#dc2626" stroke-width="3"/>
+    <line x1="20" y1="30" x2="395" y2="30" stroke="#ca8a04" stroke-width="3"/>
+    <line x1="20" y1="38" x2="395" y2="38" stroke="#2563eb" stroke-width="3"/>
+    <text x="12" y="25" font-size="9" font-weight="900" fill="#dc2626">L1</text>
+    <text x="12" y="33" font-size="9" font-weight="900" fill="#ca8a04">L2</text>
+    <text x="12" y="41" font-size="9" font-weight="900" fill="#2563eb">L3</text>
+
+    <!-- K1 Main Contactor -->
+    <line x1="70" y1="38" x2="70" y2="56" stroke="${s.k1?'#16a34a':'#64748b'}" stroke-width="3"/>
+    <rect x="34" y="56" width="72" height="54" rx="7" fill="${s.k1?'#dcfce7':'#f1f5f9'}" stroke="${s.k1?'#16a34a':'#64748b'}" stroke-width="2.5"/>
+    <text x="70" y="75" text-anchor="middle" font-size="11.5" font-weight="900" fill="#0f172a">K1 CHÍNH</text>
+    <text x="70" y="90" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="800" fill="${s.k1?'#15803d':'#64748b'}">${q1}: ${s.k1?'ĐÓNG':'MỞ'}</text>
+    <circle cx="96" cy="65" r="4" fill="${s.k1?'#22c55e':'#94a3b8'}"/>
+
+    <!-- K2 Star Contactor -->
+    <line x1="175" y1="38" x2="175" y2="56" stroke="${s.k2?'#f59e0b':'#64748b'}" stroke-width="3"/>
+    <rect x="139" y="56" width="72" height="54" rx="7" fill="${s.k2?'#fef3c7':'#f1f5f9'}" stroke="${s.k2?'#d97706':'#64748b'}" stroke-width="2.5"/>
+    <text x="175" y="75" text-anchor="middle" font-size="11.5" font-weight="900" fill="#0f172a">K2 SAO (Y)</text>
+    <text x="175" y="90" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="800" fill="${s.k2?'#b45309':'#64748b'}">${q2}: ${s.k2?'ĐÓNG':'MỞ'}</text>
+    <circle cx="201" cy="65" r="4" fill="${s.k2?'#f59e0b':'#94a3b8'}"/>
+
+    <!-- K3 Delta Contactor -->
+    <line x1="280" y1="38" x2="280" y2="56" stroke="${s.k3?'#16a34a':'#64748b'}" stroke-width="3"/>
+    <rect x="244" y="56" width="72" height="54" rx="7" fill="${s.k3?'#dcfce7':'#f1f5f9'}" stroke="${s.k3?'#16a34a':'#64748b'}" stroke-width="2.5"/>
+    <text x="280" y="75" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">K3 TAM GIÁC</text>
+    <text x="280" y="90" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="800" fill="${s.k3?'#15803d':'#64748b'}">${q3}: ${s.k3?'ĐÓNG':'MỞ'}</text>
+    <circle cx="306" cy="65" r="4" fill="${s.k3?'#22c55e':'#94a3b8'}"/>
+
+    <!-- Thermal Overload Relay OL -->
+    <rect x="34" y="122" width="72" height="24" rx="5" fill="${s.ol?'#fee2e2':'#e2e8f0'}" stroke="${s.ol?'#dc2626':'#64748b'}" stroke-width="2"/>
+    <text x="70" y="138" text-anchor="middle" font-size="10" font-weight="900" fill="${s.ol?'#b91c1c':'#334155'}">OL (${iOL}) ${s.ol?'TRIP':'OK'}</text>
+
+    <!-- Power wires to Motor -->
+    <polyline points="70,110 70,122" fill="none" stroke="${s.k1?'#16a34a':'#94a3b8'}" stroke-width="3"/>
+    <polyline points="70,146 70,175 180,175" fill="none" stroke="${s.k1?'#16a34a':'#94a3b8'}" stroke-width="3"/>
+    <polyline points="175,110 175,155 215,155" fill="none" stroke="${s.k2?'#d97706':'#94a3b8'}" stroke-width="3"/>
+    <polyline points="280,110 280,155 245,155" fill="none" stroke="${s.k3?'#16a34a':'#94a3b8'}" stroke-width="3"/>
+
+    <!-- 3-Phase Motor Animation -->
+    <g transform="translate(362,148)">
+      <circle cx="0" cy="0" r="42" fill="#1e3a8a" stroke="${s.k3?'#16a34a':(s.k2?'#f59e0b':'#64748b')}" stroke-width="4"/>
+      <circle cx="0" cy="0" r="30" fill="#0f172a"/>
+      <g transform="rotate(${s.angle.toFixed(1)})">
+        <rect x="-4" y="-24" width="8" height="48" rx="3" fill="#e2e8f0"/>
+        <rect x="-24" y="-4" width="48" height="8" rx="3" fill="#94a3b8"/>
+        <circle cx="0" cy="-16" r="3.5" fill="#ef4444"/>
+        <circle cx="0" cy="0" r="8" fill="#facc15"/>
+      </g>
+    </g>
+
+    <!-- Status & Current Readout -->
+    <rect x="135" y="162" width="172" height="44" rx="7" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+    <text x="221" y="180" text-anchor="middle" font-size="11" font-weight="900" fill="${modeCol}">${modeLbl}</text>
+    <text x="221" y="197" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#fde047">${Math.round(s.rpm)} RPM · Dòng: ${s.amp.toFixed(1)} A</text>
+  </svg>`;
+
+  const ctrls = `
+    <div class="vcp-head">ĐIỀU KHIỂN / CONTROL</div>
+    <div class="vcp-btn-row">
+      <button class="vcp-btn ${s.k1?'active-on':''}" onclick="vlabAction('START')">
+        <span class="vcp-dot g">▶</span>
+        <span class="vcp-txt"><b class="tg">START</b><small>Chạy · ${iStart}</small></span>
+      </button>
+      <button class="vcp-btn ${!s.k1?'active-warn':''}" onclick="vlabAction('STOP')">
+        <span class="vcp-dot r">■</span>
+        <span class="vcp-txt"><b class="tr">STOP</b><small>Dừng · ${iStop}</small></span>
+      </button>
+      <button class="vcp-btn ${s.ol?'active-warn':''}" onclick="vlabAction('OL')">
+        <span class="vcp-dot y">⚡</span>
+        <span class="vcp-txt"><b class="ty">${s.ol?'RESET OL':'THỬ LỖI OL'}</b><small>Nhiệt · ${iOL}</small></span>
+      </button>
+    </div>
+  `;
+
+  const leds = [
+    { a:iStop, on:s.stopPulse>0 }, { a:iOL, on:s.ol, err:true }, { a:q1, on:s.k1 },
+    { a:iStart, on:s.startPulse>0 }, { a:"T0", on:s.t0q }, { a:q2, on:s.k2 },
+    { a:q3, on:s.k3 }
+  ];
+
+  const ioRows = [
+    { cls:"row-in", a:iStop, live:s.stopPulse>0, desc:"STOP – Dừng động cơ" },
+    { cls:"row-in", a:iStart, live:s.startPulse>0, desc:"START – Khởi động Sao–Tam Giác" },
+    { cls:"row-in", a:iOL, live:s.ol, desc:"OL – Rơ-le nhiệt bảo vệ quá tải" },
+    { cls:"row-out", a:q1, live:s.k1, desc:"K1 – Contactor Chính / Main" },
+    { cls:"row-out", a:q2, live:s.k2, desc:"K2 – Contactor Sao / Star (33% dòng)" },
+    { cls:"row-out", a:q3, live:s.k3, desc:"K3 – Contactor Tam giác / Delta (100%)" },
+    { cls:"row-mem", a:"T0", live:s.t0q, desc:"Timer TON 5.0s chuyển Sao → Tam giác" }
+  ];
+
+  let stVi = "Động cơ đang dừng — Nhấn START để khởi động Sao – Tam Giác";
+  let stEn = "Motor idle — Press START for Star-Delta sequence";
+  if(s.ol){
+    stVi = `Rơ-le nhiệt OL (${iOL}) tác động → Ngắt toàn bộ K1, K2, K3!`;
+    stEn = "Thermal overload tripped → All contactors de-energized";
+  } else if(s.k2){
+    stVi = `K1 + K2 (SAO) đóng → Giảm dòng khởi động · T0 đang đếm ${s.t0.toFixed(1)}s / 5.0s`;
+    stEn = `Star (Y) starting active — Timer T0 counting (${s.t0.toFixed(1)}s / 5.0s)`;
+  } else if(s.k3){
+    stVi = `Hết 5.0s (T0=1) → Ngắt K2 (Sao) → Đóng K3 (TAM GIÁC) chạy đủ tải!`;
+    stEn = "T0 elapsed → K2 OFF, K3 (Delta) ON — Full load running";
+  }
+
+  return {
+    lad, mech, ctrls, leds, ioRows,
+    meterLbl:"THỜI GIAN CHUYỂN MẠCH / T0", meterVal:s.t0.toFixed(1) + "s", meterPct:(s.t0 / 5.0) * 100,
+    meterSub:"Trạng thái: " + modeLbl,
+    stVi, stEn
+  };
+}
+
+// ---------- DEVICE 3: WATER TANK LEVEL CONTROL (2 SENSORS) ----------
+function buildTankView(){
+  const t = vlab.tank;
+  const iStop = vAddr("I0.0"), iStart = vAddr("I0.1"), iLow = vAddr("I0.2"), iHigh = vAddr("I0.3");
+  const qPump = vAddr("Q0.0"), qFull = vAddr("Q0.1"), m0 = vAddr("M0.0");
+  const stopOk = t.stopPulse <= 0;
+  const stLive = t.startPulse > 0;
+  const r1Or = stLive || t.auto;
+  const r1Out = r1Or && stopOk;
+  const r2Or = t.auto && (!t.sLow || t.pump);
+  const r2Out = r2Or && !t.sHigh;
+
+  const lad = `<svg viewBox="0 0 520 246">
+    <text x="16" y="18" font-family="sans-serif" font-size="18" font-weight="900" fill="#dc2626">+</text>
+    <text x="498" y="18" font-family="sans-serif" font-size="20" font-weight="900" fill="#2563eb">−</text>
+    ${svgWire(22, 22, 22, 232, true)}
+    ${svgWire(498, 22, 498, 232, t.auto || t.pump || t.sHigh)}
+
+    <!-- RUNG 1: Auto mode latch M0 -->
+    ${svgWire(22, 44, 58, 44, true)}
+    ${svgContact(80, 44, "NO", iStart + "_Start", stLive)}
+    ${svgWire(22, 76, 58, 76, true)}
+    ${svgContact(80, 76, "NO", m0, t.auto)}
+    ${svgWire(102, 44, 134, 44, stLive)}
+    ${svgWire(102, 76, 134, 76, t.auto)}
+    ${svgWire(134, 44, 134, 76, r1Or)}
+    ${svgWire(134, 44, 248, 44, r1Or)}
+    ${svgContact(270, 44, "NC", iStop + "_Stop", r1Out)}
+    ${svgWire(292, 44, 408, 44, r1Out)}
+    ${svgCoil(430, 44, m0 + "_Auto", "Chế độ tự động", t.auto)}
+    ${svgWire(452, 44, 498, 44, t.auto)}
+
+    <!-- RUNG 2: Auto & (NC Low || Pump) & NC High -> Pump Q0.0 -->
+    ${svgWire(22, 126, 58, 126, true)}
+    ${svgContact(80, 126, "NO", m0, t.auto)}
+    ${svgWire(102, 126, 158, 126, t.auto)}
+    ${svgContact(180, 126, "NC", iLow + "_Low", t.auto && !t.sLow)}
+    ${svgWire(132, 126, 132, 160, t.auto)}
+    ${svgWire(132, 160, 158, 160, t.auto)}
+    ${svgContact(180, 160, "NO", qPump, t.auto && t.pump)}
+    ${svgWire(202, 126, 232, 126, t.auto && !t.sLow)}
+    ${svgWire(202, 160, 232, 160, t.auto && t.pump)}
+    ${svgWire(232, 126, 232, 160, r2Or)}
+    ${svgWire(232, 126, 288, 126, r2Or)}
+    ${svgContact(310, 126, "NC", iHigh + "_High", r2Out, "Ngắt đầy")}
+    ${svgWire(332, 126, 408, 126, r2Out)}
+    ${svgCoil(430, 126, qPump + "_P1", "Bơm cấp / Pump", t.pump)}
+    ${svgWire(452, 126, 498, 126, t.pump)}
+
+    <!-- RUNG 3: High sensor -> Full Lamp Q0.1 -->
+    ${svgWire(22, 208, 58, 208, true)}
+    ${svgContact(80, 208, "NO", iHigh + "_High", t.sHigh)}
+    ${svgWire(102, 208, 408, 208, t.sHigh)}
+    ${svgCoil(430, 208, qFull + "_L1", "Đèn đầy / Full", t.sHigh)}
+    ${svgWire(452, 208, 498, 208, t.sHigh)}
+  </svg>`;
+
+  const tankH = 148;
+  const waterH = Math.max(4, (t.level / 100) * tankH);
+  const waterY = 186 - waterH;
+
+  const mech = `<svg viewBox="0 0 420 215">
+    <!-- Pump on Left -->
+    <g transform="translate(62,154)">
+      <circle cx="0" cy="0" r="24" fill="${t.pump?'#0284c7':'#64748b'}" stroke="#0f172a" stroke-width="2.5"/>
+      <g transform="rotate(${t.fanAng.toFixed(0)})">
+        <line x1="-15" y1="0" x2="15" y2="0" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+        <line x1="0" y1="-15" x2="0" y2="15" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <circle cx="0" cy="0" r="5" fill="#fde047"/>
+    </g>
+    <text x="62" y="194" text-anchor="middle" font-size="10.5" font-weight="900" fill="#0f172a">BƠM P1 (${qPump})</text>
+    <text x="62" y="206" text-anchor="middle" font-size="9.5" font-weight="800" fill="${t.pump?'#15803d':'#64748b'}">${t.pump?'ĐANG BƠM':'TẮT'}</text>
+
+    <!-- Supply Pipe from Pump to Tank Top -->
+    <polyline points="62,130 62,24 196,24 196,42" fill="none" stroke="${t.pump?'#0ea5e9':'#94a3b8'}" stroke-width="8" stroke-linejoin="round"/>
+    ${t.pump ? `<line x1="196" y1="42" x2="196" y2="${waterY}" stroke="#38bdf8" stroke-width="6" stroke-dasharray="7 5"/>` : ""}
+
+    <!-- Water Tank Body -->
+    <rect x="148" y="38" width="150" height="150" rx="8" fill="#e2e8f0" stroke="#334155" stroke-width="3.5"/>
+    <!-- Animated Water Fill -->
+    <rect x="151" y="${waterY.toFixed(1)}" width="144" height="${waterH.toFixed(1)}" rx="3" fill="rgba(14,165,233,0.72)"/>
+    <line x1="151" y1="${waterY.toFixed(1)}" x2="295" y2="${waterY.toFixed(1)}" stroke="#0284c7" stroke-width="3"/>
+
+    <!-- Threshold dashed lines inside tank -->
+    <line x1="152" y1="60" x2="294" y2="60" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <line x1="152" y1="153" x2="294" y2="153" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+    <!-- High Sensor (85%) -->
+    <rect x="298" y="52" width="18" height="16" rx="3" fill="${t.sHigh?'#16a34a':'#334155'}"/>
+    <text x="321" y="60" font-size="10" font-weight="900" fill="#0f172a">S_High (85%)</text>
+    <text x="321" y="71" font-family="monospace" font-size="9.5" font-weight="800" fill="${t.sHigh?'#15803d':'#64748b'}">${iHigh}: ${t.sHigh?'1 (ĐẦY)':'0'}</text>
+
+    <!-- Low Sensor (22%) -->
+    <rect x="298" y="145" width="18" height="16" rx="3" fill="${t.sLow?'#16a34a':'#dc2626'}"/>
+    <text x="321" y="153" font-size="10" font-weight="900" fill="#0f172a">S_Low (22%)</text>
+    <text x="321" y="164" font-family="monospace" font-size="9.5" font-weight="800" fill="${t.sLow?'#15803d':'#dc2626'}">${iLow}: ${t.sLow?'1':'0 (CẠN)'}</text>
+
+    <!-- Drain Pipe on Bottom Right -->
+    <polyline points="298,176 365,176 365,198" fill="none" stroke="${t.drain?'#0ea5e9':'#94a3b8'}" stroke-width="7" stroke-linejoin="round"/>
+    <text x="365" y="210" text-anchor="middle" font-size="9.5" font-weight="800" fill="${t.drain?'#0284c7':'#64748b'}">${t.drain?'ĐANG XẢ TẢI':'VAN XẢ ĐÓNG'}</text>
+
+    <!-- Full Lamp -->
+    <circle cx="360" cy="24" r="11" fill="${t.sHigh?'#22c55e':'#cbd5e1'}" stroke="#1e293b" stroke-width="2"/>
+    <text x="360" y="45" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f172a">Đèn ${qFull}</text>
+  </svg>`;
+
+  const ctrls = `
+    <div class="vcp-head">ĐIỀU KHIỂN / CONTROL</div>
+    <div class="vcp-btn-row">
+      <button class="vcp-btn ${t.auto?'active-on':''}" onclick="vlabAction('START')">
+        <span class="vcp-dot g">▶</span>
+        <span class="vcp-txt"><b class="tg">START AUTO</b><small>Bật · ${iStart}</small></span>
+      </button>
+      <button class="vcp-btn ${!t.auto?'active-warn':''}" onclick="vlabAction('STOP')">
+        <span class="vcp-dot r">■</span>
+        <span class="vcp-txt"><b class="tr">STOP</b><small>Dừng · ${iStop}</small></span>
+      </button>
+      <button class="vcp-btn ${t.drain?'active-on':''}" onclick="vlabAction('DRAIN')">
+        <span class="vcp-dot b">💧</span>
+        <span class="vcp-txt"><b class="tb">${t.drain?'VAN XẢ: MỞ':'VAN XẢ: ĐÓNG'}</b><small>Dùng nước</small></span>
+      </button>
+    </div>
+  `;
+
+  const leds = [
+    { a:iStop, on:t.stopPulse>0 }, { a:iLow, on:t.sLow }, { a:qPump, on:t.pump },
+    { a:iStart, on:t.startPulse>0 }, { a:iHigh, on:t.sHigh }, { a:qFull, on:t.sHigh },
+    { a:m0, on:t.auto }
+  ];
+
+  const ioRows = [
+    { cls:"row-in", a:iStop, live:t.stopPulse>0, desc:"STOP – Tắt hệ thống bơm" },
+    { cls:"row-in", a:iStart, live:t.startPulse>0, desc:"START – Bật tự động giữ mức" },
+    { cls:"row-in", a:iLow, live:t.sLow, desc:"Phao thấp (0 = Cạn dưới 22% → Bơm)" },
+    { cls:"row-in", a:iHigh, live:t.sHigh, desc:"Phao cao (1 = Đầy 85% → Ngắt bơm)" },
+    { cls:"row-out", a:qPump, live:t.pump, desc:"P1 – Contactor chạy bơm cấp nước" },
+    { cls:"row-out", a:qFull, live:t.sHigh, desc:"L1 – Đèn báo bồn nước đã đầy" },
+    { cls:"row-mem", a:m0, live:t.auto, desc:"Bit nhớ chế độ tự động (Auto)" }
+  ];
+
+  let stVi = "Đang tắt Auto — Nhấn START AUTO để bơm tự giữ mực nước";
+  let stEn = "Auto mode OFF — Press START AUTO to control tank level";
+  if(t.auto && t.pump){
+    stVi = !t.sLow ? `Nước cạn dưới 22% (${iLow}=0) → Đóng bơm ${qPump} cấp nước!` : `Bơm ${qPump} đang tự giữ cấp nước lên 85% (${Math.round(t.level)}%)`;
+    stEn = "Low level detected → Pump ON filling up to High sensor (85%)";
+  } else if(t.auto && !t.pump){
+    stVi = t.sHigh ? `Chạm phao đầy 85% (${iHigh}=1) → Ngắt bơm ${qPump}, bật đèn đầy ${qFull}` : `Mực nước an toàn (${Math.round(t.level)}%) — Chờ cạn dưới 22% mới bơm lại`;
+    stEn = "Tank full / hysteresis wait — Pump will restart below 22%";
+  }
+
+  return {
+    lad, mech, ctrls, leds, ioRows,
+    meterLbl:"MỰC NƯỚC / TANK LEVEL", meterVal:Math.round(t.level) + "%", meterPct:t.level,
+    meterSub:"Số lần bơm / Cycles: " + t.cycles,
+    stVi, stEn
+  };
+}
+
+// ---------- DEVICE 4: CONVEYOR SORTING & COUNTING ----------
+function buildConveyorView(){
+  const cv = vlab.conv;
+  const iStop = vAddr("I0.0"), iStart = vAddr("I0.1"), iSObj = vAddr("I0.2"), iSBad = vAddr("I0.3"), iRst = vAddr("I0.4");
+  const qCv = vAddr("Q0.0"), qPush = vAddr("Q0.1"), qDone = vAddr("Q0.2");
+  const stopOk = cv.stopPulse <= 0;
+  const stLive = cv.startPulse > 0;
+  const r1Or = stLive || cv.run;
+  const r1Out = r1Or && stopOk && !cv.c0q;
+
+  const lad = `<svg viewBox="0 0 520 278">
+    <text x="16" y="18" font-family="sans-serif" font-size="18" font-weight="900" fill="#dc2626">+</text>
+    <text x="498" y="18" font-family="sans-serif" font-size="20" font-weight="900" fill="#2563eb">−</text>
+    ${svgWire(22, 22, 22, 265, true)}
+    ${svgWire(498, 22, 498, 265, cv.run || cv.pusher || cv.c0q)}
+
+    <!-- RUNG 1: (Start || Q0.0) & NC Stop & NC C0 -> Q0.0 Conveyor -->
+    ${svgWire(22, 42, 58, 42, true)}
+    ${svgContact(80, 42, "NO", iStart + "_Start", stLive)}
+    ${svgWire(22, 74, 58, 74, true)}
+    ${svgContact(80, 74, "NO", qCv, cv.run)}
+    ${svgWire(102, 42, 134, 42, stLive)}
+    ${svgWire(102, 74, 134, 74, cv.run)}
+    ${svgWire(134, 42, 134, 74, r1Or)}
+    ${svgWire(134, 42, 188, 42, r1Or)}
+    ${svgContact(210, 42, "NC", iStop + "_Stop", r1Or && stopOk)}
+    ${svgWire(232, 42, 288, 42, r1Or && stopOk)}
+    ${svgContact(310, 42, "NC", "C0", r1Out, "Đủ 5 SP")}
+    ${svgWire(332, 42, 408, 42, r1Out)}
+    ${svgCoil(430, 42, qCv + "_CV", "Băng tải / Belt", cv.run)}
+    ${svgWire(452, 42, 498, 42, cv.run)}
+
+    <!-- RUNG 2: S_Bad -> Q0.1 Reject Pusher -->
+    ${svgWire(22, 118, 58, 118, true)}
+    ${svgContact(80, 118, "NO", qCv, cv.run)}
+    ${svgWire(102, 118, 188, 118, cv.run)}
+    ${svgContact(210, 118, "NO", iSBad + "_Lỗi", cv.sBad || cv.pusher)}
+    ${svgWire(232, 118, 408, 118, cv.pusher)}
+    ${svgCoil(430, 118, qPush + "_Gạt", "Xi-lanh gạt lỗi", cv.pusher)}
+    ${svgWire(452, 118, 498, 118, cv.pusher)}
+
+    <!-- RUNG 3: S_Obj -> CTU C0 (PV=5) -->
+    ${svgWire(22, 178, 58, 178, true)}
+    ${svgContact(80, 178, "NO", iSObj + "_Đếm", cv.sObj)}
+    ${svgWire(102, 178, 388, 178, cv.sObj)}
+    ${svgFnBlock(430, 178, "CTU C0", cv.cv + " / " + cv.pv + " SP", cv.c0q)}
+    ${svgWire(472, 178, 498, 178, cv.c0q)}
+
+    <!-- RUNG 4: C0 -> Q0.2 Full Lamp | Reset I0.4 -->
+    ${svgWire(22, 238, 58, 238, true)}
+    ${svgContact(80, 238, "NO", "C0", cv.c0q)}
+    ${svgWire(102, 238, 408, 238, cv.c0q)}
+    ${svgCoil(430, 238, qDone + "_Đủ", "Đèn đủ thùng", cv.c0q)}
+    ${svgWire(452, 238, 498, 238, cv.c0q)}
+  </svg>`;
+
+  const pushExt = cv.pusher ? 26 : 0;
+  const boxesSvg = cv.boxes.map(bx => `
+    <g transform="translate(${bx.x.toFixed(1)}, ${(92 + bx.yOff).toFixed(1)})">
+      <rect x="-15" y="-24" width="30" height="24" rx="3" fill="${bx.bad?'#ef4444':'#f59e0b'}" stroke="${bx.bad?'#991b1b':'#92400e'}" stroke-width="2"/>
+      <text x="0" y="-9" text-anchor="middle" font-size="9.5" font-weight="900" fill="#fff">${bx.bad?'LỖI':'OK'}</text>
+    </g>
+  `).join("");
+
+  const mech = `<svg viewBox="0 0 420 215">
+    <!-- Reject Pusher Cylinder above x=170 -->
+    <rect x="155" y="12" width="30" height="32" rx="4" fill="#475569" stroke="#1e293b" stroke-width="2"/>
+    <text x="170" y="31" text-anchor="middle" font-size="9.5" font-weight="900" fill="#fff">GẠT ${qPush}</text>
+    <rect x="166" y="44" width="8" height="${16 + pushExt}" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+    <rect x="156" y="${58 + pushExt}" width="28" height="7" rx="2" fill="${cv.pusher?'#dc2626':'#64748b'}"/>
+
+    <!-- Defect Sensor S_Bad (x=170) -->
+    <rect x="122" y="42" width="24" height="12" rx="3" fill="${cv.sBad?'#ef4444':'#334155'}"/>
+    <text x="134" y="36" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b91c1c">CB Lỗi ${iSBad}</text>
+
+    <!-- Count Sensor S_Obj (x=298) -->
+    <rect x="286" y="34" width="24" height="14" rx="3" fill="${cv.sObj?'#16a34a':'#334155'}"/>
+    <line x1="298" y1="48" x2="298" y2="95" stroke="${cv.sObj?'#22c55e':'#ef4444'}" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="298" y="27" text-anchor="middle" font-size="10" font-weight="900" fill="#0f172a">CB Đếm (${iSObj})</text>
+
+    <!-- Full Box Lamp -->
+    <circle cx="378" cy="34" r="13" fill="${cv.c0q?'#22c55e':'#cbd5e1'}" stroke="#1e293b" stroke-width="2"/>
+    <text x="378" y="58" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0f172a">ĐỦ ${qDone}</text>
+
+    <!-- Boxes on Conveyor -->
+    ${boxesSvg}
+
+    <!-- Conveyor Belt -->
+    <rect x="18" y="96" width="320" height="28" rx="14" fill="#334155" stroke="#0f172a" stroke-width="2.5"/>
+    <line x1="32" y1="100" x2="324" y2="100" stroke="#94a3b8" stroke-width="3" stroke-dasharray="10 14" stroke-dashoffset="${(-cv.beltOff).toFixed(1)}"/>
+    <circle cx="34" cy="110" r="10" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+    <circle cx="178" cy="110" r="10" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+    <circle cx="322" cy="110" r="10" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+    <text x="178" y="140" text-anchor="middle" font-size="10.5" font-weight="900" fill="${cv.run?'#15803d':'#64748b'}">BĂNG TẢI ${qCv}: ${cv.run?'ĐANG CHẠY →':'DỪNG'}</text>
+
+    <!-- Reject Bin & Good Bin -->
+    <rect x="142" y="154" width="60" height="46" rx="5" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+    <text x="172" y="173" text-anchor="middle" font-size="9.5" font-weight="900" fill="#991b1b">THÙNG LỖI</text>
+    <text x="172" y="190" text-anchor="middle" font-family="monospace" font-size="12" font-weight="900" fill="#dc2626">${cv.rejected}</text>
+
+    <rect x="346" y="114" width="64" height="86" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>
+    <text x="378" y="142" text-anchor="middle" font-size="9.5" font-weight="900" fill="#166534">THÙNG ĐẠT</text>
+    <text x="378" y="174" text-anchor="middle" font-family="monospace" font-size="20" font-weight="900" fill="#15803d">${cv.cv}/${cv.pv}</text>
+  </svg>`;
+
+  const ctrls = `
+    <div class="vcp-head">ĐIỀU KHIỂN / CONTROL</div>
+    <div class="vcp-btn-row">
+      <button class="vcp-btn ${cv.run?'active-on':''}" onclick="vlabAction('START')">
+        <span class="vcp-dot g">▶</span>
+        <span class="vcp-txt"><b class="tg">START</b><small>Chạy · ${iStart}</small></span>
+      </button>
+      <button class="vcp-btn ${!cv.run?'active-warn':''}" onclick="vlabAction('STOP')">
+        <span class="vcp-dot r">■</span>
+        <span class="vcp-txt"><b class="tr">STOP</b><small>Dừng · ${iStop}</small></span>
+      </button>
+      <button class="vcp-btn" onclick="vlabAction('SPAWN_BAD')">
+        <span class="vcp-dot y">📦</span>
+        <span class="vcp-txt"><b class="ty">+ VẬT LỖI</b><small>Thử gạt ${qPush}</small></span>
+      </button>
+      <button class="vcp-btn" onclick="vlabAction('RESET')">
+        <span class="vcp-dot b">↺</span>
+        <span class="vcp-txt"><b class="tb">RESET C0</b><small>Xóa · ${iRst}</small></span>
+      </button>
+    </div>
+  `;
+
+  const leds = [
+    { a:iStop, on:cv.stopPulse>0 }, { a:iSObj, on:cv.sObj }, { a:qCv, on:cv.run },
+    { a:iStart, on:cv.startPulse>0 }, { a:iSBad, on:cv.sBad, err:true }, { a:qPush, on:cv.pusher },
+    { a:"C0", on:cv.c0q }, { a:qDone, on:cv.c0q }
+  ];
+
+  const ioRows = [
+    { cls:"row-in", a:iStop, live:cv.stopPulse>0, desc:"STOP – Dừng băng tải" },
+    { cls:"row-in", a:iStart, live:cv.startPulse>0, desc:"START – Chạy băng tải" },
+    { cls:"row-in", a:iSObj, live:cv.sObj, desc:"Cảm biến quang đếm sản phẩm đạt" },
+    { cls:"row-in", a:iSBad, live:cv.sBad, desc:"Cảm biến phát hiện hàng lỗi → Gạt" },
+    { cls:"row-out", a:qCv, live:cv.run, desc:"Động cơ băng tải / Conveyor" },
+    { cls:"row-out", a:qPush, live:cv.pusher, desc:"Xi-lanh đẩy loại sản phẩm lỗi" },
+    { cls:"row-out", a:qDone, live:cv.c0q, desc:"Đèn báo đã đếm đủ 5 sản phẩm" },
+    { cls:"row-mem", a:"C0", live:cv.c0q, desc:`Counter CTU đếm sản phẩm (${cv.cv}/5)` }
+  ];
+
+  let stVi = "Băng tải dừng — Nhấn START để chạy và đếm sản phẩm";
+  let stEn = "Conveyor idle — Press START to sort and count";
+  if(cv.c0q){
+    stVi = `Counter C0 đạt 5/5 → Tự ngắt băng tải ${qCv}, bật đèn báo đủ ${qDone}!`;
+    stEn = "Counter C0 reached 5/5 → Conveyor stopped, Full lamp ON";
+  } else if(cv.pusher){
+    stVi = `Phát hiện hàng lỗi (${iSBad}=1) → Kích xi-lanh ${qPush} gạt ra khỏi chuyền!`;
+    stEn = "Defective item detected → Reject pusher activated";
+  } else if(cv.run){
+    stVi = cv.sObj ? `Vật đạt qua cảm biến ${iSObj} → Tăng bộ đếm C0 lên ${cv.cv}/5` : `Băng tải ${qCv} đang chạy — Đã đếm ${cv.cv}/5 SP (Loại lỗi: ${cv.rejected})`;
+    stEn = `Conveyor running — Good count: ${cv.cv}/5 · Rejected: ${cv.rejected}`;
+  }
+
+  return {
+    lad, mech, ctrls, leds, ioRows,
+    meterLbl:"SẢN LƯỢNG / COUNTER C0", meterVal:cv.cv + " / " + cv.pv, meterPct:(cv.cv / cv.pv) * 100,
+    meterSub:"Đã gạt lỗi / Rejected: " + cv.rejected,
+    stVi, stEn
+  };
+}
+
+// ---------- DEVICE 5: REVERSING HOIST WITH BRAKE & LIMIT SWITCHES ----------
+function buildHoistView(){
+  const h = vlab.hoist;
+  const iStop = vAddr("I0.0"), iUp = vAddr("I0.1"), iDn = vAddr("I0.2"), iTop = vAddr("I0.3"), iBot = vAddr("I0.4");
+  const qUp = vAddr("Q0.0"), qDn = vAddr("Q0.1"), qBrk = vAddr("Q0.2");
+  const stopOk = h.stopPulse <= 0;
+  const r1Or = (h.upPulse > 0) || h.up;
+  const r1AfterStop = r1Or && stopOk;
+  const r1AfterTop = r1AfterStop && !h.lsTop;
+  const r1Out = r1AfterTop && !h.dn;
+
+  const r2Or = (h.dnPulse > 0) || h.dn;
+  const r2AfterStop = r2Or && stopOk;
+  const r2AfterBot = r2AfterStop && !h.lsBot;
+  const r2Out = r2AfterBot && !h.up;
+
+  const lad = `<svg viewBox="0 0 520 264">
+    <text x="16" y="18" font-family="sans-serif" font-size="18" font-weight="900" fill="#dc2626">+</text>
+    <text x="498" y="18" font-family="sans-serif" font-size="20" font-weight="900" fill="#2563eb">−</text>
+    ${svgWire(22, 22, 22, 250, true)}
+    ${svgWire(498, 22, 498, 250, h.up || h.dn || h.brk)}
+
+    <!-- RUNG 1: (UP || Q0.0) & NC Stop & NC LS_Top & NC Q0.1 -> Q0.0 UP -->
+    ${svgWire(22, 42, 58, 42, true)}
+    ${svgContact(80, 42, "NO", iUp + "_Lên", h.upPulse>0)}
+    ${svgWire(22, 74, 58, 74, true)}
+    ${svgContact(80, 74, "NO", qUp, h.up)}
+    ${svgWire(102, 42, 130, 42, h.upPulse>0)}
+    ${svgWire(102, 74, 130, 74, h.up)}
+    ${svgWire(130, 42, 130, 74, r1Or)}
+    ${svgWire(130, 42, 166, 42, r1Or)}
+    ${svgContact(188, 42, "NC", iStop + "_Stop", r1AfterStop)}
+    ${svgWire(210, 42, 246, 42, r1AfterStop)}
+    ${svgContact(268, 42, "NC", iTop + "_Top", r1AfterTop)}
+    ${svgWire(290, 42, 326, 42, r1AfterTop)}
+    ${svgContact(348, 42, "NC", qDn, r1Out, "Interlock")}
+    ${svgWire(370, 42, 408, 42, r1Out)}
+    ${svgCoil(430, 42, qUp + "_UP", "↑ Nâng / Up", h.up)}
+    ${svgWire(452, 42, 498, 42, h.up)}
+
+    <!-- RUNG 2: (DN || Q0.1) & NC Stop & NC LS_Bot & NC Q0.0 -> Q0.1 DN -->
+    ${svgWire(22, 122, 58, 122, true)}
+    ${svgContact(80, 122, "NO", iDn + "_Xuống", h.dnPulse>0)}
+    ${svgWire(22, 154, 58, 154, true)}
+    ${svgContact(80, 154, "NO", qDn, h.dn)}
+    ${svgWire(102, 122, 130, 122, h.dnPulse>0)}
+    ${svgWire(102, 154, 130, 154, h.dn)}
+    ${svgWire(130, 122, 130, 154, r2Or)}
+    ${svgWire(130, 122, 166, 122, r2Or)}
+    ${svgContact(188, 122, "NC", iStop + "_Stop", r2AfterStop)}
+    ${svgWire(210, 122, 246, 122, r2AfterStop)}
+    ${svgContact(268, 122, "NC", iBot + "_Bot", r2AfterBot)}
+    ${svgWire(290, 122, 326, 122, r2AfterBot)}
+    ${svgContact(348, 122, "NC", qUp, r2Out, "Interlock")}
+    ${svgWire(370, 122, 408, 122, r2Out)}
+    ${svgCoil(430, 122, qDn + "_DN", "↓ Hạ / Down", h.dn)}
+    ${svgWire(452, 122, 498, 122, h.dn)}
+
+    <!-- RUNG 3: (Q0.0 || Q0.1) -> Q0.2 Brake Release -->
+    ${svgWire(22, 204, 58, 204, true)}
+    ${svgContact(80, 204, "NO", qUp, h.up)}
+    ${svgWire(22, 236, 58, 236, true)}
+    ${svgContact(80, 236, "NO", qDn, h.dn)}
+    ${svgWire(102, 204, 134, 204, h.up)}
+    ${svgWire(102, 236, 134, 236, h.dn)}
+    ${svgWire(134, 204, 134, 236, h.brk)}
+    ${svgWire(134, 204, 408, 204, h.brk)}
+    ${svgCoil(430, 204, qBrk + "_BRK", "Mở phanh / Brake", h.brk)}
+    ${svgWire(452, 204, 498, 204, h.brk)}
+  </svg>`;
+
+  const cabY = 166 - (h.height / 100) * 102; // 166 (bottom) .. 64 (top)
+  const brkGap = h.brk ? 6 : 0;
+
+  const mech = `<svg viewBox="0 0 420 215">
+    <!-- Hoist Frame -->
+    <rect x="125" y="14" width="120" height="190" fill="#e2e8f0" stroke="#475569" stroke-width="3" rx="6"/>
+    <line x1="145" y1="45" x2="145" y2="202" stroke="#94a3b8" stroke-width="3"/>
+    <line x1="225" y1="45" x2="225" y2="202" stroke="#94a3b8" stroke-width="3"/>
+
+    <!-- Top Winch Drum + Electromagnetic Brake -->
+    <g transform="translate(185,32)">
+      <circle cx="0" cy="0" r="15" fill="#1e3a8a" stroke="#0f172a" stroke-width="2"/>
+      <g transform="rotate(${h.drumAng.toFixed(0)})">
+        <line x1="-10" y1="0" x2="10" y2="0" stroke="#fde047" stroke-width="3"/>
+        <line x1="0" y1="-10" x2="0" y2="10" stroke="#fde047" stroke-width="3"/>
+      </g>
+    </g>
+    <!-- Brake shoes left & right of drum -->
+    <rect x="${161 - brkGap}" y="22" width="8" height="20" rx="2" fill="${h.brk?'#16a34a':'#dc2626'}"/>
+    <rect x="${201 + brkGap}" y="22" width="8" height="20" rx="2" fill="${h.brk?'#16a34a':'#dc2626'}"/>
+    <text x="64" y="30" text-anchor="middle" font-size="10" font-weight="900" fill="${h.brk?'#15803d':'#dc2626'}">PHANH ${qBrk}</text>
+    <text x="64" y="43" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">${h.brk?'ĐANG MỞ (NHẢ)':'ĐANG KHÓA CỨNG'}</text>
+
+    <!-- Steel Cable -->
+    <line x1="185" y1="47" x2="185" y2="${cabY.toFixed(1)}" stroke="#334155" stroke-width="3"/>
+
+    <!-- Cargo Cage -->
+    <rect x="150" y="${cabY.toFixed(1)}" width="70" height="34" rx="5" fill="#f59e0b" stroke="#92400e" stroke-width="2.5"/>
+    <text x="185" y="${(cabY+21).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fff">TẢI HÀNG</text>
+
+    <!-- Limit Switch TOP -->
+    <rect x="248" y="68" width="20" height="16" rx="3" fill="${h.lsTop?'#16a34a':'#334155'}"/>
+    <text x="275" y="76" font-size="10" font-weight="900" fill="#0f172a">LS_Top (Tầng 2)</text>
+    <text x="275" y="88" font-family="monospace" font-size="9.5" font-weight="800" fill="${h.lsTop?'#15803d':'#64748b'}">${iTop}: ${h.lsTop?'1 (CHẠM)':'0'}</text>
+
+    <!-- Limit Switch BOT -->
+    <rect x="248" y="172" width="20" height="16" rx="3" fill="${h.lsBot?'#16a34a':'#334155'}"/>
+    <text x="275" y="180" font-size="10" font-weight="900" fill="#0f172a">LS_Bot (Tầng 1)</text>
+    <text x="275" y="192" font-family="monospace" font-size="9.5" font-weight="800" fill="${h.lsBot?'#15803d':'#64748b'}">${iBot}: ${h.lsBot?'1 (CHẠM)':'0'}</text>
+
+    <!-- Direction Indicator -->
+    <text x="330" y="130" text-anchor="middle" font-size="12" font-weight="900" fill="${h.up?'#15803d':(h.dn?'#1d4ed8':'#64748b')}">
+      ${h.up ? "▲ ĐANG NÂNG" : (h.dn ? "▼ ĐANG HẠ" : "■ ĐÃ KHÓA PHANH")}
+    </text>
+  </svg>`;
+
+  const ctrls = `
+    <div class="vcp-head">ĐIỀU KHIỂN / CONTROL</div>
+    <div class="vcp-btn-row">
+      <button class="vcp-btn ${h.up?'active-on':''}" onclick="vlabAction('UP')">
+        <span class="vcp-dot g">▲</span>
+        <span class="vcp-txt"><b class="tg">NÂNG LÊN</b><small>Up · ${iUp}</small></span>
+      </button>
+      <button class="vcp-btn ${h.dn?'active-on':''}" onclick="vlabAction('DN')">
+        <span class="vcp-dot b">▼</span>
+        <span class="vcp-txt"><b class="tb">HẠ XUỐNG</b><small>Down · ${iDn}</small></span>
+      </button>
+      <button class="vcp-btn ${(!h.up&&!h.dn)?'active-warn':''}" onclick="vlabAction('STOP')">
+        <span class="vcp-dot r">■</span>
+        <span class="vcp-txt"><b class="tr">STOP</b><small>Dừng · ${iStop}</small></span>
+      </button>
+    </div>
+  `;
+
+  const leds = [
+    { a:iStop, on:h.stopPulse>0 }, { a:iTop, on:h.lsTop }, { a:qUp, on:h.up },
+    { a:iUp, on:h.upPulse>0 }, { a:iBot, on:h.lsBot }, { a:qDn, on:h.dn },
+    { a:iDn, on:h.dnPulse>0 }, { a:qBrk, on:h.brk }
+  ];
+
+  const ioRows = [
+    { cls:"row-in", a:iStop, live:h.stopPulse>0, desc:"STOP – Dừng & đóng phanh ngay" },
+    { cls:"row-in", a:iUp, live:h.upPulse>0, desc:"Nút Nâng lên / Hoist Up" },
+    { cls:"row-in", a:iDn, live:h.dnPulse>0, desc:"Nút Hạ xuống / Hoist Down" },
+    { cls:"row-in", a:iTop, live:h.lsTop, desc:"LS_Top – Hành trình giới hạn trên" },
+    { cls:"row-in", a:iBot, live:h.lsBot, desc:"LS_Bot – Hành trình giới hạn dưới" },
+    { cls:"row-out", a:qUp, live:h.up, desc:"Động cơ chạy nâng (khóa chéo Hạ)" },
+    { cls:"row-out", a:qDn, live:h.dn, desc:"Động cơ chạy hạ (khóa chéo Nâng)" },
+    { cls:"row-out", a:qBrk, live:h.brk, desc:"Cuộn hút mở phanh điện từ an toàn" }
+  ];
+
+  let stVi = h.lsBot ? "Đang ở Tầng 1 (LS_Bot=1) · Phanh khóa — Bấm NÂNG LÊN" : (h.lsTop ? "Đang ở Tầng 2 (LS_Top=1) · Phanh khóa — Bấm HẠ XUỐNG" : "Đang dừng giữa hành trình · Phanh điện từ đang khóa cứng");
+  let stEn = "Hoist stationary — Electromagnetic brake engaged";
+  if(h.up){
+    stVi = `${qUp} có điện + Mở phanh ${qBrk} → Đang NÂNG lên Tầng 2 (${Math.round(h.height)}%)`;
+    stEn = "Hoist UP energized + Brake released → Moving to Top limit";
+  } else if(h.dn){
+    stVi = `${qDn} có điện + Mở phanh ${qBrk} → Đang HẠ xuống Tầng 1 (${Math.round(h.height)}%)`;
+    stEn = "Hoist DOWN energized + Brake released → Moving to Bottom limit";
+  }
+
+  return {
+    lad, mech, ctrls, leds, ioRows,
+    meterLbl:"ĐỘ CAO / HEIGHT", meterVal:Math.round(h.height) + "%", meterPct:h.height,
+    meterSub:"Phanh / Brake: " + (h.brk ? "ĐANG MỞ" : "KHÓA AN TOÀN"),
+    stVi, stEn
+  };
+}
+
+// ==================== VISUAL LAB RENDERING & TICK ====================
+function renderVlabDevBar(){
+  document.getElementById("vlabDevBar").innerHTML = VLAB_DEVICES.map(d => `
+    <button class="vlab-dev-btn ${vlab.dev===d.id?'active':''}" onclick="selectVlabDevice('${d.id}')">${d.ic} ${d.tab}</button>
+  `).join("");
+}
+
+function renderVlabFull(){
+  renderVlabDevBar();
+  const meta = VLAB_DEVICES.find(x => x.id === vlab.dev) || VLAB_DEVICES[0];
+  document.getElementById("vlabTitle").textContent = meta.title;
+  document.getElementById("vlabSub").textContent = meta.sub;
+  document.getElementById("vlabPlcBoxTitle").textContent = plc.std === "siemens" ? "PLC · SIEMENS S7" : "PLC · MITSU / DELTA";
+  ["btnStdMitsu","vBtnStdMitsu"].forEach(id => { const el=document.getElementById(id); if(el) el.classList.toggle("active", plc.std==="mitsu"); });
+  ["btnStdSiemens","vBtnStdSiemens"].forEach(id => { const el=document.getElementById(id); if(el) el.classList.toggle("active", plc.std==="siemens"); });
+  const view = buildVlabView();
+  document.getElementById("vlabCtrlPanel").innerHTML = view.ctrls;
+  applyVlabView(view);
+}
+
+function applyVlabView(view){
+  document.getElementById("vlabLadderWrap").innerHTML = view.lad;
+  document.getElementById("vlabMechWrap").innerHTML = view.mech;
+  document.getElementById("vlabLedGrid").innerHTML = view.leds.map(l => `
+    <div class="vl-led ${l.err?'err':''} ${l.on?'on':''}"><i></i>${l.a}</div>
+  `).join("");
+  document.getElementById("vlabMeterLbl").textContent = view.meterLbl;
+  document.getElementById("vlabMeterVal").textContent = view.meterVal;
+  document.getElementById("vlabMeterBar").style.width = Math.max(0, Math.min(100, view.meterPct)).toFixed(1) + "%";
+  document.getElementById("vlabMeterSub").textContent = view.meterSub;
+  document.getElementById("vlabIoTable").innerHTML = `
+    <table><tbody>
+      ${view.ioRows.map(r => `
+        <tr class="${r.cls} ${r.live?'live':''}">
+          <td>${r.a}</td>
+          <td><span class="vlab-io-dot"></span>${r.desc}</td>
+        </tr>
+      `).join("")}
+    </tbody></table>
+  `;
+  document.getElementById("vlabStatusVi").textContent = view.stVi;
+  document.getElementById("vlabStatusEn").textContent = view.stEn;
+}
+
+function updateVlabFrame(){
+  const view = buildVlabView();
+  applyVlabView(view);
+  // Keep control button highlight states synced without destroying click targets mid-tap
+  if(vlab.dev === "stardelta" || vlab.dev === "tank"){
+    // Update labels if OL or Drain toggled
+    document.getElementById("vlabCtrlPanel").innerHTML = view.ctrls;
+  }
+}
+
+// 60ms smooth animation loop for Visual PLC Lab
+setInterval(() => {
+  if(state.tab === "plc" && vlab.subMode === "visual"){
+    tickVlabPhysics(0.06);
+    const view = buildVlabView();
+    applyVlabView(view);
+  }
+}, 60);
 
 // ==================== MASTER RENDER ====================
 function renderCurrentTab(){
