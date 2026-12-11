@@ -1,5 +1,5 @@
 {
-  "web_version": 9,
+  "web_version": 10,
   "html_url": "https://raw.githubusercontent.com/trantuanmanh007-byte/VfdSimulatorApp/main/app/src/main/assets/index.html",
-  "changelog": "Bản v2.5: Bổ sung hướng dẫn tự viết PLC Ladder 2 chuẩn, 4 lỗi tủ điện thường gặp và mạch mẫu Còi báo 3s chạy VFD"
+  "changelog": "Bản v2.6: Bổ sung giao diện PLC trực quan nền sáng cho 5 thiết bị công nghiệp (Xi-lanh, Sao-Tam Giác, Bơm 2 phao, Băng tải đếm/gạt, Cẩu trục có phanh)"
 }
