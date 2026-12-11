@@ -1,5 +1,5 @@
 {
-  "web_version": 10,
+  "web_version": 11,
   "html_url": "https://raw.githubusercontent.com/trantuanmanh007-byte/VfdSimulatorApp/main/app/src/main/assets/index.html",
-  "changelog": "Bản v2.6: Bổ sung giao diện PLC trực quan nền sáng cho 5 thiết bị công nghiệp (Xi-lanh, Sao-Tam Giác, Bơm 2 phao, Băng tải đếm/gạt, Cẩu trục có phanh)"
+  "changelog": "Bản v2.7: Nâng cấp tab Đấu Dây sang sơ đồ nền sáng trực quan 6 cụm tương tác (2 dây / 3 dây, CB, chiết áp, đèn báo lỗi 24VDC, điện trở xả) cho cả 5 hãng biến tần"
 }
