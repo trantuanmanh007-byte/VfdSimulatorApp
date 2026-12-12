@@ -1,5 +1,5 @@
 {
-  "web_version": 11,
+  "web_version": 12,
   "html_url": "https://raw.githubusercontent.com/trantuanmanh007-byte/VfdSimulatorApp/main/app/src/main/assets/index.html",
-  "changelog": "Bản v2.7: Nâng cấp tab Đấu Dây sang sơ đồ nền sáng trực quan 6 cụm tương tác (2 dây / 3 dây, CB, chiết áp, đèn báo lỗi 24VDC, điện trở xả) cho cả 5 hãng biến tần"
+  "changelog": "Bản v2.8: Thêm cảnh báo khóa chéo đỏ trên Ladder, âm thanh còi báo động/contactor offline và mạch Đảo chiều Động cơ KM1/KM2 (tổng 6 thiết bị trực quan)"
 }
