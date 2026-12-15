@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Mô Phỏng Tủ Biến Tần 3 Pha, PLC &amp; Đồng Hồ VOM v2.9</title>
+<title>Mô Phỏng Tủ Biến Tần 3 Pha, VOM &amp; Thẻ Tự Động PLC v3.1</title>
 <style>
 :root{
   --bg:#0b111d;
@@ -729,49 +729,199 @@ td code{color:#fde047;font-weight:800;}
   padding:2px 6px;border-radius:5px;white-space:nowrap;display:inline-block;
 }
 
-/* ================= PLC WRITING GUIDE (v2.5) ================= */
-.plc-guide-block{
+/* ================= PLC VISUAL 7-CARD GUIDE DECK (v3.0) ================= */
+.plc-learn-top{
+  display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;
   background:#0f172a;border:1px solid var(--border);border-radius:10px;
-  padding:11px 12px;margin-bottom:10px;
+  padding:8px 10px;margin-bottom:9px;
 }
-.plc-guide-block:last-child{margin-bottom:0;}
-.plc-guide-block h4{
-  margin:0 0 7px 0;font-size:13.5px;font-weight:800;color:#38bdf8;
-  display:flex;align-items:center;gap:6px;
+.plc-learn-pills{
+  display:flex;gap:5px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;
+  scrollbar-width:thin;
 }
-.pg-steps{margin:0;padding-left:18px;font-size:12.8px;color:#e2e8f0;}
-.pg-steps li{margin-bottom:7px;line-height:1.5;}
-.pg-steps b{color:#fff;}
-.pg-steps code{
-  background:#090f1c;border:1px solid #263552;color:#fde047;
-  padding:1px 5px;border-radius:4px;font-family:monospace;font-size:12px;
+.pl-pill{
+  flex:0 0 auto;background:#141e33;border:1.5px solid #2b3c5e;color:#cbd5e1;
+  border-radius:999px;padding:6px 11px;font-size:11.5px;font-weight:800;
+  cursor:pointer;transition:all .14s;white-space:nowrap;
 }
-.pg-formula{
-  background:#090f1c;border:1px solid #38bdf8;border-radius:8px;
-  padding:8px 10px;font-family:monospace;font-size:12px;color:#86efac;
-  margin:6px 0;line-height:1.5;
+.pl-pill.active{
+  background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;
+  border-color:#7dd3fc;box-shadow:0 2px 10px rgba(56,189,248,0.3);
 }
-.pg-ladder-code{
-  background:#070b14;border:1px solid #2b3c5e;border-radius:8px;
-  padding:9px 10px;font-family:"Courier New",Consolas,monospace;
-  font-size:11.5px;color:#e2e8f0;overflow-x:auto;white-space:pre;
-  line-height:1.55;margin:6px 0 8px 0;
+.pl-card{
+  background:#ffffff;color:#0f172a;border:2px solid #cbd5e1;
+  border-radius:14px;overflow:hidden;
+  box-shadow:0 8px 24px rgba(0,0,0,0.4);
+  margin-bottom:10px;touch-action:pan-y;
 }
-.pg-pitfall{
-  background:rgba(239,68,68,0.09);border:1px solid rgba(239,68,68,0.38);
-  border-radius:8px;padding:8px 10px;margin-bottom:7px;font-size:12.5px;color:#fecaca;
+.pl-card-head{
+  padding:12px 14px;color:#fff;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
 }
-.pg-pitfall:last-child{margin-bottom:0;}
-.pg-pitfall b{color:#fca5a5;}
-.pg-pitfall code{
-  background:#1f0a0a;border:1px solid #7f1d1d;color:#fde047;
-  padding:1px 5px;border-radius:4px;font-family:monospace;font-size:11.5px;
+.pl-card-head h2{margin:0;font-size:16.5px;font-weight:900;line-height:1.25;}
+.pl-card-head p{margin:3px 0 0 0;font-size:12px;opacity:0.92;font-weight:600;}
+.pl-step-badge{
+  background:rgba(15,23,42,0.35);border:1px solid rgba(255,255,255,0.35);
+  color:#fef08a;font-family:monospace;font-size:12px;font-weight:900;
+  padding:4px 9px;border-radius:999px;flex-shrink:0;
 }
-.pg-btn-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;}
+.pl-card-body{padding:12px 13px 14px 13px;}
+.pl-svg-box{
+  background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:10px;
+  padding:8px 6px;margin-bottom:10px;overflow-x:auto;
+}
+.pl-svg-box svg{display:block;width:100%;min-width:310px;height:auto;}
+
+/* 8 Core Commands Grid */
+.pl-cmd-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;
+}
+@media(min-width:680px){.pl-cmd-grid{grid-template-columns:repeat(4,1fr);}}
+.pl-cmd-tile{
+  background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:10px;
+  padding:8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;
+}
+.pl-cmd-tile svg{width:100%;max-width:118px;height:42px;}
+.pl-cmd-name{font-size:12px;font-weight:900;color:#0f172a;line-height:1.2;}
+.pl-cmd-desc{font-size:11.2px;color:#475569;line-height:1.35;}
+.pl-cmd-addr{
+  font-family:monospace;font-size:10.5px;font-weight:800;
+  background:#e0f2fe;color:#0369a1;padding:1px 6px;border-radius:4px;
+}
+
+/* Info Callouts inside Bright Card */
+.pl-callout{
+  border-radius:9px;padding:9px 11px;font-size:12.5px;line-height:1.45;
+  margin-top:8px;font-weight:600;
+}
+.pl-callout.yellow{background:#fef9c3;border:1.5px solid #eab308;color:#713f12;}
+.pl-callout.blue{background:#e0f2fe;border:1.5px solid #38bdf8;color:#0c4a6e;}
+.pl-callout.green{background:#dcfce7;border:1.5px solid #22c55e;color:#14532d;}
+.pl-callout.red{background:#fee2e2;border:1.5px solid #ef4444;color:#7f1d1d;}
+.pl-callout code{
+  background:rgba(15,23,42,0.1);padding:1px 5px;border-radius:4px;
+  font-family:monospace;font-weight:900;color:#0f172a;
+}
+
+/* 3-Step Hand Action Strip */
+.pl-3steps{
+  display:grid;grid-template-columns:1fr;gap:7px;margin:8px 0;
+}
+@media(min-width:600px){.pl-3steps{grid-template-columns:repeat(3,1fr);}}
+.pl-st-box{
+  background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:9px;padding:8px 10px;
+}
+.pl-st-num{
+  display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:900;
+  color:#fff;background:#0284c7;padding:2px 8px;border-radius:999px;margin-bottom:4px;
+}
+.pl-st-box.g .pl-st-num{background:#16a34a;}
+.pl-st-box.r .pl-st-num{background:#dc2626;}
+.pl-st-box.a .pl-st-num{background:#d97706;}
+.pl-st-txt{font-size:12px;color:#1e293b;line-height:1.4;}
+.pl-st-txt b{color:#0f172a;}
+
+/* Data Types & Interactive Analog 4-20mA Lab */
+.pl-dtype-row{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:10px;
+}
+@media(min-width:640px){.pl-dtype-row{grid-template-columns:repeat(5,1fr);}}
+.pl-dtype{
+  background:#f8fafc;border:1.5px solid #cbd5e1;border-top-width:4px;
+  border-radius:8px;padding:7px;text-align:center;
+}
+.pl-dtype b{display:block;font-family:monospace;font-size:13px;color:#0f172a;}
+.pl-dtype small{display:block;font-size:10.5px;color:#475569;margin-top:2px;line-height:1.25;}
+.pl-dtype span{
+  display:inline-block;margin-top:4px;font-family:monospace;font-size:10px;font-weight:800;
+  background:#e2e8f0;color:#1e293b;padding:1px 5px;border-radius:4px;
+}
+
+.pl-analog-lab{
+  background:#0f172a;color:#e2e8f0;border:2px solid #38bdf8;
+  border-radius:11px;padding:10px 11px;margin-top:6px;
+}
+.pl-analog-head{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+  margin-bottom:8px;font-size:12px;font-weight:900;color:#7dd3fc;
+}
+.pl-sensor-btns{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;}
+.pl-sbtn{
+  background:#162238;border:1px solid #334155;color:#cbd5e1;
+  border-radius:7px;padding:5px 8px;font-size:11.5px;font-weight:800;cursor:pointer;
+}
+.pl-sbtn.active{background:#0284c7;color:#fff;border-color:#38bdf8;}
+.pl-analog-pipe{
+  display:grid;grid-template-columns:1fr;gap:7px;margin-top:8px;
+}
+@media(min-width:560px){.pl-analog-pipe{grid-template-columns:1fr 1fr 1fr;}}
+.pl-apipe-box{
+  background:#182338;border:1.5px solid #334155;border-radius:9px;
+  padding:8px;text-align:center;
+}
+.pl-apipe-box.err{background:#450a0a;border-color:#ef4444;}
+.pl-apipe-lbl{font-size:10.5px;font-weight:800;color:#94a6c4;text-transform:uppercase;}
+.pl-apipe-val{font-family:monospace;font-size:21px;font-weight:900;color:#fde047;margin:2px 0;}
+.pl-apipe-sub{font-size:10.5px;color:#cbd5e1;font-family:monospace;}
+
+/* Industrial Architecture 7 Modules */
+.pl-arch-main{
+  background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;
+  border-radius:10px;padding:9px 12px;text-align:center;margin-bottom:9px;
+}
+.pl-arch-main b{font-size:14px;display:block;}
+.pl-arch-main small{font-size:11.5px;opacity:0.9;}
+.pl-arch-grid{
+  display:grid;grid-template-columns:1fr;gap:7px;
+}
+@media(min-width:560px){.pl-arch-grid{grid-template-columns:1fr 1fr;}}
+.pl-arch-item{
+  background:#f8fafc;border:1.5px solid #cbd5e1;border-left:5px solid #0284c7;
+  border-radius:8px;padding:7px 9px;
+}
+.pl-arch-item b{display:block;font-size:12.5px;color:#0f172a;}
+.pl-arch-item small{display:block;font-size:11.5px;color:#475569;margin-top:2px;line-height:1.35;}
+
+/* 4 Pitfalls: Wrong vs Right */
+.pl-mistake-grid{display:grid;grid-template-columns:1fr;gap:8px;}
+@media(min-width:640px){.pl-mistake-grid{grid-template-columns:1fr 1fr;}}
+.pl-mcard{
+  background:#fff;border:1.5px solid #fca5a5;border-radius:10px;overflow:hidden;
+}
+.pl-mcard-h{
+  background:#fef2f2;color:#991b1b;font-size:12.5px;font-weight:900;
+  padding:7px 10px;border-bottom:1px solid #fecaca;
+}
+.pl-mcard-b{padding:8px 10px;font-size:12px;color:#1e293b;line-height:1.4;}
+.pl-mcard-b .bad{color:#b91c1c;margin-bottom:4px;}
+.pl-mcard-b .good{color:#15803d;font-weight:700;}
+.pl-mcard-b code{background:#f1f5f9;padding:1px 4px;border-radius:4px;font-family:monospace;font-weight:900;color:#0f172a;}
+
+/* Card Navigation Footer */
+.pl-nav-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:#0f172a;border:1px solid var(--border);border-radius:10px;
+  padding:8px 10px;
+}
+.pl-nav-btn{
+  background:#182338;border:1.5px solid #334155;color:#e2e8f0;
+  border-radius:8px;padding:8px 14px;font-size:12.5px;font-weight:800;cursor:pointer;
+}
+.pl-nav-btn.primary{
+  background:linear-gradient(135deg,#0284c7,#2563eb);border-color:#38bdf8;color:#fff;
+}
+.pl-nav-btn:disabled{opacity:0.35;cursor:not-allowed;}
+.pl-cta-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;}
+.pl-cta-btn{
+  flex:1;min-width:150px;border:none;border-radius:9px;padding:9px 12px;
+  font-size:12.5px;font-weight:800;cursor:pointer;color:#fff;
+  background:linear-gradient(135deg,#16a34a,#15803d);
+}
+.pl-cta-btn.sec{background:linear-gradient(135deg,#0284c7,#1d4ed8);}
 
 /* ================= VISUAL PLC LAB (v2.6) ================= */
 .plc-mode-switch{
-  display:grid;grid-template-columns:1fr 1fr;gap:6px;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:5px;
   background:#0a101d;border:1px solid #2b3f66;border-radius:10px;
   padding:5px;margin-bottom:10px;
 }
@@ -1235,6 +1385,66 @@ td code{color:#fde047;font-weight:800;}
 .vom-tp-group:hover .vom-tp-ring{stroke-width:3;}
 .vom-tp-active-r{animation:tpPulse 1.1s ease-in-out infinite;}
 .vom-tp-active-b{animation:tpPulse 1.1s ease-in-out infinite;}
+
+/* ================= AUTO-CARD GENERATOR MODAL (v3.1) ================= */
+.ac-backdrop{
+  position:fixed;inset:0;z-index:1050;
+  background:rgba(5,10,20,0.86);
+  backdrop-filter:blur(4px);
+  display:flex;align-items:flex-start;justify-content:center;
+  padding:10px;overflow-y:auto;
+}
+.ac-shell{
+  width:100%;max-width:780px;margin:auto;
+  background:#0f172a;border:2px solid #38bdf8;border-radius:16px;
+  padding:11px;box-shadow:0 16px 40px rgba(0,0,0,0.75);
+}
+.ac-topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  flex-wrap:wrap;margin-bottom:8px;padding-bottom:8px;
+  border-bottom:1px solid var(--border);
+}
+.ac-title-wrap{min-width:0;flex:1;}
+.ac-title{font-size:14.5px;font-weight:900;color:#7dd3fc;line-height:1.25;}
+.ac-sub{font-size:11.5px;color:#94a6c4;margin-top:2px;}
+.ac-close-btn{
+  background:#dc2626;color:#fff;border:none;border-radius:8px;
+  padding:6px 11px;font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0;
+}
+.ac-io-tbl{
+  width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px;
+  border:1.5px solid #cbd5e1;border-radius:8px;overflow:hidden;
+}
+.ac-io-tbl th{background:#e2e8f0;color:#0f172a;font-weight:900;padding:6px 8px;border-bottom:1.5px solid #cbd5e1;}
+.ac-io-tbl td{padding:6px 8px;border-bottom:1px solid #e2e8f0;color:#1e293b;font-weight:600;}
+.ac-io-tbl td.ac-code{font-family:monospace;font-weight:900;color:#0369a1;white-space:nowrap;}
+.ac-io-tbl tr.ac-in{background:#fefce8;}
+.ac-io-tbl tr.ac-out{background:#f0f9ff;}
+.ac-io-tbl tr.ac-mem{background:#f0fdf4;}
+.ac-io-tbl tr.ac-tc{background:#fff7ed;}
+.ac-tag-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
+.ac-tag{
+  font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;
+  background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;
+}
+.ac-tag.g{background:#dcfce7;color:#15803d;border-color:#86efac;}
+.ac-tag.a{background:#fef3c7;color:#92400e;border-color:#fcd34d;}
+.ac-tag.r{background:#fee2e2;color:#991b1b;border-color:#fca5a5;}
+.ac-tag.p{background:#f3e8ff;color:#6b21a8;border-color:#d8b4fe;}
+.ac-explain-ul{margin:6px 0 0 0;padding-left:18px;font-size:12.5px;color:#1e293b;line-height:1.5;}
+.ac-explain-ul li{margin-bottom:5px;}
+.ac-explain-ul code{background:#e2e8f0;color:#0f172a;padding:1px 5px;border-radius:4px;font-family:monospace;font-weight:900;}
+.ac-audit-item{
+  border-radius:9px;padding:8px 10px;margin-bottom:7px;font-size:12.3px;line-height:1.45;
+}
+.ac-audit-item.err{background:#fee2e2;border:1.5px solid #ef4444;color:#7f1d1d;}
+.ac-audit-item.warn{background:#fef9c3;border:1.5px solid #eab308;color:#713f12;}
+.ac-audit-item.ok{background:#dcfce7;border:1.5px solid #22c55e;color:#14532d;}
+.ac-card-btn{
+  background:linear-gradient(135deg,#0284c7,#2563eb)!important;
+  color:#fff!important;border-color:#7dd3fc!important;
+  box-shadow:0 2px 8px rgba(56,189,248,0.28);
+}
 </style>
 </head>
 <body>
@@ -1247,7 +1457,7 @@ td code{color:#fde047;font-weight:800;}
       <div class="title-col">
         <div class="title-row">
           <h1>Mô Phỏng Tủ Biến Tần 3 Pha</h1>
-          <span class="ver-badge">v2.9 · Đồng Hồ VOM 2 Que Đo &amp; Dò Lỗi Ẩn</span>
+          <span class="ver-badge">v3.1 · Tự Động Tạo Thẻ PLC &amp; VOM</span>
         </div>
         <div class="subtitle">Tủ biến tần 5 hãng · PLC Ladder (Mitsu/Siemens) · Mã lỗi · Tính tủ Offline</div>
       </div>
@@ -1415,10 +1625,11 @@ td code{color:#fde047;font-weight:800;}
 
   <!-- ================= TAB PLC LADDER (v2.6: VISUAL LAB + EDITOR) ================= -->
   <div id="tab-plc" class="tab-pane hidden">
-    <!-- 2-Mode Switcher -->
+    <!-- 3-Mode Switcher (v3.0) -->
     <div class="plc-mode-switch">
-      <button id="btnPlcSubVis" class="pms-btn active" onclick="setPlcSubMode('visual')">🎬 Mô Phỏng Trực Quan (6 Thiết Bị)</button>
-      <button id="btnPlcSubEdit" class="pms-btn" onclick="setPlcSubMode('editor')">✏️ Tự Viết Ladder (+ Liên Kết VFD)</button>
+      <button id="btnPlcSubVis" class="pms-btn active" onclick="setPlcSubMode('visual')">🎬 Mô Phỏng (6 Máy)</button>
+      <button id="btnPlcSubEdit" class="pms-btn" onclick="setPlcSubMode('editor')">✏️ Tự Viết Ladder</button>
+      <button id="btnPlcSubLearn" class="pms-btn" onclick="setPlcSubMode('learn')">🎓 Học PLC (7 Thẻ)</button>
     </div>
 
     <!-- ===== SUB-MODE A: VISUAL INTERACTIVE PLC LAB (5 DEVICES) ===== -->
@@ -1437,6 +1648,7 @@ td code{color:#fde047;font-weight:800;}
           <button id="vSpd05" class="lr-mini-btn" onclick="setVlabSpeed(0.5)">0.5x</button>
           <button id="vSpd1" class="lr-mini-btn on" onclick="setVlabSpeed(1)">1x</button>
           <button id="vSpd2" class="lr-mini-btn" onclick="setVlabSpeed(2)">2x</button>
+          <button class="lr-mini-btn ac-card-btn" onclick="openVlabAutoCards()">🃏 Thẻ hướng dẫn</button>
           <button class="lr-mini-btn" onclick="resetVlabDevice()">🔄 Đặt lại</button>
         </div>
       </div>
@@ -1499,7 +1711,7 @@ td code{color:#fde047;font-weight:800;}
         <div class="plc-run-group">
           <button id="btnPlcRun" class="plc-run-btn" onclick="togglePlcRun()">▶ CHẠY PLC</button>
           <button id="btnPlcLink" class="plc-link-btn on" onclick="togglePlcVfdLink()">🔗 Liên kết VFD: BẬT</button>
-          <button class="plc-std-btn" style="border-color:#38bdf8;color:#7dd3fc;" onclick="jumpToPlcGuide()">🎓 Hướng dẫn viết</button>
+          <button class="plc-std-btn ac-card-btn" onclick="openEditorAutoCards()">🃏 Xem dạng thẻ</button>
         </div>
       </div>
 
@@ -1553,17 +1765,20 @@ td code{color:#fde047;font-weight:800;}
         <button class="scope-btn active" onclick="addPlcRung()">➕ Thêm bậc (Rung)</button>
         <button class="scope-btn" onclick="resetPlcStates()">🔄 Reset Timer/Counter/Bit</button>
         <button class="scope-btn" onclick="clearPlcProgram()">🗑️ Xóa trống mạch</button>
+        <button class="scope-btn ac-card-btn" onclick="openEditorAutoCards()">🃏 Tạo thẻ hướng dẫn mạch này</button>
         <button class="scope-btn" style="margin-left:auto;" onclick="switchTab('sim')">⚡ Xem Motor quay bên Tủ Điện</button>
       </div>
     </div>
 
-    <!-- STEP-BY-STEP PLC WRITING GUIDE (NEW v2.5) -->
-    <div class="card" id="plcGuideCard" style="margin-bottom:12px;">
-      <div class="card-h">
-        <span id="plcGuideCardTitle">🎓 Hướng Dẫn Tự Viết Chương Trình PLC Ladder Từ A–Z</span>
-        <button id="btnTogglePlcGuide" class="scope-btn active" onclick="togglePlcGuide()">Thu gọn</button>
+    <!-- QUICK BANNER TO 7-CARD VISUAL GUIDE (v3.0) -->
+    <div class="card" id="plcGuideCard" style="margin-bottom:12px;background:linear-gradient(135deg,#12223d,#0f172a);border-color:#38bdf8;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:13.5px;font-weight:900;color:#7dd3fc;">🎓 Bộ 7 Thẻ Học PLC Trực Quan (Nền Sáng · Dễ Hiểu)</div>
+          <div style="font-size:12px;color:#cbd5e1;margin-top:2px;">Chu kỳ quét · 8 lệnh cốt lõi · Quy đổi Analog 4–20mA · 2 bài mẫu SVG · Cấu trúc OB1/FC · 4 lỗi cần tránh.</div>
+        </div>
+        <button class="scope-btn active" onclick="setPlcSubMode('learn')">Mở 7 Thẻ Học →</button>
       </div>
-      <div id="plcWriteGuideBody"></div>
     </div>
 
     <!-- COMPLETE SYMBOL REFERENCE DICTIONARY -->
@@ -1574,6 +1789,26 @@ td code{color:#fde047;font-weight:800;}
       </div>
       <div id="plcSymDictBody"></div>
     </div>
+    </div>
+
+    <!-- ===== SUB-MODE C: 7-CARD BRIGHT INFOGRAPHIC PLC GUIDE (v3.0) ===== -->
+    <div id="plc-sub-learn" class="hidden">
+      <div class="plc-learn-top">
+        <div class="plc-std-group">
+          <button id="lBtnStdSiemens" class="plc-std-btn active" onclick="setPlcStd('siemens')">Siemens S7 (I / Q / M)</button>
+          <button id="lBtnStdMitsu" class="plc-std-btn" onclick="setPlcStd('mitsu')">Mitsubishi / Delta (X / Y / M)</button>
+        </div>
+        <span style="font-size:11.5px;color:#94a6c4;font-weight:700;">👆 Lướt ngang hoặc chạm thẻ 1–7</span>
+      </div>
+
+      <div class="plc-learn-pills" id="plcLearnPills"></div>
+      <div id="plcLearnCardHost"></div>
+
+      <div class="pl-nav-bar">
+        <button id="btnLearnPrev" class="pl-nav-btn" onclick="stepPlcLearnCard(-1)">◀ Thẻ trước</button>
+        <span id="plcLearnCounter" style="font-family:monospace;font-size:12.5px;font-weight:900;color:#7dd3fc;">Thẻ 1 / 7</span>
+        <button id="btnLearnNext" class="pl-nav-btn primary" onclick="stepPlcLearnCard(1)">Thẻ tiếp ▶</button>
+      </div>
     </div>
   </div>
 
@@ -1837,6 +2072,30 @@ td code{color:#fde047;font-weight:800;}
     </div>
   </div>
 
+</div>
+
+<!-- AUTO-CARD GUIDE MODAL OVERLAY (v3.1) -->
+<div id="autoCardModal" class="ac-backdrop hidden" onclick="onAutoCardBackdropClick(event)">
+  <div class="ac-shell" onclick="event.stopPropagation()">
+    <div class="ac-topbar">
+      <div class="ac-title-wrap">
+        <div class="ac-title" id="acModalTitle">🃏 Hướng Dẫn Dạng Thẻ Tự Động</div>
+        <div class="ac-sub" id="acModalSub">Tự động phân tích từng bậc thang, đấu dây I/O &amp; soi lỗi logic</div>
+      </div>
+      <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+        <button id="acBtnSiemens" class="lr-mini-btn" onclick="setPlcStdFromAutoCard('siemens')">S7</button>
+        <button id="acBtnMitsu" class="lr-mini-btn" onclick="setPlcStdFromAutoCard('mitsu')">Mitsu</button>
+        <button class="ac-close-btn" onclick="closeAutoCardModal()">Đóng ✕</button>
+      </div>
+    </div>
+    <div class="plc-learn-pills" id="acPillsBar"></div>
+    <div id="acCardHost"></div>
+    <div class="pl-nav-bar">
+      <button id="acBtnPrev" class="pl-nav-btn" onclick="stepAutoCard(-1)">◀ Thẻ trước</button>
+      <span id="acCounter" style="font-family:monospace;font-size:12.5px;font-weight:900;color:#7dd3fc;">Thẻ 1 / 1</span>
+      <button id="acBtnNext" class="pl-nav-btn primary" onclick="stepAutoCard(1)">Thẻ tiếp ▶</button>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -5115,8 +5374,8 @@ function plcAddr(code){
 
 function setPlcStd(s){
   plc.std = s;
-  ["btnStdMitsu","vBtnStdMitsu"].forEach(id => { const el=document.getElementById(id); if(el) el.classList.toggle("active", s==="mitsu"); });
-  ["btnStdSiemens","vBtnStdSiemens"].forEach(id => { const el=document.getElementById(id); if(el) el.classList.toggle("active", s==="siemens"); });
+  ["btnStdMitsu","vBtnStdMitsu","lBtnStdMitsu"].forEach(id => { const el=document.getElementById(id); if(el) el.classList.toggle("active", s==="mitsu"); });
+  ["btnStdSiemens","vBtnStdSiemens","lBtnStdSiemens"].forEach(id => { const el=document.getElementById(id); if(el) el.classList.toggle("active", s==="siemens"); });
   renderPlcTab();
   toast(s === "mitsu" ? "Đã đổi sang chuẩn Mitsubishi / Delta (X, Y, M)" : "Đã đổi sang chuẩn Siemens S7-1200 (I, Q, M)");
 }
@@ -5890,6 +6149,10 @@ function renderPlcEditor(){
       <span>✏️ Sửa ô: NW${e.rungIdx+1} · ${isOut ? "Ngõ ra / Khối hàm" : (e.row==="branch" ? "Nhánh OR cột "+(e.col+1) : "Điều kiện cột "+(e.col+1))}</span>
       <button class="lr-mini-btn" onclick="closePlcEditor()">Đóng ✕</button>
     </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:7px;font-size:11.5px;">
+      <span style="color:var(--muted);font-weight:700;white-space:nowrap;">Tên bậc:</span>
+      <input type="text" value="${(plc.rungs[e.rungIdx].comment||'').replace(/"/g,'&quot;')}" placeholder="Ví dụ: K1 Chính tự giữ, Timer 5s..." oninput="setPlcRungComment(${e.rungIdx}, this.value)" style="flex:1;background:#0b1220;border:1px solid #334155;color:#fde047;border-radius:6px;padding:4px 8px;font-size:11.5px;font-weight:700;">
+    </div>
     <div style="font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:700;">1. Chọn ký hiệu phần tử:</div>
     <div class="pe-syms">
       ${syms.map(s => `<button class="pe-chip ${cell.t===s.t?'active':''}" onclick="setEditCellType('${s.t}')">${s.lbl}</button>`).join("")}
@@ -5913,33 +6176,67 @@ function renderPlcEditor(){
 }
 
 
-// ==================== PLC WRITING GUIDE (NEW v2.5) ====================
-function togglePlcGuide(){
-  plc.guideOpen = !plc.guideOpen;
-  document.getElementById("plcWriteGuideBody").classList.toggle("hidden", !plc.guideOpen);
-  document.getElementById("btnTogglePlcGuide").textContent = plc.guideOpen ? "Thu gọn" : "Mở xem hướng dẫn";
-}
+// ==================== PLC VISUAL 7-CARD GUIDE DECK (v3.0) ====================
+const PLC_LEARN_CARDS = [
+  { id:0, pill:"1. Chu kỳ quét",     title:"Nguyên Lý Quét PLC (Scan Cycle)",              sub:"PLC không chạy cùng lúc như dây điện — nó quét lặp liên tục mỗi vài mili-giây", grad:"linear-gradient(135deg,#0284c7,#1d4ed8)" },
+  { id:1, pill:"2. 8 Lệnh cốt lõi",  title:"8 Ký Hiệu Cốt Lõi PLC Ladder",                 sub:"Thuộc đúng 8 lệnh này là đọc và viết được 90% tủ điện công nghiệp",             grad:"linear-gradient(135deg,#7c3aed,#4f46e5)" },
+  { id:2, pill:"3. Analog 4–20mA",   title:"Kiểu Dữ Liệu & Quy Đổi Analog (4–20mA)",       sub:"Kéo thử dòng cảm biến để hiểu rõ Int thô ↔ Real thực tế",                       grad:"linear-gradient(135deg,#0f766e,#0d9488)" },
+  { id:3, pill:"4. Mạch Tự giữ",     title:"Bài Mẫu 1: Mạch Start / Stop Tự Giữ Chuẩn",    sub:"Hiểu chắc Nhánh 1 ô và vì sao nút Stop NC phải viết NO",                        grad:"linear-gradient(135deg,#15803d,#16a34a)" },
+  { id:4, pill:"5. Đếm CTU",         title:"Bài Mẫu 2: Đếm Sản Phẩm Tự Dừng Băng Tải",     sub:"Dùng Sườn lên + Bộ đếm CTU khóa ngắt băng tải khi đủ số lượng",                 grad:"linear-gradient(135deg,#c2410c,#ea580c)" },
+  { id:5, pill:"6. Máy thật OB1/FC", title:"Cấu Trúc Chương Trình Máy Công Nghiệp Thật",   sub:"Không dồn hết vào 1 mạch dài — chia gọn thành 7 khối chức năng độc lập",        grad:"linear-gradient(135deg,#1e3a8a,#312e81)" },
+  { id:6, pill:"7. 4 Lỗi hay gặp",   title:"4 Sai Lầm Kinh Điển Cần Tránh Khi Viết PLC",   sub:"Nắm trước 4 bẫy này để không bị kẹt mạch khi lên tủ điện thực tế",              grad:"linear-gradient(135deg,#b91c1c,#991b1b)" }
+];
+
+let plcLearn = {
+  idx: 0,
+  analogMa: 12.0,       // 2.0 .. 20.0 mA
+  analogMode: "temp",   // "temp" (0-100°C) | "bar" (0-10 Bar) | "hz" (0-50 Hz)
+  touchStartX: 0
+};
 
 function jumpToPlcGuide(){
-  if(!plc.guideOpen) togglePlcGuide();
-  const card = document.getElementById("plcGuideCard");
-  if(card) card.scrollIntoView({ behavior:"smooth", block:"start" });
+  setPlcSubMode("learn");
+  const topEl = document.getElementById("tab-plc");
+  if(topEl) topEl.scrollIntoView({ behavior:"smooth", block:"start" });
 }
 
-function runAlarmTutorialDemo(){
-  loadPlcPreset("alarm_start");
+function selectPlcLearnCard(idx){
+  plcLearn.idx = Math.max(0, Math.min(PLC_LEARN_CARDS.length - 1, idx));
+  sfxClick();
+  renderPlcLearnDeck();
+}
+
+function stepPlcLearnCard(delta){
+  selectPlcLearnCard(plcLearn.idx + delta);
+}
+
+function setAnalogSensorMode(m){
+  plcLearn.analogMode = m;
+  sfxClick();
+  renderPlcLearnDeck();
+}
+
+function onAnalogSlider(val){
+  plcLearn.analogMa = Number(val);
+  updateAnalogLabValues();
+}
+
+function loadPresetAndJumpToEditor(presetId, msg){
+  setPlcSubMode("editor");
+  loadPlcPreset(presetId);
   plc.linkVfd = true;
   if(!plc.run){
     plc.run = true;
     forceVfdToExternalForPlc();
   }
-  renderPlcTab();
+  renderPlcEditorModeOnly();
   const topEl = document.getElementById("tab-plc");
   if(topEl) topEl.scrollIntoView({ behavior:"smooth", block:"start" });
-  toast("Đã nạp & bật RUN bài mẫu Còi 3s → Chạy VFD! Hãy bấm nút " + plcAddr("X0") + " (Start FWD).");
+  toast(msg || ("Đã nạp & bật RUN mạch mẫu! Bấm nút " + plcAddr("X0") + " để thử."));
 }
 
 function startBlankPractice(){
+  setPlcSubMode("editor");
   if(plc.run) plc.run = false;
   clearPlcProgram();
   const wrap = document.getElementById("plcLadderWrap");
@@ -5947,84 +6244,1226 @@ function startBlankPractice(){
   toast("Đã tạo bảng trống — chạm từng ô trên NW1 để tự viết mạch!");
 }
 
-function renderPlcWriteGuide(){
-  const aX0 = plcAddr("X0"), aX1 = plcAddr("X1"), aX3 = plcAddr("X3"), aX7 = plcAddr("X7");
+function onLearnTouchStart(ev){
+  if(ev.touches && ev.touches[0]) plcLearn.touchStartX = ev.touches[0].clientX;
+}
+function onLearnTouchEnd(ev){
+  if(!ev.changedTouches || !ev.changedTouches[0]) return;
+  const dx = ev.changedTouches[0].clientX - plcLearn.touchStartX;
+  if(Math.abs(dx) > 55){
+    if(dx < 0 && plcLearn.idx < PLC_LEARN_CARDS.length - 1) stepPlcLearnCard(1);
+    else if(dx > 0 && plcLearn.idx > 0) stepPlcLearnCard(-1);
+  }
+}
+
+function updateAnalogLabValues(){
+  const ma = plcLearn.analogMa;
+  const isS = plc.std === "siemens";
+  const rawMax = isS ? 27648 : 4000;
+  const wireBroken = ma < 3.8;
+  const pct = Math.max(0, Math.min(1, (ma - 4.0) / 16.0));
+  const rawInt = wireBroken ? Math.round(((ma - 4.0) / 16.0) * rawMax) : Math.round(pct * rawMax);
+
+  const cfg = {
+    temp: { unit:"°C",  max:100, dec:1, lbl:"Nhiệt độ lò (0–100°C)" },
+    bar:  { unit:"Bar", max:10,  dec:2, lbl:"Áp suất đường ống (0–10 Bar)" },
+    hz:   { unit:"Hz",  max:50,  dec:1, lbl:"Tần số biến tần (0–50 Hz)" }
+  }[plcLearn.analogMode];
+
+  const engVal = (pct * cfg.max).toFixed(cfg.dec);
+
+  const sMa = document.getElementById("anLabMa");
+  const sPct = document.getElementById("anLabPct");
+  const sRaw = document.getElementById("anLabRaw");
+  const sRawSub = document.getElementById("anLabRawSub");
+  const sEng = document.getElementById("anLabEng");
+  const sEngSub = document.getElementById("anLabEngSub");
+  const b1 = document.getElementById("anBox1");
+  const b3 = document.getElementById("anBox3");
+  const warn = document.getElementById("anWireWarn");
+
+  if(sMa) sMa.textContent = ma.toFixed(1) + " mA";
+  if(sPct) sPct.textContent = wireBroken ? "LỖI < 4.0 mA!" : ("Tín hiệu: " + Math.round(pct * 100) + "%");
+  if(sRaw) sRaw.textContent = String(rawInt);
+  if(sRawSub) sRawSub.textContent = isS ? "Int (IW64: 0..27648)" : "Int (D0: 0..4000)";
+  if(sEng) sEng.textContent = wireBroken ? "FAULT" : (engVal + " " + cfg.unit);
+  if(sEngSub) sEngSub.textContent = wireBroken ? "Cảnh báo đứt dây!" : ("Real (" + (isS?"MD10":"D10") + ") · " + cfg.lbl);
+  if(b1) b1.classList.toggle("err", wireBroken);
+  if(b3) b3.classList.toggle("err", wireBroken);
+  if(warn) warn.classList.toggle("hidden", !wireBroken);
+}
+
+function buildLearnCardBody(idx){
+  const isS = plc.std === "siemens";
+  const aX0 = plcAddr("X0"), aX1 = plcAddr("X1"), aX3 = plcAddr("X3"), aX5 = plcAddr("X5"), aX7 = plcAddr("X7");
+  const aY0 = plcAddr("Y0"), aY2 = plcAddr("Y2"), aY3 = plcAddr("Y3");
   const aM0 = plcAddr("M0"), aM1 = plcAddr("M1"), aM2 = plcAddr("M2");
-  const aY0 = plcAddr("Y0"), aY1 = plcAddr("Y1"), aY3 = plcAddr("Y3");
-  const posSym = plc.std === "siemens" ? "─┤ P ├─" : "─┤ ↑ ├─";
-  const stdName = plc.std === "siemens" ? "Siemens S7-1200 (I / Q / M)" : "Mitsubishi FX / Delta (X / Y / M)";
+  const posChar = isS ? "P" : "↑";
+  const negChar = isS ? "N" : "↓";
 
-  document.getElementById("plcGuideCardTitle").textContent = "🎓 Hướng Dẫn Tự Viết PLC Ladder (" + (plc.std==="siemens"?"Siemens S7":"Mitsu/Delta") + ")";
+  // CARD 0: SCAN CYCLE
+  if(idx === 0){
+    return `
+      <div class="pl-svg-box">
+        <svg viewBox="0 0 600 220">
+          <!-- Step 1 -->
+          <rect x="18" y="34" width="160" height="86" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+          <circle cx="42" cy="56" r="13" fill="#0284c7"/>
+          <text x="42" y="60.5" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">1</text>
+          <text x="110" y="60" text-anchor="middle" font-size="13" font-weight="900" fill="#0c4a6e">ĐỌC NGÕ VÀO</text>
+          <text x="98" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">Nút nhấn, cảm biến</text>
+          <text x="98" y="101" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="900" fill="#0369a1">${aX0}, ${aX1}, ${aX3}...</text>
 
-  const asciiLadder = [
-    `NW1: Tự giữ cờ hệ thống ${aM0} (${aX1} là Stop NC vật lý nên viết tiếp điểm NO)`,
-    `├──┤ ${aX0} ├──┬──┤ ${aX1} ├──┤/ ${aX7} ├───────────( ${aM0} )──┤`,
-    `├──┤ ${aM0} ├──┘`,
-    ``,
-    `NW2: Khi ${aM0} = 1, bắt đầu đếm trễ 3.0 giây bằng Timer TON T0`,
-    `├──┤ ${aM0} ├─────────────────────────────────[ TON T0 · 3.0s ]┤`,
-    ``,
-    `NW3: Trong 3s đầu (${aM0} = 1 và T0 chưa xong) → Hú còi ${aY3}`,
-    `├──┤ ${aM0} ├────┤/ T0 ├───────────────────────────( ${aY3} )──┤`,
-    ``,
-    `NW4: Hết 3 giây (T0 = 1) → Tắt còi, chạy biến tần Thuận ${aY0}`,
-    `├──┤ ${aM0} ├────┤ T0 ├────────────────────────────( ${aY0} )──┤`
-  ].join("\n");
+          <!-- Arrow 1->2 -->
+          <line x1="178" y1="77" x2="214" y2="77" stroke="#0284c7" stroke-width="3.5"/>
+          <polygon points="212,69 224,77 212,85" fill="#0284c7"/>
 
-  document.getElementById("plcWriteGuideBody").innerHTML = `
-    <div class="plc-guide-block">
-      <h4>1. Quy trình 5 bước tự viết chương trình PLC chuẩn tủ điện (${stdName})</h4>
-      <ol class="pg-steps">
-        <li><b>Lập bảng địa chỉ I/O trước khi vẽ:</b> Liệt kê toàn bộ nút nhấn, cảm biến (Input <code>${aX0}..${aX7}</code>), cuộn hút/biến tần (Output <code>${aY0}..${aY3}</code>) và ghi rõ nút nào đấu tiếp điểm thường đóng <b>NC vật lý</b> ngoài tủ.</li>
-        <li><b>Tách mạch thành 3 lớp logic (từ trên xuống dưới):</b>
-          Lớp 1: Cờ chế độ / an toàn (<code>${aM0}</code>, Stop, lỗi VFD) →
-          Lớp 2: Trình tự thời gian &amp; đếm (<code>TON/TOF</code>, <code>CTU</code>) →
-          Lớp 3: Xuất ngõ ra vật lý (<code>${aY0}</code>, <code>${aY1}</code>) kèm khóa chéo.
-        </li>
-        <li><b>Áp dụng công thức chuẩn của 1 bậc thang (Rung):</b>
-          <div class="pg-formula">[ Điều kiện BẬT (Start) OR Tiếp điểm Tự giữ ] + [ Điều kiện DỪNG (Stop / Lỗi) ] + [ Khóa chéo ] ──▶ ( Cuộn dây )</div>
-        </li>
-        <li><b>Chọn đúng lệnh theo yêu cầu bài toán:</b>
-          Tự giữ dùng nhánh <b>OR</b> hoặc <code>(S)/(R)</code> · Chờ đủ giây rồi mới chạy dùng <code>TON</code> · Chạy thêm rồi mới tắt (quạt/xả đà) dùng <code>TOF</code> · Đếm sản phẩm / bắt khoảnh khắc cảm biến vừa chạm dùng sườn lên <code>${posSym}</code> vào <code>CTU</code>.
-        </li>
-        <li><b>Kiểm thử bắt buộc 4 kịch bản khi mô phỏng:</b> (1) Chạy đúng trình tự · (2) Bấm Stop giữa chừng ngắt sạch Timer/Output · (3) Kích thử lỗi VFD <code>${aX7}</code> phải tự ngắt · (4) Xóa lỗi xong máy <b>không được tự chạy lại bất ngờ</b> nếu chưa bấm Start.</li>
-      </ol>
+          <!-- Step 2 -->
+          <rect x="224" y="34" width="160" height="86" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2.5"/>
+          <circle cx="248" cy="56" r="13" fill="#7c3aed"/>
+          <text x="248" y="60.5" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">2</text>
+          <text x="316" y="60" text-anchor="middle" font-size="13" font-weight="900" fill="#4c1d95">QUÉT LADDER</text>
+          <text x="304" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">Từ TRÊN xuống DƯỚI</text>
+          <text x="304" y="101" text-anchor="middle" font-size="11" font-weight="800" fill="#6d28d9">NW1 → NW2 → NW cuối</text>
+
+          <!-- Arrow 2->3 -->
+          <line x1="384" y1="77" x2="416" y2="77" stroke="#7c3aed" stroke-width="3.5"/>
+          <polygon points="414,69 426,77 414,85" fill="#7c3aed"/>
+
+          <!-- Step 3 -->
+          <rect x="426" y="34" width="156" height="86" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>
+          <circle cx="450" cy="56" r="13" fill="#16a34a"/>
+          <text x="450" y="60.5" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">3</text>
+          <text x="515" y="60" text-anchor="middle" font-size="13" font-weight="900" fill="#14532d">XUẤT NGÕ RA</text>
+          <text x="504" y="83" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">Biến tần, Contactor, Đèn</text>
+          <text x="504" y="101" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="900" fill="#15803d">${aY0}, ${aY2}, ${aY3}...</text>
+
+          <!-- Return Loop Arrow -->
+          <path d="M 504 120 L 504 166 Q 504 182 488 182 L 114 182 Q 98 182 98 166 L 98 128" fill="none" stroke="#ea580c" stroke-width="3.5" stroke-dasharray="8 5"/>
+          <polygon points="90,132 98,119 106,132" fill="#ea580c"/>
+          <rect x="195" y="165" width="215" height="30" rx="15" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+          <text x="302" y="184" text-anchor="middle" font-size="12" font-weight="900" fill="#9a3412">🔁 Lặp lại mỗi 2 – 10 mili-giây!</text>
+        </svg>
+      </div>
+
+      <div class="pl-3steps">
+        <div class="pl-st-box">
+          <div class="pl-st-num">Quy tắc 1</div>
+          <div class="pl-st-txt"><b>Luôn đọc từ Trái → Phải, Trên → Dưới:</b> Dòng logic chảy từ thanh dọc bên trái sang cuộn hút <code>( )</code> bên phải.</div>
+        </div>
+        <div class="pl-st-box a">
+          <div class="pl-st-num">Quy tắc 2</div>
+          <div class="pl-st-txt"><b>Bậc dưới thắng bậc trên:</b> Nếu xuất cùng 1 cuộn <code>${aY0}</code> ở 2 bậc, PLC chỉ lấy kết quả của bậc nằm dưới cùng.</div>
+        </div>
+        <div class="pl-st-box g">
+          <div class="pl-st-num">Quy tắc 3</div>
+          <div class="pl-st-txt"><b>Quét rất nhanh (~100 lần/giây):</b> Bấm nút trong 0.2 giây cũng bị PLC đọc tới 20 lần — nên đếm sản phẩm bắt buộc dùng <b>Sườn lên</b>.</div>
+        </div>
+      </div>
+
+      <div class="pl-callout blue">
+        💡 <b>Mẹo nhớ nhanh:</b> Giống như một anh thợ điện cực nhanh — cứ 5 mili-giây lại soi hết nút nhấn 1 lượt, nhẩm lại tờ sơ đồ từ dòng 1 tới dòng cuối, rồi mới đóng/ngắt toàn bộ rơ-le ngõ ra.
+      </div>
+    `;
+  }
+
+  // CARD 1: 8 CORE COMMANDS
+  if(idx === 1){
+    const cmds = [
+      {
+        name:"1. Thường mở (NO)", addr:aX0, desc:"Có tín hiệu (1) thì đóng cho điện qua.",
+        svg:`<svg viewBox="0 0 120 42"><line x1="8" y1="21" x2="46" y2="21" stroke="#0f172a" stroke-width="3"/><line x1="74" y1="21" x2="112" y2="21" stroke="#0f172a" stroke-width="3"/><line x1="46" y1="7" x2="46" y2="35" stroke="#0284c7" stroke-width="3.5"/><line x1="74" y1="7" x2="74" y2="35" stroke="#0284c7" stroke-width="3.5"/></svg>`
+      },
+      {
+        name:"2. Thường đóng (NC)", addr:aX7, desc:"Bình thường dẫn sẵn; có (1) thì ngắt mạch.",
+        svg:`<svg viewBox="0 0 120 42"><line x1="8" y1="21" x2="46" y2="21" stroke="#0f172a" stroke-width="3"/><line x1="74" y1="21" x2="112" y2="21" stroke="#0f172a" stroke-width="3"/><line x1="46" y1="7" x2="46" y2="35" stroke="#dc2626" stroke-width="3.5"/><line x1="74" y1="7" x2="74" y2="35" stroke="#dc2626" stroke-width="3.5"/><line x1="42" y1="35" x2="78" y2="7" stroke="#dc2626" stroke-width="3.2"/></svg>`
+      },
+      {
+        name:"3. Cuộn hút (Coil)", addr:aY0, desc:"Nhánh trước thông → bật (1); ngắt → tắt (0).",
+        svg:`<svg viewBox="0 0 120 42"><line x1="8" y1="21" x2="42" y2="21" stroke="#0f172a" stroke-width="3"/><line x1="78" y1="21" x2="112" y2="21" stroke="#0f172a" stroke-width="3"/><path d="M 48 7 A 16 16 0 0 0 48 35" fill="none" stroke="#16a34a" stroke-width="3.5"/><path d="M 72 7 A 16 16 0 0 1 72 35" fill="none" stroke="#16a34a" stroke-width="3.5"/></svg>`
+      },
+      {
+        name:"4. Giữ SET / Xóa RST", addr:aM0, desc:"Kích (S) 1 lần giữ mãi; kích (R) mới tắt.",
+        svg:`<svg viewBox="0 0 120 42"><line x1="6" y1="21" x2="24" y2="21" stroke="#0f172a" stroke-width="2.5"/><path d="M 28 9 A 14 14 0 0 0 28 33" fill="none" stroke="#7c3aed" stroke-width="3"/><path d="M 48 9 A 14 14 0 0 1 48 33" fill="none" stroke="#7c3aed" stroke-width="3"/><text x="38" y="25" text-anchor="middle" font-size="13" font-weight="900" fill="#7c3aed">S</text><line x1="54" y1="21" x2="66" y2="21" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3 2"/><path d="M 72 9 A 14 14 0 0 0 72 33" fill="none" stroke="#dc2626" stroke-width="3"/><path d="M 92 9 A 14 14 0 0 1 92 33" fill="none" stroke="#dc2626" stroke-width="3"/><text x="82" y="25" text-anchor="middle" font-size="13" font-weight="900" fill="#dc2626">R</text><line x1="98" y1="21" x2="114" y2="21" stroke="#0f172a" stroke-width="2.5"/></svg>`
+      },
+      {
+        name:"5. Sườn lên / xuống", addr:`${posChar} / ${negChar}`, desc:"Chỉ đóng đúng 1 chu kỳ quét khi đổi mức.",
+        svg:`<svg viewBox="0 0 120 42"><line x1="8" y1="21" x2="44" y2="21" stroke="#0f172a" stroke-width="3"/><line x1="76" y1="21" x2="112" y2="21" stroke="#0f172a" stroke-width="3"/><line x1="44" y1="7" x2="44" y2="35" stroke="#ea580c" stroke-width="3.5"/><line x1="76" y1="7" x2="76" y2="35" stroke="#ea580c" stroke-width="3.5"/><text x="60" y="26" text-anchor="middle" font-family="monospace" font-size="16" font-weight="900" fill="#ea580c">${posChar}</text></svg>`
+      },
+      {
+        name:"6. Timer trễ đóng", addr:"TON · T0", desc:"Đủ thời gian PT mới bật (Sao–Δ, còi 3s).",
+        svg:`<svg viewBox="0 0 120 42"><line x1="8" y1="21" x2="24" y2="21" stroke="#0f172a" stroke-width="3"/><line x1="96" y1="21" x2="112" y2="21" stroke="#0f172a" stroke-width="3"/><rect x="24" y="5" width="72" height="32" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/><text x="60" y="25" text-anchor="middle" font-family="monospace" font-size="13" font-weight="900" fill="#1d4ed8">TON</text></svg>`
+      },
+      {
+        name:"7. Timer trễ ngắt", addr:"TOF · T1", desc:"Tắt đầu vào vẫn giữ thêm PT giây (quạt mát).",
+        svg:`<svg viewBox="0 0 120 42"><line x1="8" y1="21" x2="24" y2="21" stroke="#0f172a" stroke-width="3"/><line x1="96" y1="21" x2="112" y2="21" stroke="#0f172a" stroke-width="3"/><rect x="24" y="5" width="72" height="32" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="2.5"/><text x="60" y="25" text-anchor="middle" font-family="monospace" font-size="13" font-weight="900" fill="#c2410c">TOF</text></svg>`
+      },
+      {
+        name:"8. Bộ đếm lên", addr:"CTU · C0", desc:"Mỗi xung cộng +1; đủ PV thì bật ngõ ra.",
+        svg:`<svg viewBox="0 0 120 42"><line x1="8" y1="21" x2="24" y2="21" stroke="#0f172a" stroke-width="3"/><line x1="96" y1="21" x2="112" y2="21" stroke="#0f172a" stroke-width="3"/><rect x="24" y="5" width="72" height="32" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/><text x="60" y="25" text-anchor="middle" font-family="monospace" font-size="13" font-weight="900" fill="#15803d">CTU</text></svg>`
+      }
+    ];
+    return `
+      <div class="pl-cmd-grid">
+        ${cmds.map(c => `
+          <div class="pl-cmd-tile">
+            ${c.svg}
+            <span class="pl-cmd-addr">${c.addr}</span>
+            <div class="pl-cmd-name">${c.name}</div>
+            <div class="pl-cmd-desc">${c.desc}</div>
+          </div>
+        `).join("")}
+      </div>
+      <div class="pl-callout green">
+        ✅ <b>Công thức ghép nhanh:</b> Mắc <b>nối tiếp</b> = điều kiện <b>VÀ (AND)</b> (phải thỏa mãn cả hai) · Mắc <b>song song (Nhánh OR)</b> = điều kiện <b>HOẶC (OR)</b> (chỉ cần 1 trong 2 nhánh thông).
+      </div>
+    `;
+  }
+
+  // CARD 2: DATA TYPES & INTERACTIVE ANALOG 4-20mA SCALING LAB
+  if(idx === 2){
+    const dtypes = [
+      { n:"Bool",  b:"1 bit (0 / 1)",     ex:isS?"I0.0, Q0.0, M0.0":"X0, Y0, M0", col:"#0284c7" },
+      { n:"Byte",  b:"8 bit (0..255)",    ex:isS?"IB0, MB0":"K2M0",               col:"#7c3aed" },
+      { n:"Int",   b:"16 bit số nguyên",  ex:isS?"IW64, MW10":"D0, D2",           col:"#d97706" },
+      { n:"Word",  b:"16/32 bit mã Hex",  ex:isS?"MW20 / MD24":"D10 / D20",       col:"#475569" },
+      { n:"Real",  b:"32 bit số lẻ thực", ex:isS?"MD10 (25.4°C)":"D10 (Float)",   col:"#16a34a" }
+    ];
+    return `
+      <div class="pl-dtype-row">
+        ${dtypes.map(d => `
+          <div class="pl-dtype" style="border-top-color:${d.col};">
+            <b>${d.n}</b>
+            <small>${d.b}</small>
+            <span>${d.ex}</span>
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="pl-analog-lab">
+        <div class="pl-analog-head">
+          <span>🧪 THỬ QUY ĐỔI ANALOG 4–20mA THỰC TẾ (${isS?"Siemens S7: 0–27648":"Mitsu/Delta: 0–4000"})</span>
+        </div>
+        <div class="pl-sensor-btns">
+          <button class="pl-sbtn ${plcLearn.analogMode==='temp'?'active':''}" onclick="setAnalogSensorMode('temp')">🌡️ Nhiệt độ (0–100°C)</button>
+          <button class="pl-sbtn ${plcLearn.analogMode==='bar'?'active':''}" onclick="setAnalogSensorMode('bar')">💧 Áp suất (0–10 Bar)</button>
+          <button class="pl-sbtn ${plcLearn.analogMode==='hz'?'active':''}" onclick="setAnalogSensorMode('hz')">⚡ Biến tần (0–50 Hz)</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800;">
+          <span style="white-space:nowrap;">Dòng cảm biến:</span>
+          <input type="range" min="2.0" max="20.0" step="0.2" value="${plcLearn.analogMa}" oninput="onAnalogSlider(this.value)">
+          <span style="font-size:11px;color:#94a6c4;white-space:nowrap;">(Kéo &lt;4mA thử đứt dây)</span>
+        </div>
+
+        <div class="pl-analog-pipe">
+          <div id="anBox1" class="pl-apipe-box">
+            <div class="pl-apipe-lbl">1. Cảm biến (4–20mA)</div>
+            <div id="anLabMa" class="pl-apipe-val">12.0 mA</div>
+            <div id="anLabPct" class="pl-apipe-sub">Tín hiệu: 50%</div>
+          </div>
+          <div class="pl-apipe-box">
+            <div class="pl-apipe-lbl">2. PLC đọc thô (Int)</div>
+            <div id="anLabRaw" class="pl-apipe-val" style="color:#38bdf8;">13824</div>
+            <div id="anLabRawSub" class="pl-apipe-sub">${isS?"Int (IW64: 0..27648)":"Int (D0: 0..4000)"}</div>
+          </div>
+          <div id="anBox3" class="pl-apipe-box">
+            <div class="pl-apipe-lbl">3. Sau Scale (Real)</div>
+            <div id="anLabEng" class="pl-apipe-val" style="color:#4ade80;">50.0 °C</div>
+            <div id="anLabEngSub" class="pl-apipe-sub">Real</div>
+          </div>
+        </div>
+
+        <div id="anWireWarn" class="pl-callout red hidden" style="margin-top:8px;">
+          🚨 <b>ĐỨT DÂY CẢM BIẾN (&lt; 4.0 mA)!</b> Đây chính là lý do ngoài xưởng ưu tiên cảm biến <code>4–20mA</code> thay vì <code>0–20mA</code>: mức <code>0%</code> vẫn là <code>4mA</code>, còn tụt về <code>0mA</code> là biết ngay dây bị đứt!
+        </div>
+      </div>
+
+      <div class="pl-callout yellow">
+        ⚠️ <b>Lưu ý kiểu dữ liệu:</b> Không bao giờ cộng, trừ hay so sánh trực tiếp <code>Int</code> với <code>Real</code>. Trên Siemens dùng cặp khối <code>NORM_X → SCALE_X</code>; trên Mitsubishi/Delta dùng lệnh <code>FLT</code> (đổi sang số thực) rồi tính tỷ lệ.
+      </div>
+    `;
+  }
+
+  // CARD 3: EXAMPLE 1 — START / STOP SELF-HOLDING
+  if(idx === 3){
+    return `
+      <div class="pl-svg-box">
+        <svg viewBox="0 0 600 148">
+          <!-- Power rails -->
+          <line x1="18" y1="18" x2="18" y2="132" stroke="#16a34a" stroke-width="4.5"/>
+          <line x1="582" y1="18" x2="582" y2="132" stroke="#334155" stroke-width="3.5"/>
+          <text x="30" y="16" font-size="11" font-weight="900" fill="#1d4ed8">NW1: Tự giữ ${aY0} (Nhánh: 1 ô — chỉ ôm riêng Start)</text>
+
+          <!-- Main line -->
+          ${svgWire(18, 48, 86, 48, true)}
+          ${svgContact(108, 48, "NO", aX0, false, "Start (NO)")}
+          ${svgWire(130, 48, 224, 48, false)}
+          ${svgContact(246, 48, "NO", aX1, true, "Stop NC ngoài")}
+          ${svgWire(268, 48, 356, 48, false)}
+          ${svgContact(378, 48, "NC", aX7, true, "Lỗi VFD")}
+          ${svgWire(400, 48, 496, 48, false)}
+          ${svgCoil(518, 48, aY0, "Chạy VFD", false, "#15803d")}
+          ${svgWire(540, 48, 582, 48, false)}
+
+          <!-- Branch OR (1 cell only!) -->
+          ${svgWire(54, 48, 54, 112, true)}
+          ${svgWire(54, 112, 86, 112, true)}
+          ${svgContact(108, 112, "NO", aY0, false, "Tự giữ")}
+          ${svgWire(130, 112, 166, 112, false)}
+          ${svgWire(166, 112, 166, 48, false)}
+
+          <!-- Callout arrow pointing to branch close BEFORE Stop -->
+          <circle cx="166" cy="48" r="4.5" fill="#dc2626"/>
+          <text x="278" y="116" font-size="11" font-weight="900" fill="#b91c1c">◀ Khép nhánh TRƯỚC nút Stop ${aX1}!</text>
+        </svg>
+      </div>
+
+      <div class="pl-3steps">
+        <div class="pl-st-box g">
+          <div class="pl-st-num">① Nhấn Start (${aX0})</div>
+          <div class="pl-st-txt">Điện đi hàng trên qua <code>${aX0}</code> → <code>${aX1}</code> → đóng cuộn <code>${aY0}</code>. Tiếp điểm tự giữ <code>${aY0}</code> ở nhánh dưới lập tức đóng theo.</div>
+        </div>
+        <div class="pl-st-box">
+          <div class="pl-st-num">② Thả tay Start</div>
+          <div class="pl-st-txt"><code>${aX0}</code> hở ra, nhưng điện đã <b>đi vòng theo nhánh dưới</b> qua tiếp điểm <code>${aY0}</code> → máy vẫn chạy êm.</div>
+        </div>
+        <div class="pl-st-box r">
+          <div class="pl-st-num">③ Nhấn Stop (${aX1})</div>
+          <div class="pl-st-txt">Nút <code>${aX1}</code> đứng ngoài nhánh rẽ nên khi mở sẽ <b>cắt đứt cả 2 đường</b> → <code>${aY0}</code> tắt hẳn.</div>
+        </div>
+      </div>
+
+      <div class="pl-callout yellow">
+        ⚠️ <b>Tại sao Stop ngoài tủ là NC mà trong PLC viết NO (<code>┤ ├</code>)?</b> Vì tiếp điểm NC ngoài tủ lúc không bấm <b>luôn cấp sẵn điện 24V (=1)</b> vào chân <code>${aX1}</code>. Nếu dây bị chuột cắn đứt → chân <code>${aX1}</code> về 0 → máy tự dừng an toàn!
+      </div>
+
+      <div class="pl-cta-row">
+        <button class="pl-cta-btn" onclick="loadPresetAndJumpToEditor('latch','Đã nạp & bật RUN Mạch Tự Giữ! Bấm '+plcAddr('X0')+' để chạy và '+plcAddr('X1')+' để dừng.')">⚡ Nạp &amp; Chạy thử Mạch Tự Giữ ngay</button>
+        <button class="pl-cta-btn sec" onclick="startBlankPractice()">✏️ Tự tạo bảng trống vẽ lại</button>
+      </div>
+    `;
+  }
+
+  // CARD 4: EXAMPLE 2 — COUNTER CTU AUTO-STOP CONVEYOR
+  if(idx === 4){
+    return `
+      <div class="pl-svg-box">
+        <svg viewBox="0 0 600 245">
+          <line x1="18" y1="12" x2="18" y2="232" stroke="#16a34a" stroke-width="4.5"/>
+          <line x1="582" y1="12" x2="582" y2="232" stroke="#334155" stroke-width="3.5"/>
+
+          <!-- NW1: Conveyor run latched, cut by NC C0 -->
+          <text x="30" y="14" font-size="10.5" font-weight="900" fill="#1d4ed8">NW1: Chạy băng tải ${aY0} (tự cắt khi đếm đủ C0)</text>
+          ${svgWire(18, 42, 74, 42, true)}
+          ${svgContact(96, 42, "NO", aX0, false, "Start")}
+          ${svgWire(118, 42, 190, 42, false)}
+          ${svgContact(212, 42, "NO", aX1, true, "Stop")}
+          ${svgWire(234, 42, 316, 42, false)}
+          ${svgContact(338, 42, "NC", "C0", true, "Khóa đủ SP")}
+          ${svgWire(360, 42, 496, 42, false)}
+          ${svgCoil(518, 42, aY0, "Băng tải", false, "#15803d")}
+          ${svgWire(540, 42, 582, 42, false)}
+          <!-- Self-hold branch -->
+          ${svgWire(50, 42, 50, 88, true)}
+          ${svgWire(50, 88, 74, 88, true)}
+          ${svgContact(96, 88, "NO", aY0, false)}
+          ${svgWire(118, 88, 146, 88, false)}
+          ${svgWire(146, 88, 146, 42, false)}
+
+          <!-- NW2: Rising edge sensor -> CTU C0 -->
+          <text x="30" y="124" font-size="10.5" font-weight="900" fill="#c2410c">NW2: Đếm sườn lên cảm biến ${aX3} (mỗi SP chỉ cộng +1)</text>
+          ${svgWire(18, 152, 94, 152, true)}
+          ${svgContact(116, 152, "NO", aY0, false)}
+          ${svgWire(138, 152, 232, 152, false)}
+          <!-- Rising edge symbol -->
+          <line x1="232" y1="152" x2="247" y2="152" stroke="#ea580c" stroke-width="3"/>
+          <line x1="275" y1="152" x2="290" y2="152" stroke="#ea580c" stroke-width="3"/>
+          <line x1="247" y1="140" x2="247" y2="164" stroke="#ea580c" stroke-width="3.2"/>
+          <line x1="275" y1="140" x2="275" y2="164" stroke="#ea580c" stroke-width="3.2"/>
+          <text x="261" y="157" text-anchor="middle" font-family="monospace" font-size="13" font-weight="900" fill="#ea580c">${posChar}</text>
+          <text x="261" y="136" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="800" fill="#0f172a">${aX3}</text>
+          ${svgWire(290, 152, 466, 152, false)}
+          ${svgFnBlock(508, 152, "CTU C0", "PV = 5", false)}
+          ${svgWire(550, 152, 582, 152, false)}
+
+          <!-- NW3: Reset C0 -->
+          <text x="30" y="192" font-size="10.5" font-weight="900" fill="#475569">NW3: Bấm nút Reset ${aX5} xóa bộ đếm C0 về 0</text>
+          ${svgWire(18, 218, 94, 218, true)}
+          ${svgContact(116, 218, "NO", aX5, false)}
+          ${svgWire(138, 218, 496, 218, false)}
+          ${svgCoil(518, 218, "C0 (R)", "", false, "#dc2626")}
+          ${svgWire(540, 218, 582, 218, false)}
+        </svg>
+      </div>
+
+      <div class="pl-3steps">
+        <div class="pl-st-box g">
+          <div class="pl-st-num">① Bấm Start (${aX0})</div>
+          <div class="pl-st-txt">Chưa đủ 5 SP nên <code>C0 = 0</code> → tiếp điểm <code>NC C0</code> đóng sẵn → băng tải <code>${aY0}</code> chạy tự giữ.</div>
+        </div>
+        <div class="pl-st-box a">
+          <div class="pl-st-num">② Chạm cảm biến (${aX3})</div>
+          <div class="pl-st-txt">Nhờ tiếp điểm <b>Sườn lên (<code>${posChar}</code>)</b>, mỗi hộp đi qua dù nhanh hay chậm đều chỉ tăng <code>C0</code> đúng <b>+1</b>.</div>
+        </div>
+        <div class="pl-st-box r">
+          <div class="pl-st-num">③ Đủ 5/5 sản phẩm</div>
+          <div class="pl-st-txt">Bit <code>C0</code> nhảy lên <code>1</code> → <code>NC C0</code> mở ra lập tức <b>ngắt băng tải</b> và bật đèn báo <code>${aY2}</code>. Bấm <code>${aX5}</code> để Reset!</div>
+        </div>
+      </div>
+
+      <div class="pl-cta-row">
+        <button class="pl-cta-btn" onclick="loadPresetAndJumpToEditor('counter','Đã nạp & bật RUN Mạch Đếm CTU! Bấm '+plcAddr('X0')+' chạy, rồi chạm '+plcAddr('X3')+' 5 lần để xem tự dừng.')">⚡ Nạp &amp; Chạy thử Mạch Đếm CTU ngay</button>
+        <button class="pl-cta-btn sec" onclick="loadPresetAndJumpToEditor('alarm_start','Đã nạp bài Còi báo 3s → Chạy VFD! Bấm '+plcAddr('X0')+' để thử.')">🔔 Thử bài Còi báo 3s → VFD</button>
+      </div>
+    `;
+  }
+
+  // CARD 5: REAL MACHINE ARCHITECTURE (OB1 + 7 FC/FB)
+  if(idx === 5){
+    const mods = [
+      { code:isS?"OB100 · Khởi tạo":"M8002 · Khởi tạo", col:"#0284c7", desc:"Chạy đúng 1 vòng lúc vừa bật nguồn PLC: xóa sạch bit rác, đưa cờ về trạng thái nghỉ an toàn." },
+      { code:isS?"FC1 · Cảnh báo & An toàn":"S1 · Cảnh báo & An toàn", col:"#dc2626", desc:"Gom E-Stop, Rơ-le nhiệt OL, báo lỗi biến tần vào 1 chỗ — ưu tiên ngắt máy cao nhất." },
+      { code:isS?"FC2 · Về gốc (Home)":"S2 · Về gốc (Home)", col:"#d97706", desc:"Đưa toàn bộ xi-lanh, bàn trượt về điểm gốc cảm biến trước khi cho phép bấm Auto." },
+      { code:isS?"FB1 · Chế độ Tự động (Auto)":"S3 · Chế độ Tự động (Auto)", col:"#16a34a", desc:"Viết trình tự chạy từng bước (Step 1 → Step 2 → Step 3) gọn gàng, kẹt bước nào nhìn ra ngay." },
+      { code:isS?"FC3 · Chạy Tay (Manual)":"S4 · Chạy Tay (Manual)", col:"#7c3aed", desc:"Bật/tắt lẻ từng motor, van khí nén để thợ bảo trì test cơ khí khi sửa máy." },
+      { code:isS?"FC4 · Xuất Ngõ Ra (Outputs)":"S5 · Xuất Ngõ Ra (Outputs)", col:"#0f766e", desc:"Tập trung TOÀN BỘ cuộn dây (Q / Y) ở đây — gộp lệnh từ Auto OR Manual để không bao giờ bị trùng cuộn dây." },
+      { code:isS?"FC5 · Đếm sản lượng & Cycle":"S6 · Đếm sản lượng & Cycle", col:"#475569", desc:"Đếm tổng sản phẩm ca làm việc, đếm hàng lỗi và đo thời gian 1 chu kỳ (Cycle Time)." }
+    ];
+    return `
+      <div class="pl-arch-main">
+        <b>${isS ? "OB1 — CHƯƠNG TRÌNH CHÍNH (MAIN)" : "MAIN — CHƯƠNG TRÌNH CHÍNH"}</b>
+        <small>Không viết dồn 200 bậc thang vào 1 chỗ! OB1 chỉ làm "người điều phối" gọi lần lượt 7 khối con bên dưới:</small>
+      </div>
+
+      <div class="pl-arch-grid">
+        ${mods.map(m => `
+          <div class="pl-arch-item" style="border-left-color:${m.col};">
+            <b style="color:${m.col};">${m.code}</b>
+            <small>${m.desc}</small>
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="pl-callout green">
+        🔧 <b>Lợi ích khi đi bảo trì xưởng:</b> Khi máy dừng đột ngột, bạn mở thẳng khối <b>Cảnh báo &amp; An toàn</b> xem lỗi gì, rồi vào khối <b>Auto</b> xem đang kẹt ở bước nào — tìm ra bệnh trong 30 giây thay vì lướt 100 bậc thang!
+      </div>
+    `;
+  }
+
+  // CARD 6: 4 CLASSIC MISTAKES (WRONG VS RIGHT)
+  return `
+    <div class="pl-mistake-grid">
+      <div class="pl-mcard">
+        <div class="pl-mcard-h">1. Viết sai tiếp điểm nút Stop / E-Stop</div>
+        <div class="pl-mcard-b">
+          <div class="bad">❌ <b>Sai:</b> Đặt nút Stop là <code>┤/├ NC</code> trong PLC → vì ngoài tủ đấu NC đã có sẵn mức 1 nên mạch bị khóa tịt ngay từ đầu.</div>
+          <div class="good">✅ <b>Đúng:</b> Ngoài tủ đấu tiếp điểm <code>NC</code> vật lý, vào trong PLC viết <code>┤ ├ NO</code> cho <code>${aX1}</code>.</div>
+        </div>
+      </div>
+
+      <div class="pl-mcard">
+        <div class="pl-mcard-h">2. Trùng cuộn dây ngõ ra (Double Coil)</div>
+        <div class="pl-mcard-b">
+          <div class="bad">❌ <b>Sai:</b> Xuất cùng cuộn <code>(${aY0})</code> ở cả bậc Chạy Tay lẫn bậc Tự Động → bậc dưới luôn ghi đè bậc trên.</div>
+          <div class="good">✅ <b>Đúng:</b> Mỗi chế độ xuất ra bit nhớ <code>${aM1}</code>, <code>${aM2}</code> riêng, rồi ghép song song <code>${aM1} OR ${aM2}</code> ở 1 bậc cuối ra <code>(${aY0})</code>.</div>
+        </div>
+      </div>
+
+      <div class="pl-mcard">
+        <div class="pl-mcard-h">3. Nhánh tự giữ ôm luôn cả nút Stop</div>
+        <div class="pl-mcard-b">
+          <div class="bad">❌ <b>Sai:</b> Bật <code>Nhánh: 2 ô</code> khiến đường tự giữ khép phía sau nút Stop → bấm Stop điện vẫn đi vòng bên dưới, không dừng được máy.</div>
+          <div class="good">✅ <b>Đúng:</b> Nhánh tự giữ chỉ ôm riêng nút Start (<code>Nhánh: 1 ô</code>), nút Stop &amp; Khóa chéo đứng bên ngoài.</div>
+        </div>
+      </div>
+
+      <div class="pl-mcard">
+        <div class="pl-mcard-h">4. Quên dùng Sườn lên khi đếm sản phẩm</div>
+        <div class="pl-mcard-b">
+          <div class="bad">❌ <b>Sai:</b> Nối thẳng tiếp điểm <code>NO ${aX3}</code> vào <code>CTU</code> → 1 hộp đi qua mất 0.5 giây bị PLC quét cộng vọt thành 10 hộp.</div>
+          <div class="good">✅ <b>Đúng:</b> Luôn đặt tiếp điểm sườn lên <code>┤${posChar}├ ${aX3}</code> trước bộ đếm <code>CTU</code> hoặc lệnh chuyển bước.</div>
+        </div>
+      </div>
     </div>
 
-    <div class="plc-guide-block">
-      <h4>2. Bài thực hành mẫu: Hú còi cảnh báo 3 giây → Tự chạy biến tần</h4>
-      <div style="font-size:12.5px;color:#cbd5e1;margin-bottom:6px;">
-        <b>Đề bài:</b> Bấm <code>${aX0}</code> (Start) → còi <code>${aY3}</code> hú trước 3.0 giây → hết 3s tự tắt còi và chạy biến tần Thuận <code>${aY0}</code>. Bấm <code>${aX1}</code> (Stop NC) hoặc khi biến tần lỗi <code>${aX7}</code> thì dừng ngay.
-      </div>
-      <div class="pg-ladder-code">${asciiLadder}</div>
-      <ol class="pg-steps">
-        <li>Bấm <b>🗑️ Xóa trống mạch</b> (hoặc nút tạo bảng trống bên dưới), bật <b>+ Nhánh OR (1 ô)</b> ở <b>NW1</b>.</li>
-        <li>Chạm từng ô trên <b>NW1</b> chọn: cột 1 = <code>NO ${aX0}</code>, nhánh dưới = <code>NO ${aM0}</code>, cột 2 = <code>NO ${aX1}</code>, cột 3 = <code>NC ${aX7}</code>, cột 4 = <code>Dây nối</code>, ngõ ra = <code>( ) ${aM0}</code>.</li>
-        <li>Bấm <b>➕ Thêm bậc (Rung)</b> 3 lần cho <b>NW2–NW4</b>, nhập <code>TON T0 = 3.0s</code> ở NW2, <code>${aY3}</code> ở NW3 và <code>${aY0}</code> ở NW4.</li>
-        <li>Bấm <b>▶ CHẠY PLC</b> (bật <b>🔗 Liên kết VFD</b>), chạm nút <code>${aX0}</code> để xem còi <code>${aY3}</code> sáng 3 giây rồi chuyển sang kéo biến tần quay!</li>
-      </ol>
-      <div class="pg-btn-row">
-        <button class="btn-green" onclick="runAlarmTutorialDemo()">⚡ Nạp &amp; Chạy thử bài mẫu Còi 3s → VFD</button>
-        <button class="scope-btn active" onclick="startBlankPractice()">✏️ Tạo bảng trống để tự nhập tay</button>
-      </div>
-    </div>
-
-    <div class="plc-guide-block">
-      <h4>3. Bốn lỗi kinh điển thợ tủ điện hay dính khi mới viết PLC</h4>
-      <div class="pg-pitfall">
-        <b>Lỗi 1 — Viết sai tiếp điểm nút Stop / E-Stop:</b> Ngoài tủ thật nút Stop bắt buộc đấu <b>NC vật lý</b> (đứt dây tự dừng) nên lúc nghỉ chân <code>${aX1}</code> luôn có điện mức <code>1</code>. Vì vậy trong Ladder <b>phải viết bằng tiếp điểm thường mở <code>─┤ ${aX1} ├─</code></b> (không viết <code>NC</code> như vẽ mạch rơ-le giấy).
-      </div>
-      <div class="pg-pitfall">
-        <b>Lỗi 2 — Trùng cuộn dây ngõ ra (Double Coil):</b> Tuyệt đối không viết 2 bậc thang khác nhau cùng điều khiển 1 cuộn <code>( ${aY0} )</code>. Vì PLC quét từ trên xuống dưới, bậc dưới sẽ ghi đè bậc trên. Hãy cho mỗi chế độ xuất ra bit trung gian <code>${aM1}</code>, <code>${aM2}</code> rồi ghép song song ở bậc cuối ra <code>( ${aY0} )</code>.
-      </div>
-      <div class="pg-pitfall">
-        <b>Lỗi 3 — Quên bắt sườn lên khi đếm hoặc chuyển bước:</b> PLC quét 20–100 lần/giây. Nếu dùng tiếp điểm <code>NO</code> thường cho cảm biến <code>${aX3}</code>, một sản phẩm đi qua chậm sẽ bị đếm nhảy hàng chục lần. Phải dùng tiếp điểm sườn lên <code>${posSym}</code>.
-      </div>
-      <div class="pg-pitfall">
-        <b>Lỗi 4 — Chỉ khóa chéo mềm trong PLC mà bỏ khóa chéo cứng:</b> Khi điều khiển 2 contactor đảo chiều (không qua biến tần), ngoài tiếp điểm <code>NC</code> khóa chéo trong Ladder, ngoài tủ vẫn <b>bắt buộc đấu khóa chéo tiếp điểm phụ NC</b> giữa 2 contactor để phòng dính rơ-le PLC gây nổ pha.
-      </div>
+    <div class="pl-cta-row">
+      <button class="pl-cta-btn" onclick="startBlankPractice()">✏️ Bắt đầu tự vẽ mạch trên Ladder</button>
+      <button class="pl-cta-btn sec" onclick="setPlcSubMode('visual')">🎬 Xem 6 Thiết Bị Mô Phỏng Trực Quan</button>
     </div>
   `;
+}
+
+function renderPlcLearnDeck(){
+  const card = PLC_LEARN_CARDS[plcLearn.idx] || PLC_LEARN_CARDS[0];
+  const pillsEl = document.getElementById("plcLearnPills");
+  const hostEl = document.getElementById("plcLearnCardHost");
+  const cntEl = document.getElementById("plcLearnCounter");
+  const prevBtn = document.getElementById("btnLearnPrev");
+  const nextBtn = document.getElementById("btnLearnNext");
+
+  if(pillsEl){
+    pillsEl.innerHTML = PLC_LEARN_CARDS.map((c, i) => `
+      <button class="pl-pill ${i===plcLearn.idx?'active':''}" onclick="selectPlcLearnCard(${i})">${c.pill}</button>
+    `).join("");
+  }
+
+  if(hostEl){
+    hostEl.innerHTML = `
+      <div class="pl-card" ontouchstart="onLearnTouchStart(event)" ontouchend="onLearnTouchEnd(event)">
+        <div class="pl-card-head" style="background:${card.grad};">
+          <div>
+            <h2>${card.title}</h2>
+            <p>${card.sub}</p>
+          </div>
+          <span class="pl-step-badge">THẺ ${plcLearn.idx + 1} / ${PLC_LEARN_CARDS.length}</span>
+        </div>
+        <div class="pl-card-body">
+          ${buildLearnCardBody(plcLearn.idx)}
+        </div>
+      </div>
+    `;
+  }
+
+  if(plcLearn.idx === 2) updateAnalogLabValues();
+  if(cntEl) cntEl.textContent = `Thẻ ${plcLearn.idx + 1} / ${PLC_LEARN_CARDS.length}`;
+  if(prevBtn) prevBtn.disabled = plcLearn.idx <= 0;
+  if(nextBtn){
+    nextBtn.disabled = plcLearn.idx >= PLC_LEARN_CARDS.length - 1;
+    nextBtn.textContent = plcLearn.idx >= PLC_LEARN_CARDS.length - 1 ? "Đã xong 7/7 ✓" : "Thẻ tiếp ▶";
+  }
+}
+
+
+// ==================== UNIVERSAL AUTO-CARD GUIDE ENGINE (v3.1) ====================
+let autoCard = {
+  open: false,
+  source: "editor", // "editor" | "vlab"
+  idx: 0,
+  cards: [],
+  touchStartX: 0
+};
+
+function setPlcRungComment(rIdx, val){
+  if(plc.rungs[rIdx]){
+    plc.rungs[rIdx].comment = val;
+    const cmtEls = document.querySelectorAll(".ladder-rung .lr-cmt");
+    if(cmtEls[rIdx]) cmtEls[rIdx].textContent = val || ("Bậc thang " + (rIdx + 1));
+  }
+}
+
+function getPlcBitDesc(code){
+  if(!code) return "";
+  const inDef = PLC_INPUT_DEFS.find(x => x.id === code);
+  if(inDef) return inDef.name;
+  const outDef = PLC_OUTPUT_DEFS.find(x => x.id === code);
+  if(outDef) return outDef.name;
+  if(code[0] === "M") return "Cờ nhớ nội bộ " + plcAddr(code);
+  if(code[0] === "T") return "Bộ định thời Timer " + code;
+  if(code[0] === "C") return "Bộ đếm Counter " + code;
+  return code;
+}
+
+function getPlcBitShort(code){
+  if(!code) return "";
+  const a = plcAddr(code);
+  const inDef = PLC_INPUT_DEFS.find(x => x.id === code);
+  if(inDef) return a + " (" + inDef.name + ")";
+  const outDef = PLC_OUTPUT_DEFS.find(x => x.id === code);
+  if(outDef) return a + " (" + outDef.name + ")";
+  return a;
+}
+
+// Render crisp bright SVG for ANY single rung in plc.rungs
+function buildRungBrightSvg(r, rIdx){
+  const isS = plc.std === "siemens";
+  const posChar = isS ? "P" : "↑";
+  const negChar = isS ? "N" : "↓";
+  const hasBr = !!r.hasBranch;
+  const span = hasBr ? (r.branchSpan || 1) : 0;
+  const h = hasBr ? 150 : 96;
+  const colX = [82, 186, 290, 394];
+  const outX = 516;
+  const yM = 46;
+  const yB = 112;
+
+  function drawCell(cell, cx, cy){
+    if(!cell || cell.t === "EMPTY"){
+      return `<rect x="${cx-26}" y="${cy-12}" width="52" height="24" rx="5" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="9.5" font-weight="900" fill="#dc2626">TRỐNG</text>`;
+    }
+    if(cell.t === "WIRE"){
+      return `<line x1="${cx-52}" y1="${cy}" x2="${cx+52}" y2="${cy}" stroke="#1e293b" stroke-width="2.8"/>`;
+    }
+    const lbl = plcAddr(cell.a);
+    if(cell.t === "NO" || cell.t === "NC"){
+      const isStopBad = (cell.a === "X1" && cell.t === "NC");
+      return svgContact(cx, cy, cell.t, lbl, false, isStopBad ? "⚠ Sai NC!" : "", isStopBad ? "locking" : false);
+    }
+    if(cell.t === "POS" || cell.t === "NEG"){
+      const ch = cell.t === "POS" ? posChar : negChar;
+      return `<line x1="${cx-22}" y1="${cy}" x2="${cx-8}" y2="${cy}" stroke="#ea580c" stroke-width="3"/>
+              <line x1="${cx+8}" y1="${cy}" x2="${cx+22}" y2="${cy}" stroke="#ea580c" stroke-width="3"/>
+              <line x1="${cx-8}" y1="${cy-11}" x2="${cx-8}" y2="${cy+11}" stroke="#ea580c" stroke-width="3.2"/>
+              <line x1="${cx+8}" y1="${cy-11}" x2="${cx+8}" y2="${cy+11}" stroke="#ea580c" stroke-width="3.2"/>
+              <text x="${cx}" y="${cy+4.5}" text-anchor="middle" font-family="monospace" font-size="13" font-weight="900" fill="#ea580c">${ch}</text>
+              <text x="${cx}" y="${cy-16}" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="800" fill="#0f172a">${lbl}</text>`;
+    }
+    if(cell.t === "CMP_GE"){
+      return `<rect x="${cx-28}" y="${cy-14}" width="56" height="28" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+              <text x="${cx}" y="${cy+4}" text-anchor="middle" font-family="monospace" font-size="11" font-weight="900" fill="#92400e">≥ ${cell.p||1}</text>
+              <text x="${cx}" y="${cy-18}" text-anchor="middle" font-family="Consolas,monospace" font-size="11" font-weight="800" fill="#0f172a">${lbl}</text>`;
+    }
+    return "";
+  }
+
+  function drawOut(out, cx, cy){
+    if(!out || out.t === "EMPTY"){
+      return `<rect x="${cx-34}" y="${cy-14}" width="68" height="28" rx="5" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="9.5" font-weight="900" fill="#dc2626">CHƯA GÁN</text>`;
+    }
+    const lbl = plcAddr(out.a);
+    if(out.t === "COIL")  return svgCoil(cx, cy, lbl, getPlcBitDesc(out.a).slice(0,18), false, "#15803d");
+    if(out.t === "NCOIL") return svgCoil(cx, cy, lbl + " (/)", "Cuộn đảo", false, "#dc2626");
+    if(out.t === "SET")   return svgFnBlock(cx, cy, "SET " + lbl, "Giữ mức 1", false);
+    if(out.t === "RST")   return svgFnBlock(cx, cy, "RST " + lbl, "Xóa về 0", false);
+    if(["TON","TOF","TP"].includes(out.t)) return svgFnBlock(cx, cy, out.t + " " + lbl, Number(out.p||3).toFixed(1) + "s", false);
+    if(["CTU","CTD"].includes(out.t)) return svgFnBlock(cx, cy, out.t + " " + lbl, "PV = " + Math.round(Number(out.p||5)), false);
+    return "";
+  }
+
+  // Wires connecting cols
+  let svg = `<svg viewBox="0 0 600 ${h}">`;
+  svg += `<line x1="18" y1="12" x2="18" y2="${h-12}" stroke="#16a34a" stroke-width="4.5"/>`;
+  svg += `<line x1="582" y1="12" x2="582" y2="${h-12}" stroke="#334155" stroke-width="3.5"/>`;
+  svg += `<text x="28" y="16" font-size="11" font-weight="900" fill="#1d4ed8">NW${rIdx+1}: ${(r.comment||("Bậc thang "+(rIdx+1))).replace(/</g,"&lt;")}</text>`;
+
+  // Main connecting segments
+  svg += svgWire(18, yM, colX[0]-22, yM, false);
+  for(let i=0; i<3; i++){
+    svg += svgWire(colX[i]+22, yM, colX[i+1]-22, yM, false);
+  }
+  const outLeft = (r.out && ["COIL","NCOIL","EMPTY"].includes(r.out.t)) ? outX-22 : outX-42;
+  const outRight = (r.out && ["COIL","NCOIL","EMPTY"].includes(r.out.t)) ? outX+22 : outX+42;
+  svg += svgWire(colX[3]+22, yM, outLeft, yM, false);
+  svg += svgWire(outRight, yM, 582, yM, false);
+
+  // Main cells
+  for(let i=0; i<4; i++){
+    svg += drawCell(r.main[i], colX[i], yM);
+  }
+  // Out cell
+  svg += drawOut(r.out, outX, yM);
+
+  // Optional parallel branch
+  if(hasBr){
+    const brStartX = 42;
+    const brEndX = (span === 2) ? (colX[1] + 44) : (colX[0] + 44);
+    const badStopWrap = (span === 2 && r.main[1] && r.main[1].a === "X1");
+    const brCol = badStopWrap ? "#dc2626" : "#0284c7";
+    svg += `<line x1="${brStartX}" y1="${yM}" x2="${brStartX}" y2="${yB}" stroke="${brCol}" stroke-width="2.8"/>`;
+    svg += `<line x1="${brStartX}" y1="${yB}" x2="${colX[0]-22}" y2="${yB}" stroke="${brCol}" stroke-width="2.8"/>`;
+    svg += drawCell(r.branch[0], colX[0], yB);
+    if(span === 2){
+      svg += `<line x1="${colX[0]+22}" y1="${yB}" x2="${colX[1]-22}" y2="${yB}" stroke="${brCol}" stroke-width="2.8"/>`;
+      svg += drawCell(r.branch[1], colX[1], yB);
+      svg += `<line x1="${colX[1]+22}" y1="${yB}" x2="${brEndX}" y2="${yB}" stroke="${brCol}" stroke-width="2.8"/>`;
+    } else {
+      svg += `<line x1="${colX[0]+22}" y1="${yB}" x2="${brEndX}" y2="${yB}" stroke="${brCol}" stroke-width="2.8"/>`;
+    }
+    svg += `<line x1="${brEndX}" y1="${yB}" x2="${brEndX}" y2="${yM}" stroke="${brCol}" stroke-width="2.8"/>`;
+    svg += `<circle cx="${brEndX}" cy="${yM}" r="4" fill="${brCol}"/>`;
+    if(badStopWrap){
+      svg += `<text x="${brEndX+10}" y="${yB+4}" font-size="10.5" font-weight="900" fill="#dc2626">⚠ Nhánh 2 ô ôm nhầm Stop!</text>`;
+    }
+  }
+  svg += `</svg>`;
+  return svg;
+}
+
+// Describe one condition cell in plain Vietnamese
+function describeCondPlain(cell){
+  if(!cell || cell.t === "WIRE" || cell.t === "EMPTY") return null;
+  const a = plcAddr(cell.a);
+  const full = getPlcBitShort(cell.a);
+  if(cell.t === "NO"){
+    if(cell.a === "X1") return `Nút Dừng <code>${a}</code> đang đóng sẵn (không bị nhấn)`;
+    if(cell.a[0] === "T") return `Timer <code>${a}</code> đã đếm xong (= 1)`;
+    if(cell.a[0] === "C") return `Bộ đếm <code>${a}</code> đã đếm đủ (= 1)`;
+    return `<code>${full}</code> đang BẬT (= 1)`;
+  }
+  if(cell.t === "NC"){
+    if(cell.a === "X1") return `⚠️ <code>${a}</code> đang viết NC (lưu ý: nút Stop NC ngoài tủ phải viết NO!)`;
+    if(cell.a === "X7") return `Biến tần KHÔNG có lỗi (<code>${a} = 0</code>)`;
+    if(cell.a[0] === "Y") return `Khóa chéo: <code>${full}</code> đang TẮT (= 0)`;
+    if(cell.a[0] === "T") return `Timer <code>${a}</code> chưa đếm xong (= 0)`;
+    if(cell.a[0] === "C") return `Bộ đếm <code>${a}</code> chưa đủ số lượng (= 0)`;
+    return `<code>${full}</code> đang TẮT (= 0)`;
+  }
+  if(cell.t === "POS") return `Bắt khoảnh khắc <code>${full}</code> vừa bật lên (sườn lên 0→1)`;
+  if(cell.t === "NEG") return `Bắt khoảnh khắc <code>${full}</code> vừa tắt xuống (sườn xuống 1→0)`;
+  if(cell.t === "CMP_GE") return `Giá trị <code>${a}</code> đạt từ <b>${cell.p||1}</b> trở lên`;
+  return null;
+}
+
+// Automatically generate full swipeable card deck for ANY circuit in Custom Ladder Editor
+function buildEditorAutoCards(){
+  const isS = plc.std === "siemens";
+  const cards = [];
+  const usedIn = new Set(), usedOut = new Set(), usedM = new Set();
+  const usedT = {}, usedC = {};
+
+  function collectAddr(a){
+    if(!a) return;
+    if(a[0] === "X") usedIn.add(a);
+    else if(a[0] === "Y") usedOut.add(a);
+    else if(a[0] === "M") usedM.add(a);
+    else if(a[0] === "T" && !usedT[a]) usedT[a] = { type:"Timer", p:"—" };
+    else if(a[0] === "C" && !usedC[a]) usedC[a] = { type:"Counter", p:"—" };
+  }
+
+  plc.rungs.forEach(r => {
+    r.main.forEach(c => collectAddr(c.a));
+    if(r.hasBranch){
+      for(let i=0; i<(r.branchSpan||1); i++){
+        if(r.branch[i]) collectAddr(r.branch[i].a);
+      }
+    }
+    if(r.out && r.out.a){
+      collectAddr(r.out.a);
+      if(["TON","TOF","TP"].includes(r.out.t)) usedT[r.out.a] = { type:r.out.t, p:Number(r.out.p||3).toFixed(1) + "s" };
+      if(["CTU","CTD"].includes(r.out.t)) usedC[r.out.a] = { type:r.out.t, p:Math.round(Number(r.out.p||5)) + " lần" };
+    }
+  });
+
+  // ---- CARD 1: I/O TABLE & WIRING SUMMARY ----
+  let ioRowsHtml = "";
+  Array.from(usedIn).sort().forEach(k => {
+    const def = PLC_INPUT_DEFS.find(x => x.id === k);
+    const rest = def && def.nc ? "Sáng sẵn (1 · NC ngoài)" : (def && def.auto ? "Tự đọc từ VFD" : "Tắt (0 · NO ngoài)");
+    ioRowsHtml += `<tr class="ac-in"><td class="ac-code">${plcAddr(k)}</td><td>Ngõ vào (Input)</td><td>${def?def.name:k}</td><td>${rest}</td></tr>`;
+  });
+  Array.from(usedOut).sort().forEach(k => {
+    const def = PLC_OUTPUT_DEFS.find(x => x.id === k);
+    ioRowsHtml += `<tr class="ac-out"><td class="ac-code">${plcAddr(k)}</td><td>Ngõ ra (Output)</td><td>${def?def.name:k}</td><td>Xuất lệnh ra VFD / Rơ-le</td></tr>`;
+  });
+  Array.from(usedM).sort().forEach(k => {
+    ioRowsHtml += `<tr class="ac-mem"><td class="ac-code">${plcAddr(k)}</td><td>Bit nhớ (M)</td><td>Cờ trung gian nội bộ</td><td>Lưu trạng thái chế độ</td></tr>`;
+  });
+  Object.keys(usedT).sort().forEach(k => {
+    ioRowsHtml += `<tr class="ac-tc"><td class="ac-code">${k}</td><td>${usedT[k].type}</td><td>Định thời (${usedT[k].p})</td><td>Tự đếm khi có tín hiệu</td></tr>`;
+  });
+  Object.keys(usedC).sort().forEach(k => {
+    ioRowsHtml += `<tr class="ac-tc"><td class="ac-code">${k}</td><td>${usedC[k].type}</td><td>Đếm xung (${usedC[k].p})</td><td>Cần lệnh RST để xóa về 0</td></tr>`;
+  });
+  if(!ioRowsHtml){
+    ioRowsHtml = `<tr><td colspan="4" style="text-align:center;color:#64748b;">Mạch đang trống — hãy chạm các ô để thêm tiếp điểm và cuộn hút.</td></tr>`;
+  }
+
+  cards.push({
+    pill: "1. Bảng I/O",
+    title: "Tổng Quan & Bảng Chân Đấu Của Mạch",
+    sub: `Tự động quét ${plc.rungs.length} bậc thang · Chuẩn ${isS?"Siemens S7-1200 (I/Q/M)":"Mitsubishi / Delta (X/Y/M)"}`,
+    grad: "linear-gradient(135deg,#0284c7,#1d4ed8)",
+    html: `
+      <div class="ac-tag-row">
+        <span class="ac-tag">Số bậc: ${plc.rungs.length} NW</span>
+        <span class="ac-tag a">Ngõ vào: ${usedIn.size}</span>
+        <span class="ac-tag g">Ngõ ra: ${usedOut.size}</span>
+        <span class="ac-tag p">Bit nhớ: ${usedM.size}</span>
+        <span class="ac-tag">Timer/Counter: ${Object.keys(usedT).length + Object.keys(usedC).length}</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="ac-io-tbl">
+          <thead><tr><th>Địa chỉ</th><th>Loại</th><th>Chức năng</th><th>Trạng thái / Ghi chú</th></tr></thead>
+          <tbody>${ioRowsHtml}</tbody>
+        </table>
+      </div>
+      <div class="pl-callout blue">
+        🔌 <b>Nguyên tắc đấu tủ thực tế (${isS?"Siemens S7-1200":"Mitsubishi FX / Delta"}):</b><br>
+        • <b>Ngõ vào (24VDC):</b> ${isS ? "Chân chung <code>1M</code> nối <code>0V</code>, các nút nhấn lấy <code>+24V</code> đưa vào <code>I0.x</code>." : "Chân chung <code>S/S</code> nối <code>+24V</code>, các nút nhấn lấy <code>0V</code> đưa vào <code>X0..X7</code>."} Nút Stop <code>${plcAddr("X1")}</code> đấu tiếp điểm <b>NC vật lý</b>.<br>
+        • <b>Ngõ ra:</b> Nếu PLC Transistor (DC/DC/DC hoặc MT) hoặc kéo Contactor lớn → đấu qua <b>Rơ-le trung gian 24VDC</b> để cách ly và chống cháy tiếp điểm PLC.
+      </div>
+    `
+  });
+
+  // ---- CARDS 2..N: ONE AUTO-EXPLAINED CARD PER RUNG ----
+  plc.rungs.forEach((r, rIdx) => {
+    const out = r.out || { t:"EMPTY", a:"", p:0 };
+    const span = r.hasBranch ? (r.branchSpan || 1) : 0;
+    const outAddr = plcAddr(out.a);
+    const outFull = getPlcBitShort(out.a);
+
+    // Detect patterns
+    const tags = [];
+    const brCells = r.hasBranch ? r.branch.slice(0, span) : [];
+    const isSelfHold = r.hasBranch && out.a && brCells.some(c => c && c.t === "NO" && c.a === out.a);
+    const interlockCells = r.main.filter(c => c && c.t === "NC" && c.a && (c.a[0] === "Y" || c.a[0] === "T") && c.a !== out.a);
+    const hasEdge = r.main.some(c => c && (c.t === "POS" || c.t === "NEG")) || brCells.some(c => c && (c.t === "POS" || c.t === "NEG"));
+
+    if(isSelfHold) tags.push(`<span class="ac-tag g">🔁 Mạch Tự giữ (Latch)</span>`);
+    else if(r.hasBranch) tags.push(`<span class="ac-tag">🔀 Có nhánh HOẶC (OR)</span>`);
+    if(interlockCells.length) tags.push(`<span class="ac-tag r">🔒 Khóa chéo (${interlockCells.map(c=>plcAddr(c.a)).join(", ")})</span>`);
+    if(hasEdge) tags.push(`<span class="ac-tag a">⚡ Bắt sườn xung</span>`);
+    if(["TON","TOF","TP"].includes(out.t)) tags.push(`<span class="ac-tag p">⏱️ ${out.t} · ${Number(out.p||3).toFixed(1)}s</span>`);
+    if(["CTU","CTD"].includes(out.t)) tags.push(`<span class="ac-tag p">🔢 ${out.t} · PV=${Math.round(Number(out.p||5))}</span>`);
+    if(out.t === "SET" || out.t === "RST") tags.push(`<span class="ac-tag a">📌 Lệnh ${out.t}</span>`);
+
+    // Build explanation bullets
+    const bullets = [];
+    if(out.t === "EMPTY" || !out.a){
+      bullets.push(`⚠️ Bậc <b>NW${rIdx+1}</b> chưa gắn ngõ ra / khối hàm bên phải — dòng logic chưa tác động lên thiết bị nào.`);
+    } else if(out.t === "COIL"){
+      bullets.push(`<b>Mục tiêu bậc này:</b> Điều khiển bật/tắt cuộn dây <code>${outFull}</code>.`);
+    } else if(out.t === "NCOIL"){
+      bullets.push(`<b>Mục tiêu bậc này:</b> Cuộn đảo <code>${outFull}</code> — khi nhánh trước ĐÓNG thì ngõ ra TẮT, và ngược lại.`);
+    } else if(out.t === "SET"){
+      bullets.push(`<b>Mục tiêu bậc này:</b> Kích giữ chốt <code>SET ${outFull}</code> lên mức 1 cố định (chỉ tắt khi có bậc khác gọi lệnh <code>RST ${outAddr}</code>).`);
+    } else if(out.t === "RST"){
+      bullets.push(`<b>Mục tiêu bậc này:</b> Xóa <code>RST ${outFull}</code> về 0 (nếu là Timer/Counter sẽ đưa giá trị đếm về gốc).`);
+    } else if(out.t === "TON"){
+      bullets.push(`<b>Timer trễ đóng <code>TON ${outAddr}</code> (${Number(out.p||3).toFixed(1)}s):</b> Phải giữ điều kiện đầu vào thông liên tục đủ <b>${Number(out.p||3).toFixed(1)} giây</b> thì bit <code>${outAddr}</code> mới bật lên 1. Mất tín hiệu giữa chừng sẽ xóa về 0.0s.`);
+    } else if(out.t === "TOF"){
+      bullets.push(`<b>Timer trễ ngắt <code>TOF ${outAddr}</code> (${Number(out.p||3).toFixed(1)}s):</b> Có đầu vào thì <code>${outAddr}</code> bật ngay; khi tắt đầu vào, <code>${outAddr}</code> vẫn giữ thêm <b>${Number(out.p||3).toFixed(1)} giây</b> rồi mới tắt.`);
+    } else if(out.t === "TP"){
+      bullets.push(`<b>Timer tạo xung <code>TP ${outAddr}</code> (${Number(out.p||3).toFixed(1)}s):</b> Vừa kích sườn lên sẽ giữ <code>${outAddr} = 1</code> đúng <b>${Number(out.p||3).toFixed(1)} giây</b> dù nhả nút sớm.`);
+    } else if(out.t === "CTU"){
+      bullets.push(`<b>Bộ đếm lên <code>CTU ${outAddr}</code> (Đặt ${Math.round(Number(out.p||5))}):</b> Mỗi lần điều kiện chuyển từ 0 → 1 sẽ cộng +1; khi đạt <b>${Math.round(Number(out.p||5))}</b> thì bit <code>${outAddr}</code> bật lên 1.`);
+    } else if(out.t === "CTD"){
+      bullets.push(`<b>Bộ đếm xuống <code>CTD ${outAddr}</code> (Đặt ${Math.round(Number(out.p||5))}):</b> Đếm lùi mỗi xung kích; khi tụt về <b>0</b> thì bit <code>${outAddr}</code> bật lên 1.`);
+    }
+
+    // Condition breakdown
+    if(r.hasBranch){
+      const topPart = r.main.slice(0, span).map(describeCondPlain).filter(Boolean);
+      const botPart = brCells.map(describeCondPlain).filter(Boolean);
+      const afterPart = r.main.slice(span).map(describeCondPlain).filter(Boolean);
+      bullets.push(`<b>Cụm song song (Nhánh ${span} ô):</b> Chỉ cần thỏa <b>1 trong 2 nhánh</b> — Nhánh trên (${topPart.join(" VÀ ") || "Dây nối"}) <b>HOẶC</b> Nhánh dưới (${botPart.join(" VÀ ") || "Dây nối"}).`);
+      if(afterPart.length){
+        bullets.push(`<b>Điều kiện nối tiếp bắt buộc phía sau:</b> ${afterPart.join(" <b>VÀ</b> ")}.`);
+      }
+    } else {
+      const allConds = r.main.map(describeCondPlain).filter(Boolean);
+      if(allConds.length){
+        bullets.push(`<b>Điều kiện kích hoạt:</b> ${allConds.join(" <b>VÀ</b> ")}.`);
+      } else {
+        bullets.push(`<b>Điều kiện kích hoạt:</b> Nối thẳng dây từ nguồn trái (luôn có điện khi PLC ở chế độ RUN).`);
+      }
+    }
+
+    // Extra 3-step rhythm box if self-holding detected
+    let extraBox = "";
+    if(isSelfHold){
+      const trigCell = r.main.slice(0, span).find(c => c && c.a && c.a !== out.a);
+      const trigTxt = trigCell ? plcAddr(trigCell.a) : "Start";
+      const stopCells = r.main.slice(span).filter(c => c && c.a);
+      const stopTxt = stopCells.length ? stopCells.map(c => plcAddr(c.a)).join(" / ") : "điều kiện cắt";
+      extraBox = `
+        <div class="pl-3steps">
+          <div class="pl-st-box g"><div class="pl-st-num">① Bấm kích (${trigTxt})</div><div class="pl-st-txt">Dòng logic đi qua hàng trên đóng cuộn <code>${outAddr}</code>.</div></div>
+          <div class="pl-st-box"><div class="pl-st-num">② Thả tay</div><div class="pl-st-txt">Tiếp điểm nhánh dưới <code>${outAddr}</code> đã đóng nên tự nuôi nguồn giữ mạch.</div></div>
+          <div class="pl-st-box r"><div class="pl-st-num">③ Cắt mạch</div><div class="pl-st-txt">Ngắt tại <code>${stopTxt}</code> (nằm ngoài nhánh rẽ) để xả tự giữ về 0.</div></div>
+        </div>
+      `;
+    }
+
+    const gradPool = [
+      "linear-gradient(135deg,#15803d,#16a34a)",
+      "linear-gradient(135deg,#7c3aed,#4f46e5)",
+      "linear-gradient(135deg,#c2410c,#ea580c)",
+      "linear-gradient(135deg,#0f766e,#0d9488)"
+    ];
+    cards.push({
+      pill: `${rIdx+2}. NW${rIdx+1}${outAddr ? " ("+outAddr+")" : ""}`,
+      title: `NW${rIdx+1}: ${r.comment || ("Điều khiển " + (outAddr || "Ngõ ra"))}`,
+      sub: isSelfHold ? "Nhận diện tự động: Mạch tự giữ (Self-Holding)" : (["TON","TOF","TP"].includes(out.t) ? "Nhận diện tự động: Khối định thời Timer" : (["CTU","CTD"].includes(out.t) ? "Nhận diện tự động: Khối đếm Counter" : "Giải thích luồng logic bậc thang")),
+      grad: gradPool[rIdx % gradPool.length],
+      html: `
+        <div class="ac-tag-row">${tags.join("") || '<span class="ac-tag">Mạch logic cơ bản</span>'}</div>
+        <div class="pl-svg-box">${buildRungBrightSvg(r, rIdx)}</div>
+        <ul class="ac-explain-ul">${bullets.map(b => `<li>${b}</li>`).join("")}</ul>
+        ${extraBox}
+      `
+    });
+  });
+
+  // ---- FINAL CARD: AUTOMATED BUG AUDIT & TEST CHECKLIST ----
+  const issues = [];
+  const coilMap = {};
+  const setAddrs = new Set(), rstAddrs = new Set();
+
+  plc.rungs.forEach((r, idx) => {
+    const nw = "NW" + (idx + 1);
+    const out = r.out || { t:"EMPTY", a:"" };
+
+    // 1. Double Coil Check
+    if((out.t === "COIL" || out.t === "NCOIL") && out.a){
+      coilMap[out.a] = coilMap[out.a] || [];
+      coilMap[out.a].push(nw);
+    }
+    if(out.t === "SET" && out.a) setAddrs.add(out.a);
+    if(out.t === "RST" && out.a) rstAddrs.add(out.a);
+
+    // 2. Branch 2-cell wrapping Stop X1
+    if(r.hasBranch && r.branchSpan === 2 && r.main[1] && r.main[1].a === "X1"){
+      issues.push({
+        lvl:"err",
+        txt:`<b>${nw} — Nhánh 2 ô ôm nhầm nút Stop (${plcAddr("X1")}):</b> Đường tự giữ đang đi tắt qua sau nút Dừng, khiến bấm Stop không cắt được mạch! Hãy thu nút góc phải ${nw} về <b>Nhánh: 1 ô</b>.`
+      });
+    }
+
+    // 3. Stop X1 written as NC
+    const allCells = r.main.concat(r.hasBranch ? r.branch.slice(0, r.branchSpan||1) : []);
+    if(allCells.some(c => c && c.a === "X1" && c.t === "NC")){
+      issues.push({
+        lvl:"err",
+        txt:`<b>${nw} — Đặt nhầm NC cho nút Stop (${plcAddr("X1")}):</b> Trên app và ngoài tủ thật, nút Stop là NC vật lý (luôn bằng 1 lúc nghỉ). Viết <code>NC ${plcAddr("X1")}</code> sẽ khóa tịt mạch ngay từ đầu — hãy đổi thành <b><code>┤ ├ NO</code></b>.`
+      });
+    }
+
+    // 4. Empty cells blocking rung
+    if(r.main.some(c => !c || c.t === "EMPTY") || out.t === "EMPTY"){
+      issues.push({
+        lvl:"warn",
+        txt:`<b>${nw} — Có ô đang để trống (hở mạch):</b> Ô trống nét đứt không cho dòng logic đi qua. Hãy chạm ô trống đổi sang <b>─── Dây nối</b> hoặc gắn đúng tiếp điểm / cuộn hút.`
+      });
+    }
+
+    // 5. CTU/CTD without rising edge
+    if((out.t === "CTU" || out.t === "CTD") && !allCells.some(c => c && (c.t === "POS" || c.t === "NEG"))){
+      issues.push({
+        lvl:"warn",
+        txt:`<b>${nw} — Bộ đếm ${out.t} ${out.a} nên kèm Sườn lên (${isS?"┤P├":"┤↑├"}):</b> Dù khối đếm có bắt sườn nội bộ, dùng tiếp điểm sườn lên giúp rõ mạch và chuẩn kỹ thuật tủ điện hơn.`
+      });
+    }
+  });
+
+  Object.keys(coilMap).forEach(a => {
+    if(coilMap[a].length > 1){
+      issues.push({
+        lvl:"err",
+        txt:`<b>Lỗi trùng cuộn dây (Double Coil) địa chỉ <code>${plcAddr(a)}</code>:</b> Xuất hiện ở cả <b>${coilMap[a].join(", ")}</b>! Bậc dưới sẽ ghi đè bậc trên. Hãy xuất ra 2 bit nhớ <code>${plcAddr("M1")}</code>, <code>${plcAddr("M2")}</code> rồi ghép song song ở 1 bậc cuối.`
+      });
+    }
+  });
+
+  setAddrs.forEach(a => {
+    if(!rstAddrs.has(a)){
+      issues.push({
+        lvl:"warn",
+        txt:`<b>Có lệnh <code>SET ${plcAddr(a)}</code> nhưng chưa thấy <code>RST ${plcAddr(a)}</code>:</b> Khi đã bật lên 1, bit <code>${plcAddr(a)}</code> sẽ giữ mãi trừ khi bạn bấm nút Reset Timer/Counter/Bit thủ công.`
+      });
+    }
+  });
+
+  Object.keys(usedC).forEach(c => {
+    if(!rstAddrs.has(c)){
+      issues.push({
+        lvl:"warn",
+        txt:`<b>Bộ đếm <code>${c}</code> chưa có bậc Reset (<code>RST ${c}</code>):</b> Nên thêm 1 bậc dùng nút <code>${plcAddr("X5")}</code> nối tới cuộn <code>(R) ${c}</code> để xóa bộ đếm về 0 khi chạy mẻ mới.`
+      });
+    }
+  });
+
+  // Dynamic test steps
+  const testSteps = [];
+  testSteps.push(`Bấm <b>🔄 Reset Timer/Counter/Bit</b> (xóa trạng thái cũ) → bấm <b>▶ CHẠY PLC</b>. Xác nhận lúc chưa bấm nút nào, ngõ ra không tự chạy bất thường.`);
+  if(usedIn.has("X0")) testSteps.push(`Chạm nhả nút <b>${plcAddr("X0")} (Start FWD)</b> → quan sát vạch xanh chạy thông qua các bậc và đèn ngõ ra bật sáng.`);
+  if(usedIn.has("X2")) testSteps.push(`Thử bấm <b>${plcAddr("X2")} (Start REV)</b> để kiểm tra chiều Nghịch và tính năng khóa chéo an toàn.`);
+  if(usedIn.has("X3")) testSteps.push(`Chạm nút <b>${plcAddr("X3")} (CB / LS1)</b> để kiểm tra cảm biến hành trình hoặc bộ đếm sản phẩm.`);
+  if(Object.keys(usedT).length) testSteps.push(`Theo dõi đồng hồ Timer (${Object.keys(usedT).join(", ")}) đếm đủ thời gian đặt và chuyển mạch tự động.`);
+  if(usedIn.has("X1")) testSteps.push(`Bấm nút <b>${plcAddr("X1")} (Stop NC)</b> → xác nhận toàn bộ mạch ngắt sạch về trạng thái dừng.`);
+  if(usedIn.has("X5")) testSteps.push(`Bấm nút <b>${plcAddr("X5")} (Reset)</b> để kiểm tra xóa bộ đếm / cờ lỗi về 0.`);
+
+  cards.push({
+    pill: `${cards.length + 1}. Soi lỗi & Test`,
+    title: "Tự Động Soi Lỗi Logic & Checklist Chạy Thử",
+    sub: issues.length ? `Phát hiện ${issues.length} điểm cần lưu ý trước khi chạy` : "Mạch đạt chuẩn — Sẵn sàng chạy thử!",
+    grad: issues.some(x => x.lvl === "err") ? "linear-gradient(135deg,#b91c1c,#991b1b)" : "linear-gradient(135deg,#0f766e,#15803d)",
+    html: `
+      ${issues.length === 0
+        ? `<div class="ac-audit-item ok">✅ <b>Không phát hiện lỗi logic cơ bản!</b> Không trùng cuộn dây, không ôm nhầm Stop, không có ô trống hở mạch.</div>`
+        : issues.map(it => `<div class="ac-audit-item ${it.lvl}">${it.lvl==="err"?"❌":"⚠️"} ${it.txt}</div>`).join("")
+      }
+      <div class="pl-callout blue" style="margin-top:8px;">
+        <b>🧪 Trình tự chạy thử đúng cho mạch này:</b>
+        <ol style="margin:5px 0 0 0;padding-left:18px;font-weight:600;">
+          ${testSteps.map(s => `<li style="margin-bottom:4px;">${s}</li>`).join("")}
+        </ol>
+      </div>
+      <div class="pl-cta-row">
+        <button class="pl-cta-btn" onclick="closeAutoCardAndRunEditor()">▶ Đóng thẻ &amp; Bật CHẠY PLC thử ngay</button>
+        <button class="pl-cta-btn sec" onclick="closeAutoCardModal()">✏️ Đóng để chỉnh sửa thêm</button>
+      </div>
+    `
+  });
+
+  return cards;
+}
+
+// Automatically generate tailored 4-card deck for ANY of the 6 Visual PLC Lab devices
+function buildVlabAutoCards(){
+  const meta = VLAB_DEVICES.find(x => x.id === vlab.dev) || VLAB_DEVICES[0];
+  const view = buildVlabView();
+  const isS = plc.std === "siemens";
+  const id = vlab.dev;
+
+  const guides = {
+    motor_rev: {
+      wire: `Mạch động lực dùng <b>2 Contactor KM1 (Thuận) và KM2 (Nghịch)</b> đảo 2 trong 3 pha (ví dụ đảo L1–L3) cấp ra động cơ. Cuộn hút A1–A2 của KM1 và KM2 đấu qua <b>tiếp điểm phụ NC khóa chéo cứng</b> của nhau trước khi nối về ngõ ra <code>${vAddr("Q0.0")}</code>, <code>${vAddr("Q0.1")}</code>.`,
+      rungs: [
+        `<b>Bậc 1 (Chạy Thuận ${vAddr("Q0.0")}):</b> Nhấn <code>${vAddr("I0.1")}</code> song song tự giữ <code>${vAddr("Q0.0")}</code>, nối tiếp nút Stop <code>${vAddr("I0.0")}</code> và khóa chéo <code>NC ${vAddr("Q0.1")}</code>.`,
+        `<b>Bậc 2 (Chạy Nghịch ${vAddr("Q0.1")}):</b> Nhấn <code>${vAddr("I0.2")}</code> song song tự giữ <code>${vAddr("Q0.1")}</code>, nối tiếp nút Stop <code>${vAddr("I0.0")}</code> và khóa chéo <code>NC ${vAddr("Q0.0")}</code>.`
+      ],
+      safety: `Khi đang chạy Thuận (<code>${vAddr("Q0.0")}=1</code>), tiếp điểm <code>NC ${vAddr("Q0.0")}</code> ở bậc 2 mở ra khóa cứng chiều Nghịch — tránh chập nổ pha. <b>Bắt buộc phải nhấn STOP trước rồi mới đảo chiều</b> (tủ thật luôn có thêm khóa chéo cứng bằng tiếp điểm phụ NC giữa KM1 và KM2).`,
+      tests: [
+        `Nhấn <b>THUẬN (${vAddr("I0.1")})</b> → KM1 đóng, trục động cơ quay theo chiều kim đồng hồ.`,
+        `Trong lúc đang quay Thuận, nhấn thử <b>NGHỊCH (${vAddr("I0.2")})</b> → xem cảnh báo đỏ BỊ KHÓA CHÉO và vòng nhấp nháy trên tiếp điểm khóa.`,
+        `Nhấn <b>DỪNG (${vAddr("I0.0")})</b> để xả khóa → nhấn <b>NGHỊCH (${vAddr("I0.2")})</b> → KM2 đóng, trục đảo chiều ngược lại.`
+      ]
+    },
+    cylinder: {
+      wire: `Xi-lanh khí nén tác động kép điều khiển qua <b>Van điện từ 5/2 hai đầu cuộn hút 24VDC (Y1: Tiến · Y2: Lùi)</b> đấu thẳng vào ngõ ra <code>${vAddr("Q0.0")}</code>, <code>${vAddr("Q0.1")}</code>. Hai cảm biến từ <code>S1</code> (gốc) và <code>S2</code> (đỉnh) gắn trực tiếp trên thân xi-lanh nối về <code>${vAddr("I0.2")}</code>, <code>${vAddr("I0.3")}</code>.`,
+      rungs: [
+        `<b>Bậc 1 (Cờ chạy Auto ${vAddr("M0.0")}):</b> Nhấn Start <code>${vAddr("I0.1")}</code> tự giữ <code>${vAddr("M0.0")}</code>, nhấn Stop <code>${vAddr("I0.0")}</code> để dừng.`,
+        `<b>Bậc 2 (Van Tiến ${vAddr("Q0.0")}):</b> Khi <code>${vAddr("M0.0")}=1</code> và chạm cảm biến gốc <code>S1 (${vAddr("I0.2")})</code> → đóng tự giữ van Tiến Y1; chạm đỉnh <code>S2 (${vAddr("I0.3")})</code> sẽ tự cắt.`,
+        `<b>Bậc 3 (Van Lùi ${vAddr("Q0.1")}):</b> Chạm <code>S2 (${vAddr("I0.3")})</code> → đóng tự giữ van Lùi Y2 kéo piston về; chạm gốc <code>S1</code> lại lặp lại chu kỳ mới.`
+      ],
+      safety: `Van Y1 và Y2 có <b>khóa chéo lẫn nhau</b> (<code>NC ${vAddr("Q0.1")}</code> và <code>NC ${vAddr("Q0.0")}</code>) để 2 đầu cuộn hút van 5/2 không bao giờ bị cấp điện cùng lúc gây kẹt lõi van hoặc cháy cuộn coil.`,
+      tests: [
+        `Nhấn <b>START (${vAddr("I0.1")})</b> → cờ <code>${vAddr("M0.0")}</code> sáng, piston tự động đẩy ra (Y1) rồi thu về (Y2) lặp liên tục.`,
+        `Quan sát cảm biến <code>S1</code> và <code>S2</code> bật sáng luân phiên ở hai đầu hành trình và bộ đếm chu kỳ tăng +1 mỗi vòng.`,
+        `Nhấn <b>STOP (${vAddr("I0.0")})</b> giữa chừng → cả 2 van Y1/Y2 lập tức ngắt điện, piston đứng yên.`
+      ]
+    },
+    stardelta: {
+      wire: `Gồm <b>3 Contactor động lực</b>: <b>K1 Chính (${vAddr("Q0.0")})</b> cấp nguồn cho 3 đầu U1-V1-W1; <b>K2 Sao (${vAddr("Q0.1")})</b> chụm tắt 3 đầu U2-V2-W2 để giảm dòng khởi động còn 1/3; <b>K3 Tam giác (${vAddr("Q0.2")})</b> nối pha kín cho chạy toàn tải. Rơ-le nhiệt <b>OL</b> mắc dưới K1 nối về <code>${vAddr("I0.2")}</code>.`,
+      rungs: [
+        `<b>Bậc 1 (K1 Chính ${vAddr("Q0.0")}):</b> Start <code>${vAddr("I0.1")}</code> tự giữ K1, qua nút Stop <code>${vAddr("I0.0")}</code> và tiếp điểm bảo vệ quá tải <code>OL (${vAddr("I0.2")})</code>.`,
+        `<b>Bậc 2 (Timer TON T0 = 5.0s):</b> Hễ K1 đóng là T0 bắt đầu đếm từ 0.0s lên 5.0s.`,
+        `<b>Bậc 3 (K2 Sao ${vAddr("Q0.1")}):</b> Đóng trong 5 giây đầu khi K1=1, T0 chưa xong (<code>NC T0</code>) và K3 đang tắt (<code>NC ${vAddr("Q0.2")}</code>).`,
+        `<b>Bậc 4 (K3 Tam giác ${vAddr("Q0.2")}):</b> Đúng 5.0s (<code>NO T0</code>) và K2 đã nhả (<code>NC ${vAddr("Q0.1")}</code>) thì đóng K3 chạy đủ công suất.`
+      ],
+      safety: `Ngoài khóa chéo mềm trong PLC giữa <code>${vAddr("Q0.1")}</code> và <code>${vAddr("Q0.2")}</code>, <b>tủ thật BẮT BUỘC đấu khóa chéo cứng bằng tiếp điểm phụ NC</b> giữa K2 và K3 + chèn trễ 50–100ms để hồ quang tắt hẳn, tránh nổ ngắn mạch 3 pha!`,
+      tests: [
+        `Nhấn <b>START (${vAddr("I0.1")})</b> → K1 + K2 (Sao) đóng, dòng khởi động thấp, Timer T0 đếm lên 5.0s.`,
+        `Chờ đúng <b>5.0 giây</b> → nghe tiếng tách chuyển mạch: K2 tự nhả, K3 (Tam giác) đóng, vòng tua vọt lên 1450 RPM.`,
+        `Bấm thử nút <b>QUÁ TẢI OL (${vAddr("I0.2")})</b> → toàn bộ K1–K2–K3 lập tức ngắt và khóa không cho bấm Start lại cho đến khi Reset OL.`
+      ]
+    },
+    tank: {
+      wire: `Bồn nước gắn <b>2 phao / cảm biến mức</b>: Phao cạn <code>${vAddr("I0.2")}</code> (mức 22%) và Phao đầy <code>${vAddr("I0.3")}</code> (mức 85%). Ngõ ra <code>${vAddr("Q0.0")}</code> kích Contactor máy bơm nước, ngõ ra <code>${vAddr("Q0.1")}</code> bật đèn báo bồn đầy.`,
+      rungs: [
+        `<b>Bậc 1 (Chế độ Tự động ${vAddr("M0.0")}):</b> Nhấn Start <code>${vAddr("I0.1")}</code> bật Auto tự giữ; nhấn Stop <code>${vAddr("I0.0")}</code> để tắt hệ thống.`,
+        `<b>Bậc 2 (Máy bơm ${vAddr("Q0.0")}):</b> Khi nước tụt dưới phao cạn (<code>NC ${vAddr("I0.2")}</code>) → bơm chạy và <b>tự giữ bằng ${vAddr("Q0.0")}</b> để bơm liên tục qua mức cạn cho đến khi chạm phao đầy (<code>NC ${vAddr("I0.3")}</code>) mới ngắt.`,
+        `<b>Bậc 3 (Đèn báo đầy ${vAddr("Q0.1")}):</b> Sáng khi cảm biến mức cao <code>${vAddr("I0.3")}</code> tác động.`
+      ],
+      safety: `Nhờ có <b>tiếp điểm tự giữ <code>${vAddr("Q0.0")}</code> giữa 2 mức phao (vùng trễ Hysteresis 22%–85%)</b>, máy bơm không bị đóng/ngắt liên tục (chập chờn) tại một mực nước, giúp tăng tuổi thọ contactor và động cơ bơm.`,
+      tests: [
+        `Nhấn <b>START (${vAddr("I0.1")})</b> khi mực nước đang thấp (< 22%) → bơm <code>${vAddr("Q0.0")}</code> lập tức chạy cấp nước vào bồn.`,
+        `Quan sát khi nước dâng vượt 22%, phao cạn <code>${vAddr("I0.2")}</code> bật nhưng bơm vẫn giữ chạy tới tận 85% mới tự ngắt.`,
+        `Để van xả nước mở cho mực nước tụt xuống dưới 22% → bơm sẽ tự khởi động lại chu kỳ mới.`
+      ]
+    },
+    conveyor: {
+      wire: `Băng tải chạy bằng biến tần hoặc khởi động từ nối <code>${vAddr("Q0.0")}</code>. Dọc băng tải gắn <b>Cảm biến quang đếm hộp OK (${vAddr("I0.2")})</b>, <b>Cảm biến phát hiện hộp lỗi (${vAddr("I0.3")})</b> và <b>Xi-lanh gạt phế phẩm (${vAddr("Q0.1")})</b>. Nút Reset bộ đếm nối <code>${vAddr("I0.4")}</code>.`,
+      rungs: [
+        `<b>Bậc 1 (Băng tải ${vAddr("Q0.0")}):</b> Chạy tự giữ bằng Start <code>${vAddr("I0.1")}</code>, tự dừng ngay khi Counter <code>C0</code> đếm đủ 5 sản phẩm (<code>NC C0</code>).`,
+        `<b>Bậc 2 (Bộ đếm CTU C0 = 5):</b> Đếm sườn lên cảm biến <code>${vAddr("I0.2")}</code> mỗi khi có hộp đạt chuẩn đi qua.`,
+        `<b>Bậc 3 (Xi-lanh gạt lỗi ${vAddr("Q0.1")}):</b> Khi cảm biến lỗi <code>${vAddr("I0.3")}</code> thấy hộp đỏ → lập tức kích xi-lanh đẩy văng khỏi băng tải.`,
+        `<b>Bậc 4 (Đèn hoàn thành ${vAddr("Q0.2")} &amp; Reset):</b> Đủ 5/5 SP thì sáng đèn <code>${vAddr("Q0.2")}</code>; bấm <code>${vAddr("I0.4")}</code> xóa C0 về 0.`
+      ],
+      safety: `Khi đủ sản lượng <code>5/5</code>, tiếp điểm <code>NC C0</code> tự động <b>khóa nút Start</b> để người vận hành thay thùng mới xong và bấm Reset C0 rồi mới chạy mẻ tiếp theo.`,
+      tests: [
+        `Nhấn <b>START (${vAddr("I0.1")})</b> cho băng tải chạy; bấm thêm <b>THẢ SP LỖI</b> để xem xi-lanh <code>${vAddr("Q0.1")}</code> tự động gạt hộp đỏ.`,
+        `Chờ đếm đủ <b>5/5 hộp đạt</b> → băng tải tự dừng, đèn <code>${vAddr("Q0.2")}</code> sáng. Thử bấm START lúc này sẽ bị báo khóa bởi C0.`,
+        `Nhấn <b>RESET C0 (${vAddr("I0.4")})</b> về 0 rồi nhấn START chạy mẻ mới.`
+      ]
+    },
+    hoist: {
+      wire: `Động cơ cẩu trục có <b>Phanh điện từ thường đóng (mất điện là bó chặt giữ hàng không rơi)</b> đấu vào <code>${vAddr("Q0.2")}</code>. Hai công tắc hành trình <code>LS_Top (${vAddr("I0.3")})</code> và <code>LS_Bot (${vAddr("I0.4")})</code> chặn 2 đầu tầng trên/dưới.`,
+      rungs: [
+        `<b>Bậc 1 (Nâng lên ${vAddr("Q0.0")}):</b> Bấm Lên <code>${vAddr("I0.1")}</code> tự giữ, bị cắt bởi Stop <code>${vAddr("I0.0")}</code>, hành trình đỉnh <code>NC ${vAddr("I0.3")}</code> và khóa chéo chiều Hạ <code>NC ${vAddr("Q0.1")}</code>.`,
+        `<b>Bậc 2 (Hạ xuống ${vAddr("Q0.1")}):</b> Bấm Xuống <code>${vAddr("I0.2")}</code> tự giữ, bị cắt bởi Stop, hành trình đáy <code>NC ${vAddr("I0.4")}</code> và khóa chéo chiều Nâng <code>NC ${vAddr("Q0.0")}</code>.`,
+        `<b>Bậc 3 (Mở phanh điện từ ${vAddr("Q0.2")}):</b> Ghép song song <code>${vAddr("Q0.0")} OR ${vAddr("Q0.1")}</code> → hễ có lệnh Nâng hoặc Hạ mới cấp điện nhả phanh; dừng hoặc mất điện là phanh tự sập khóa trục ngay!`
+      ],
+      safety: `Cẩu trục có <b>3 lớp bảo vệ</b>: Khóa chéo Nâng/Hạ chống nổ pha, Hành trình chặn trên/dưới chống đứt cáp đập nóc, và Phanh điện từ tự bó khi mất nguồn.`,
+      tests: [
+        `Nhấn <b>NÂNG LÊN (${vAddr("I0.1")})</b> → phanh <code>${vAddr("Q0.2")}</code> mở ra, móc cẩu kéo hàng lên tầng 2 rồi tự dừng khi chạm <code>LS_Top</code>.`,
+        `Lúc đang nâng, bấm thử <b>HẠ XUỐNG (${vAddr("I0.2")})</b> để xem cảnh báo đỏ BỊ KHÓA CHÉO.`,
+        `Nhấn <b>DỪNG</b> giữa chừng → quan sát phanh <code>${vAddr("Q0.2")}</code> lập tức sập khóa an toàn giữ hàng lơ lửng không tụt.`
+      ]
+    }
+  }[id];
+
+  const ioRowsHtml = view.ioRows.map(r => {
+    const cls = r[0] === "in" ? "ac-in" : (r[0] === "out" ? "ac-out" : "ac-mem");
+    const kind = r[0] === "in" ? "Ngõ vào" : (r[0] === "out" ? "Ngõ ra" : "Nhớ / Hàm");
+    return `<tr class="${cls}"><td class="ac-code">${r[1]}</td><td>${kind}</td><td>${r[2]}</td></tr>`;
+  }).join("");
+
+  return [
+    {
+      pill: "1. Bảng I/O & Đấu dây",
+      title: `${meta.ic} ${meta.title} — Bảng Chân & Đấu Tủ`,
+      sub: `Chuẩn ${isS?"Siemens S7 (I / Q / M)":"Mitsubishi / Delta (X / Y / M)"} · ${meta.sub}`,
+      grad: "linear-gradient(135deg,#0284c7,#1d4ed8)",
+      html: `
+        <div style="overflow-x:auto;">
+          <table class="ac-io-tbl">
+            <thead><tr><th>Địa chỉ</th><th>Nhóm</th><th>Chức năng thiết bị</th></tr></thead>
+            <tbody>${ioRowsHtml}</tbody>
+          </table>
+        </div>
+        <div class="pl-callout blue">🔌 <b>Đấu nối tủ điện thực tế:</b> ${guides.wire}</div>
+      `
+    },
+    {
+      pill: "2. Sơ đồ & Logic",
+      title: "Giải Mã Sơ Đồ Ladder Từng Bậc",
+      sub: "Đọc từ Trái → Phải, Trên → Dưới",
+      grad: "linear-gradient(135deg,#15803d,#16a34a)",
+      html: `
+        <div class="pl-svg-box">${view.lad}</div>
+        <ul class="ac-explain-ul">${guides.rungs.map(x => `<li>${x}</li>`).join("")}</ul>
+      `
+    },
+    {
+      pill: "3. Khóa chéo & An toàn",
+      title: "Cơ Chế Bảo Vệ & Lưu Ý Ngoài Tủ Thật",
+      sub: "Điểm cốt lõi thợ điện bảo trì bắt buộc nắm chắc",
+      grad: "linear-gradient(135deg,#c2410c,#dc2626)",
+      html: `
+        <div class="pl-callout yellow" style="margin-top:0;">⚠️ <b>Cơ chế khóa chéo &amp; bảo vệ:</b><br>${guides.safety}</div>
+        <div class="pl-callout green">
+          ✅ <b>Mẹo kiểm tra nhanh khi máy không chạy:</b> Soi trên sơ đồ Ladder xem có tiếp điểm màu <b>ĐỎ</b> nào đang mở mạch khóa lệnh không — nguyên nhân luôn nằm ngay ở tiếp điểm đang cắt đường xanh đó!
+        </div>
+      `
+    },
+    {
+      pill: "4. Thực hành test",
+      title: "Checklist 3 Bước Bấm Thử Trên Mô Phỏng",
+      sub: "Thực hành trực tiếp để nhớ sâu phản xạ tủ điện",
+      grad: "linear-gradient(135deg,#7c3aed,#4f46e5)",
+      html: `
+        <div class="pl-3steps">
+          ${guides.tests.map((t, i) => `
+            <div class="pl-st-box ${i===0?'g':(i===1?'a':'')}">
+              <div class="pl-st-num">Bước ${i+1}</div>
+              <div class="pl-st-txt">${t}</div>
+            </div>
+          `).join("")}
+        </div>
+        <div class="pl-cta-row">
+          <button class="pl-cta-btn" onclick="closeAutoCardModal()">🎬 Quay lại bấm thử ngay trên mô phỏng</button>
+        </div>
+      `
+    }
+  ];
+}
+
+function openEditorAutoCards(){
+  autoCard.source = "editor";
+  autoCard.idx = 0;
+  autoCard.cards = buildEditorAutoCards();
+  autoCard.open = true;
+  sfxClick();
+  renderAutoCardModal();
+}
+
+function openVlabAutoCards(){
+  autoCard.source = "vlab";
+  autoCard.idx = 0;
+  autoCard.cards = buildVlabAutoCards();
+  autoCard.open = true;
+  sfxClick();
+  renderAutoCardModal();
+}
+
+function closeAutoCardModal(){
+  autoCard.open = false;
+  const m = document.getElementById("autoCardModal");
+  if(m) m.classList.add("hidden");
+}
+
+function closeAutoCardAndRunEditor(){
+  closeAutoCardModal();
+  if(!plc.run) togglePlcRun();
+}
+
+function onAutoCardBackdropClick(ev){
+  if(ev.target && ev.target.id === "autoCardModal") closeAutoCardModal();
+}
+
+function setPlcStdFromAutoCard(s){
+  setPlcStd(s);
+  if(autoCard.open){
+    autoCard.cards = autoCard.source === "editor" ? buildEditorAutoCards() : buildVlabAutoCards();
+    if(autoCard.idx >= autoCard.cards.length) autoCard.idx = 0;
+    renderAutoCardModal();
+  }
+}
+
+function selectAutoCard(i){
+  autoCard.idx = Math.max(0, Math.min(autoCard.cards.length - 1, i));
+  sfxClick();
+  renderAutoCardModal();
+}
+
+function stepAutoCard(d){
+  selectAutoCard(autoCard.idx + d);
+}
+
+function onAutoCardTouchStart(ev){
+  if(ev.touches && ev.touches[0]) autoCard.touchStartX = ev.touches[0].clientX;
+}
+function onAutoCardTouchEnd(ev){
+  if(!ev.changedTouches || !ev.changedTouches[0]) return;
+  const dx = ev.changedTouches[0].clientX - autoCard.touchStartX;
+  if(Math.abs(dx) > 55){
+    if(dx < 0 && autoCard.idx < autoCard.cards.length - 1) stepAutoCard(1);
+    else if(dx > 0 && autoCard.idx > 0) stepAutoCard(-1);
+  }
+}
+
+function renderAutoCardModal(){
+  const modal = document.getElementById("autoCardModal");
+  if(!modal) return;
+  modal.classList.toggle("hidden", !autoCard.open);
+  if(!autoCard.open || !autoCard.cards.length) return;
+
+  const cur = autoCard.cards[autoCard.idx] || autoCard.cards[0];
+  document.getElementById("acModalTitle").textContent = autoCard.source === "editor"
+    ? "🃏 Thẻ Hướng Dẫn Tự Động — Mạch Bạn Đang Vẽ"
+    : "🃏 Thẻ Hướng Dẫn — " + (VLAB_DEVICES.find(x => x.id === vlab.dev)?.title || "");
+  document.getElementById("acModalSub").textContent = autoCard.source === "editor"
+    ? `Tự động dịch ${plc.rungs.length} bậc thang · Kéo lướt ngang hoặc bấm mũi tên`
+    : `Tự động đồng bộ theo chuẩn ${plc.std==="siemens"?"Siemens S7 (I/Q/M)":"Mitsubishi/Delta (X/Y/M)"}`;
+
+  document.getElementById("acBtnSiemens").classList.toggle("on", plc.std === "siemens");
+  document.getElementById("acBtnMitsu").classList.toggle("on", plc.std === "mitsu");
+
+  document.getElementById("acPillsBar").innerHTML = autoCard.cards.map((c, i) => `
+    <button class="pl-pill ${i===autoCard.idx?'active':''}" onclick="selectAutoCard(${i})">${c.pill}</button>
+  `).join("");
+
+  document.getElementById("acCardHost").innerHTML = `
+    <div class="pl-card" ontouchstart="onAutoCardTouchStart(event)" ontouchend="onAutoCardTouchEnd(event)">
+      <div class="pl-card-head" style="background:${cur.grad};">
+        <div>
+          <h2>${cur.title}</h2>
+          <p>${cur.sub}</p>
+        </div>
+        <span class="pl-step-badge">THẺ ${autoCard.idx + 1} / ${autoCard.cards.length}</span>
+      </div>
+      <div class="pl-card-body">${cur.html}</div>
+    </div>
+  `;
+
+  document.getElementById("acCounter").textContent = `Thẻ ${autoCard.idx + 1} / ${autoCard.cards.length}`;
+  document.getElementById("acBtnPrev").disabled = autoCard.idx <= 0;
+  const nextBtn = document.getElementById("acBtnNext");
+  nextBtn.disabled = autoCard.idx >= autoCard.cards.length - 1;
+  nextBtn.textContent = autoCard.idx >= autoCard.cards.length - 1 ? "Hết thẻ ✓" : "Thẻ tiếp ▶";
 }
 
 // ==================== COMPLETE SYMBOL REFERENCE TABLE ====================
@@ -6150,7 +7589,6 @@ function renderPlcEditorModeOnly(){
   renderPlcOutputs();
   renderPlcEditor();
   renderPlcLadder();
-  renderPlcWriteGuide();
   renderPlcSymDict();
   updatePlcLiveUI();
 }
@@ -6158,8 +7596,10 @@ function renderPlcEditorModeOnly(){
 function renderPlcTab(){
   if(vlab.subMode === "visual"){
     renderVlabFull();
-  } else {
+  } else if(vlab.subMode === "editor"){
     renderPlcEditorModeOnly();
+  } else {
+    renderPlcLearnDeck();
   }
 }
 
@@ -6227,10 +7667,13 @@ function setPlcSubMode(mode){
   vlab.subMode = mode;
   document.getElementById("btnPlcSubVis").classList.toggle("active", mode === "visual");
   document.getElementById("btnPlcSubEdit").classList.toggle("active", mode === "editor");
+  document.getElementById("btnPlcSubLearn").classList.toggle("active", mode === "learn");
   document.getElementById("plc-sub-visual").classList.toggle("hidden", mode !== "visual");
   document.getElementById("plc-sub-editor").classList.toggle("hidden", mode !== "editor");
+  document.getElementById("plc-sub-learn").classList.toggle("hidden", mode !== "learn");
   if(mode === "visual") renderVlabFull();
-  else renderPlcEditorModeOnly();
+  else if(mode === "editor") renderPlcEditorModeOnly();
+  else renderPlcLearnDeck();
 }
 
 function setVlabSpeed(sp){
