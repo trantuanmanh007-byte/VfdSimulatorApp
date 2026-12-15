@@ -1,5 +1,5 @@
 {
-  "web_version": 13,
-  "html_url": "https://raw.githubusercontent.com/trantuanmanh007-byte/VfdSimulatorApp/main/app/src/main/assets/index.html",
-  "changelog": "Bản v2.9: Tích hợp Đồng hồ VOM 2 que đo (AC/DC/Ohm-Bíp/Cảnh báo đo nóng) và chế độ Dò lỗi ẩn 6 ca bệnh (tắt màu dây) trong tab Đấu Dây"
+  "web_version": 16,
+  "html_url": "https://raw.githubusercontent.com/trantuanmanh007-byte/VfdSimulatorApp/main/app/src/main/assets/index.html?v=31",
+  "changelog": "Bản v3.1: Gộp 7 thẻ học PLC (v3.0) + Tự động tạo thẻ hướng dẫn & soi lỗi logic cho mọi mạch PLC và 6 máy mô phỏng"
 }
