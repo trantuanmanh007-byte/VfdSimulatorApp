@@ -1,5 +1,5 @@
 {
-  "web_version": 16,
-  "html_url": "https://raw.githubusercontent.com/trantuanmanh007-byte/VfdSimulatorApp/main/app/src/main/assets/index.html?v=31",
-  "changelog": "Bản v3.1: Gộp 7 thẻ học PLC (v3.0) + Tự động tạo thẻ hướng dẫn & soi lỗi logic cho mọi mạch PLC và 6 máy mô phỏng"
+  "web_version": 17,
+  "html_url": "https://raw.githubusercontent.com/trantuanmanh007-byte/VfdSimulatorApp/main/app/src/main/assets/index.html?v=32",
+  "changelog": "Bản v3.2: Thêm tab Vẽ Mạch Điện Công Nghiệp & Mô Phỏng (30 khí cụ, nhận diện đảo pha/Sao-Tam giác, chống ngắn mạch, VOM 2 que) + gộp đầy đủ v3.0 & v3.1"
 }
