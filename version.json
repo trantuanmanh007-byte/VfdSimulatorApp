@@ -1,5 +1,5 @@
 {
-  "web_version": 17,
-  "html_url": "https://raw.githubusercontent.com/trantuanmanh007-byte/VfdSimulatorApp/main/app/src/main/assets/index.html?v=32",
-  "changelog": "Bản v3.2: Thêm tab Vẽ Mạch Điện Công Nghiệp & Mô Phỏng (30 khí cụ, nhận diện đảo pha/Sao-Tam giác, chống ngắn mạch, VOM 2 que) + gộp đầy đủ v3.0 & v3.1"
+  "web_version": 18,
+  "html_url": "https://raw.githubusercontent.com/trantuanmanh007-byte/VfdSimulatorApp/main/app/src/main/assets/index.html?v=33",
+  "changelog": "Bản v3.3: Nâng cấp tab Vẽ Mạch Điện (thu phóng 25-350%, chụm 2 ngón, công cụ Kéo, Toàn màn hình, Khớp mạch, chỉnh khổ giấy 25x17 đến 60x40, căn giữa/dịch cả mạch)"
 }
