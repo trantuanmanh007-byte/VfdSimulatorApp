@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Mô Phỏng Tủ Biến Tần, PLC &amp; Vẽ Mạch Điện Công Nghiệp v3.2</title>
+<title>Mô Phỏng Tủ Biến Tần, PLC &amp; Vẽ Mạch Điện Công Nghiệp v3.3</title>
 <style>
 :root{
   --bg:#0b111d;
@@ -1540,11 +1540,101 @@ td code{color:#fde047;font-weight:800;}
   border-radius:6px;width:28px;height:28px;font-size:13px;font-weight:900;cursor:pointer;
 }
 .ckt-stage-wrap{
-  background:#ffffff;border:2px solid #cbd5e1;border-radius:12px;
+  background:#e2e8f0;border:2px solid #cbd5e1;border-radius:12px;
   overflow:auto;position:relative;margin-bottom:9px;
   box-shadow:0 6px 20px rgba(0,0,0,0.4);
-  max-height:74vh;
+  height:75vh;min-height:360px;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
 }
+.ckt-stage-wrap.h-compact{height:55vh;min-height:280px;}
+.ckt-stage-wrap.h-tall{height:75vh;min-height:360px;}
+.ckt-stage-wrap.h-max{height:88vh;min-height:420px;}
+.ckt-stage-wrap.pan-mode{cursor:grab;touch-action:none;}
+.ckt-stage-wrap.pan-mode.panning{cursor:grabbing;}
+.ckt-svg-outer{
+  display:inline-flex;min-width:100%;min-height:100%;
+  align-items:flex-start;justify-content:flex-start;
+  padding:10px;
+}
+.ckt-svg{
+  box-shadow:0 3px 14px rgba(15,23,42,0.16);
+  border-radius:6px;flex-shrink:0;
+}
+.ckt-view-bar{
+  display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;
+  background:#111c30;border:1px solid #2b4166;border-radius:10px;
+  padding:7px 9px;margin-bottom:8px;
+}
+.ckt-zoom-grp{
+  display:flex;align-items:center;gap:5px;flex:1;min-width:210px;flex-wrap:nowrap;
+}
+.ckt-zoom-slider{
+  flex:1;min-width:70px;max-width:190px;accent-color:#38bdf8;cursor:pointer;
+}
+.ckt-zoom-val{
+  font-family:monospace;font-size:11.5px;font-weight:900;color:#fde047;
+  background:#090f1c;border:1px solid #334155;border-radius:6px;
+  padding:3px 7px;min-width:48px;text-align:center;cursor:pointer;user-select:none;
+}
+.ckt-zoom-val:hover{border-color:#38bdf8;color:#fff;}
+.ckt-vbtn{
+  background:#182640;border:1px solid #3b537a;color:#e2e8f0;
+  border-radius:7px;padding:5px 8px;font-size:11.5px;font-weight:800;
+  cursor:pointer;white-space:nowrap;user-select:none;
+}
+.ckt-vbtn:hover{border-color:#38bdf8;color:#fff;}
+.ckt-vbtn.active{background:#0284c7;border-color:#7dd3fc;color:#fff;}
+.ckt-vbtn.fs-btn{
+  background:linear-gradient(135deg,#0369a1,#1d4ed8);border-color:#7dd3fc;color:#fff;
+}
+.ckt-sheet-panel{
+  background:#0d1526;border:1.5px solid #38bdf8;border-radius:10px;
+  padding:9px 10px;margin-bottom:8px;
+  display:flex;flex-wrap:wrap;gap:9px 14px;align-items:center;justify-content:space-between;
+}
+.ckt-sp-grp{
+  display:flex;flex-wrap:wrap;align-items:center;gap:5px;
+  font-size:11.5px;font-weight:800;color:#93c5fd;
+}
+.ckt-sp-val{
+  font-family:monospace;color:#fde047;background:#090f1c;
+  border:1px solid #334155;border-radius:5px;padding:2px 7px;font-size:11.5px;
+}
+.ckt-tool-btn.pan-act.active{
+  background:linear-gradient(135deg,#0f766e,#0d9488);border-color:#5eead4;color:#fff;
+}
+.ckt-fs-only{display:none;}
+
+/* Wide workspace on desktop when viewing Circuit Studio */
+body.ckt-tab-active .app-wrap{max-width:1360px;}
+body.ckt-tab-active .brands-bar{display:none;}
+
+/* Fullscreen Drawing Studio Overlay (underneath Auto-Card modal z:1050 and toast z:999) */
+body.ckt-fs-lock{overflow:hidden;}
+.ckt-card.ckt-fullscreen{
+  position:fixed;inset:0;z-index:950;
+  border-radius:0;border:none;margin:0;padding:8px;
+  width:100vw;height:100vh;height:100dvh;
+  display:flex;flex-direction:column;overflow:hidden;
+  background:#0b111d;
+}
+.ckt-card.ckt-fullscreen .card-h{display:none;}
+.ckt-card.ckt-fullscreen .ckt-toolbar{padding:6px 8px;margin-bottom:6px;gap:5px;}
+.ckt-card.ckt-fullscreen .ckt-preset-row{display:none;}
+.ckt-card.ckt-fullscreen .ckt-view-bar{padding:5px 8px;margin-bottom:6px;}
+.ckt-card.ckt-fullscreen .ckt-sheet-panel{margin-bottom:6px;padding:7px 9px;}
+.ckt-card.ckt-fullscreen .ckt-pal-wrap{margin-bottom:6px;padding:6px;max-height:118px;overflow-y:auto;}
+.ckt-card.ckt-fullscreen .ckt-inspector{margin-bottom:6px;padding:6px 8px;}
+.ckt-card.ckt-fullscreen .ckt-sim-ctrl-strip{margin-bottom:6px;padding:5px 8px;}
+.ckt-card.ckt-fullscreen .ckt-vom-bar{margin-bottom:6px;padding:6px 8px;}
+.ckt-card.ckt-fullscreen .ckt-status-bar{margin-bottom:6px;padding:5px 9px;}
+.ckt-card.ckt-fullscreen .ckt-st-main{font-size:11.5px;}
+.ckt-card.ckt-fullscreen .ckt-st-sub{display:none;}
+.ckt-card.ckt-fullscreen .ckt-stage-wrap{
+  flex:1;min-height:0;height:auto!important;margin-bottom:0;border-radius:8px;
+}
+.ckt-card.ckt-fullscreen .ckt-fs-only{display:inline-flex;}
 .ckt-stage-wrap.short-circuit{
   border-color:#ef4444;box-shadow:0 0 22px rgba(239,68,68,0.65);
 }
@@ -1608,7 +1698,7 @@ td code{color:#fde047;font-weight:800;}
       <div class="title-col">
         <div class="title-row">
           <h1>Mô Phỏng Tủ Biến Tần 3 Pha</h1>
-          <span class="ver-badge">v3.2 · Vẽ Mạch Điện &amp; Mô Phỏng</span>
+          <span class="ver-badge">v3.3 · Thu Phóng &amp; Chỉnh Bản Vẽ</span>
         </div>
         <div class="subtitle">Tủ biến tần 5 hãng · PLC Ladder (Mitsu/Siemens) · Mã lỗi · Tính tủ Offline</div>
       </div>
@@ -1775,9 +1865,9 @@ td code{color:#fde047;font-weight:800;}
   </div>
 
 
-  <!-- ================= TAB VẼ MẠCH ĐIỆN CÔNG NGHIỆP & MÔ PHỎNG (v3.2) ================= -->
+  <!-- ================= TAB VẼ MẠCH ĐIỆN CÔNG NGHIỆP & MÔ PHỎNG (v3.3) ================= -->
   <div id="tab-circuit" class="tab-pane hidden">
-    <div class="card">
+    <div id="cktCard" class="card ckt-card">
       <div class="card-h">
         <span>📐 Vẽ Mạch Điện Công Nghiệp &amp; Mô Phỏng (30 Khí Cụ)</span>
         <span class="badge" id="cktModeBadge">Chế độ SỬA · 30 khí cụ</span>
@@ -1786,29 +1876,80 @@ td code{color:#fde047;font-weight:800;}
       <div class="ckt-toolbar">
         <div class="ckt-top-row">
           <div class="ckt-btn-grp">
-            <button id="cktBtnRun" class="ckt-tool-btn run-btn" onclick="toggleCktRun()">▶ CHẠY MÔ PHỎNG</button>
-            <button id="cktBtnSelect" class="ckt-tool-btn active" onclick="setCktTool('select')">👆 Chọn / Sửa</button>
-            <button id="cktBtnPlace" class="ckt-tool-btn" onclick="setCktTool('place')">➕ Đặt thiết bị</button>
-            <button id="cktBtnWire" class="ckt-tool-btn wire-act" onclick="setCktTool('wire')">〰️ Nối dây</button>
+            <button id="cktBtnRun" class="ckt-tool-btn run-btn" onclick="toggleCktRun()">▶ CHẠY</button>
+            <button id="cktBtnSelect" class="ckt-tool-btn active" onclick="setCktTool('select')">👆 Chọn</button>
+            <button id="cktBtnPlace" class="ckt-tool-btn" onclick="setCktTool('place')">➕ Đặt</button>
+            <button id="cktBtnWire" class="ckt-tool-btn wire-act" onclick="setCktTool('wire')">〰️ Dây</button>
+            <button id="cktBtnPan" class="ckt-tool-btn pan-act" onclick="setCktTool('pan')" title="Kéo di chuyển bản vẽ">✋ Kéo</button>
           </div>
           <div class="ckt-btn-grp">
-            <button id="cktBtnVom" class="ckt-tool-btn" onclick="toggleCktVom()">📟 VOM 2 que</button>
-            <button id="cktBtnBlind" class="ckt-tool-btn" onclick="toggleCktBlind()">🙈 Ẩn màu dây</button>
-            <button class="ckt-tool-btn ac-card-btn" onclick="openCktAutoCards()">🃏 Thẻ hướng dẫn</button>
+            <button id="cktBtnFsPal" class="ckt-tool-btn ckt-fs-only" onclick="toggleCktFsPalette()">🧰 Khí cụ</button>
+            <button id="cktBtnVom" class="ckt-tool-btn" onclick="toggleCktVom()">📟 VOM</button>
+            <button id="cktBtnBlind" class="ckt-tool-btn" onclick="toggleCktBlind()">🙈 Ẩn màu</button>
+            <button class="ckt-tool-btn ac-card-btn" onclick="openCktAutoCards()">🃏 Thẻ</button>
+            <button id="cktBtnFsClose" class="ckt-tool-btn ckt-fs-only" style="background:#dc2626;border-color:#f87171;color:#fff;" onclick="toggleCktFullscreen()">✕ Thu nhỏ</button>
           </div>
         </div>
 
-        <div class="ckt-top-row" style="border-top:1px solid #1e2d4a;padding-top:6px;">
+        <div class="ckt-top-row ckt-preset-row" style="border-top:1px solid #1e2d4a;padding-top:6px;">
           <div class="ckt-presets" id="cktPresetsBar"></div>
           <div class="ckt-btn-grp">
             <button class="lr-mini-btn" onclick="cktUndo()" title="Hoàn tác">↩ Undo</button>
-            <button class="lr-mini-btn" onclick="cktZoom(-0.15)">➖</button>
-            <span id="cktZoomLbl" style="font-family:monospace;font-size:11px;font-weight:800;color:#94a6c4;">100%</span>
-            <button class="lr-mini-btn" onclick="cktZoom(0.15)">➕</button>
             <button class="lr-mini-btn" onclick="cktSaveLocal()" title="Lưu mạch vào máy">💾 Lưu</button>
             <button class="lr-mini-btn" onclick="cktLoadLocal()" title="Mở mạch đã lưu">📂 Mở</button>
             <button class="lr-mini-btn del" onclick="cktClearAll()" title="Xóa trắng bảng">🗑️ Xóa</button>
           </div>
+        </div>
+      </div>
+
+      <!-- Dedicated Zoom & Sheet Adjustment Bar (always accessible in Edit, Run & Fullscreen) -->
+      <div class="ckt-view-bar">
+        <div class="ckt-zoom-grp">
+          <button class="ckt-vbtn" onclick="cktZoom(-0.15)" title="Thu nhỏ">➖</button>
+          <input id="cktZoomSlider" class="ckt-zoom-slider" type="range" min="25" max="350" step="5" value="100" oninput="onCktZoomSlider(this.value)">
+          <span id="cktZoomLbl" class="ckt-zoom-val" onclick="cktSetZoom(1.0)" title="Chạm để về 100%">100%</span>
+          <button class="ckt-vbtn" onclick="cktZoom(0.15)" title="Phóng to">➕</button>
+        </div>
+        <div class="ckt-btn-grp">
+          <button class="ckt-vbtn" onclick="cktFitSheet()" title="Thu gọn toàn bộ khổ giấy vừa khung nhìn">⊡ Vừa khung</button>
+          <button class="ckt-vbtn" onclick="cktFitCircuit()" title="Phóng to ôm sát &amp; căn giữa mạch đã vẽ">◎ Khớp mạch</button>
+          <button id="cktBtnSheet" class="ckt-vbtn" onclick="toggleCktSheetPanel()" title="Chỉnh khổ giấy, chiều cao khung &amp; dịch toàn bộ mạch">📐 Khổ giấy</button>
+          <button id="cktBtnFs" class="ckt-vbtn fs-btn" onclick="toggleCktFullscreen()" title="Mở toàn màn hình để vẽ &amp; phóng to thoải mái">⛶ Toàn màn hình</button>
+        </div>
+      </div>
+
+      <!-- Collapsible Sheet & Drawing Alignment Panel -->
+      <div id="cktSheetPanel" class="ckt-sheet-panel hidden">
+        <div class="ckt-sp-grp">
+          <span>Khổ giấy:</span>
+          <button id="cktSzCompact" class="ckt-vbtn active" onclick="cktSetSheetPreset(25,17)">Gọn (25×17)</button>
+          <button id="cktSzWide" class="ckt-vbtn" onclick="cktSetSheetPreset(34,22)">Rộng (34×22)</button>
+          <button id="cktSzLarge" class="ckt-vbtn" onclick="cktSetSheetPreset(44,28)">Lớn A3 (44×28)</button>
+        </div>
+        <div class="ckt-sp-grp">
+          <span>Cột:</span>
+          <button class="lr-mini-btn" onclick="cktResizeSheet(-2,0)">−2</button>
+          <span id="cktColsVal" class="ckt-sp-val">25</span>
+          <button class="lr-mini-btn" onclick="cktResizeSheet(2,0)">+2</button>
+          <span style="margin-left:6px;">Hàng:</span>
+          <button class="lr-mini-btn" onclick="cktResizeSheet(0,-2)">−2</button>
+          <span id="cktRowsVal" class="ckt-sp-val">17</span>
+          <button class="lr-mini-btn" onclick="cktResizeSheet(0,2)">+2</button>
+        </div>
+        <div class="ckt-sp-grp">
+          <span>Cao khung:</span>
+          <button id="cktHCompact" class="ckt-vbtn" onclick="cktSetHeightMode('compact')">55%</button>
+          <button id="cktHTall" class="ckt-vbtn active" onclick="cktSetHeightMode('tall')">75%</button>
+          <button id="cktHMax" class="ckt-vbtn" onclick="cktSetHeightMode('max')">88%</button>
+        </div>
+        <div class="ckt-sp-grp">
+          <span>Căn mạch:</span>
+          <button class="ckt-vbtn" onclick="cktCenterCircuit()">↔ Căn giữa</button>
+          <button class="ckt-vbtn" onclick="cktTrimSheet()">✂ Ôm sát mạch</button>
+          <button class="ckt-nudge-btn" onclick="cktShiftAll(-1,0)" title="Dịch toàn bộ sang trái">⬅</button>
+          <button class="ckt-nudge-btn" onclick="cktShiftAll(0,-1)" title="Dịch toàn bộ lên trên">⬆</button>
+          <button class="ckt-nudge-btn" onclick="cktShiftAll(0,1)" title="Dịch toàn bộ xuống dưới">⬇</button>
+          <button class="ckt-nudge-btn" onclick="cktShiftAll(1,0)" title="Dịch toàn bộ sang phải">➡</button>
         </div>
       </div>
 
@@ -1824,13 +1965,13 @@ td code{color:#fde047;font-weight:800;}
       <div id="cktStatusBar" class="ckt-status-bar">
         <div>
           <div class="ckt-st-main" id="cktStMain">Chế độ Thiết kế: Chọn thiết bị rồi chạm lưới để đặt, hoặc chọn Nối dây để nối 2 chân.</div>
-          <div class="ckt-st-sub" id="cktStSub">Mẹo: Đặt cùng tên nhãn (vd KM1, T1, OL1) để liên kết cuộn hút với tiếp điểm động lực / tiếp điểm phụ!</div>
+          <div class="ckt-st-sub" id="cktStSub">Mẹo: Chụm 2 ngón tay (hoặc Ctrl+Con lăn) để thu phóng · Kéo với công cụ ✋ để trượt · Bấm ⛶ Toàn màn hình cho rộng!</div>
         </div>
         <span class="badge" id="cktStatsBadge">0 thiết bị · 0 dây</span>
       </div>
 
-      <div id="cktStageWrap" class="ckt-stage-wrap">
-        <div id="cktSvgHost"></div>
+      <div id="cktStageWrap" class="ckt-stage-wrap h-tall">
+        <div id="cktSvgHost" class="ckt-svg-outer"></div>
       </div>
     </div>
   </div>
@@ -2770,6 +2911,13 @@ function switchTab(t){
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
   document.querySelectorAll(".tab-pane").forEach(p => p.classList.add("hidden"));
   document.getElementById("tab-" + t).classList.remove("hidden");
+  document.body.classList.toggle("ckt-tab-active", t === "circuit");
+  if(t !== "circuit" && typeof ckt !== "undefined" && ckt.fullscreen){
+    ckt.fullscreen = false;
+    document.body.classList.remove("ckt-fs-lock");
+    const cc = document.getElementById("cktCard");
+    if(cc) cc.classList.remove("ckt-fullscreen");
+  }
   renderCurrentTab();
 }
 
@@ -9690,6 +9838,17 @@ let ckt = {
   placeType: "cb_3p",
   activePreset: "dol",
   zoom: 1.0,
+  cols: 25,
+  rows: 17,
+  heightMode: "tall",
+  sheetOpen: false,
+  fullscreen: false,
+  fsShowPal: false,
+  gesturing: false,
+  suppressClickUntil: 0,
+  _vbW: 1100,
+  _vbH: 790,
+  _autoFittedOnce: false,
   comps: [],
   wires: [],
   undoStack: [],
@@ -9713,7 +9872,7 @@ let ckt = {
 };
 
 function cktPushUndo(){
-  ckt.undoStack.push(JSON.stringify({ comps: ckt.comps, wires: ckt.wires }));
+  ckt.undoStack.push(JSON.stringify({ comps: ckt.comps, wires: ckt.wires, cols: ckt.cols, rows: ckt.rows }));
   if(ckt.undoStack.length > 25) ckt.undoStack.shift();
 }
 
@@ -9722,6 +9881,8 @@ function cktUndo(){
   const prev = JSON.parse(ckt.undoStack.pop());
   ckt.comps = prev.comps;
   ckt.wires = prev.wires;
+  if(prev.cols) ckt.cols = prev.cols;
+  if(prev.rows) ckt.rows = prev.rows;
   ckt.selectedCompId = null;
   ckt.selectedWireIdx = -1;
   ckt.wireStart = null;
@@ -9736,6 +9897,13 @@ function loadCktPreset(id){
   ckt.activePreset = pre.id;
   ckt.comps = JSON.parse(JSON.stringify(pre.comps));
   ckt.wires = JSON.parse(JSON.stringify(pre.wires));
+  const bb = getCktBoundingBox();
+  if(bb){
+    ckt.cols = Math.max(25, Math.min(60, bb.maxX + 2));
+    ckt.rows = Math.max(17, Math.min(40, bb.maxY + 2));
+  } else {
+    ckt.cols = 25; ckt.rows = 17;
+  }
   ckt.selectedCompId = null;
   ckt.selectedWireIdx = -1;
   ckt.wireStart = null;
@@ -9743,6 +9911,11 @@ function loadCktPreset(id){
   cktResetSimRuntime();
   sfxClick();
   renderCircuitTab();
+  setTimeout(() => {
+    const wrap = document.getElementById("cktStageWrap");
+    if(wrap && wrap.clientWidth >= 700) cktFitCircuit(true);
+    else if(wrap){ wrap.scrollLeft = 0; wrap.scrollTop = 0; }
+  }, 30);
   toast("Đã nạp mạch: " + pre.label);
 }
 
@@ -9781,7 +9954,7 @@ function toggleCktRun(){
 }
 
 function setCktTool(t){
-  if(ckt.running){ ckt.running = false; cktResetSimRuntime(); }
+  if(t !== "pan" && ckt.running){ ckt.running = false; cktResetSimRuntime(); }
   ckt.tool = t;
   ckt.wireStart = null;
   if(t !== "select"){ ckt.selectedCompId = null; ckt.selectedWireIdx = -1; }
@@ -9825,16 +9998,438 @@ function toggleCktBlind(){
   toast(ckt.blindMode ? "🙈 Đã ẩn màu dây — dùng VOM 2 que đo dò điện áp thực tế!" : "Đã hiện lại màu dây có điện");
 }
 
+const CKT_PAD_L = 24, CKT_PAD_T = 38, CKT_PAD_R = 76, CKT_PAD_B = 72;
+
+function getCktViewDims(){
+  const W = ckt.cols * CKT_GRID;
+  const H = ckt.rows * CKT_GRID;
+  return { W, H, vbW: W + CKT_PAD_L + CKT_PAD_R, vbH: H + CKT_PAD_T + CKT_PAD_B };
+}
+
+function getCktBoundingBox(){
+  if(!ckt.comps.length && !ckt.wires.length) return null;
+  let minX = 999, minY = 999, maxX = -999, maxY = -999;
+  ckt.comps.forEach(c => {
+    const def = CKT_LIB[c.type];
+    if(!def) return;
+    minX = Math.min(minX, c.x);
+    minY = Math.min(minY, c.y);
+    maxX = Math.max(maxX, c.x + def.w);
+    maxY = Math.max(maxY, c.y + def.h);
+  });
+  ckt.wires.forEach(w => {
+    minX = Math.min(minX, w.x1, w.x2);
+    minY = Math.min(minY, w.y1, w.y2);
+    maxX = Math.max(maxX, w.x1, w.x2);
+    maxY = Math.max(maxY, w.y1, w.y2);
+  });
+  if(minX > maxX) return null;
+  return { minX, minY, maxX, maxY };
+}
+
+function syncCktZoomReadout(){
+  const pct = Math.round(ckt.zoom * 100);
+  const lbl = document.getElementById("cktZoomLbl");
+  if(lbl) lbl.textContent = pct + "%";
+  const sl = document.getElementById("cktZoomSlider");
+  if(sl && Number(sl.value) !== pct) sl.value = pct;
+}
+
+// Fast 60fps zoom resize without rebuilding SVG innerHTML
+function applyCktSvgZoomSize(anchorX, anchorY){
+  const wrap = document.getElementById("cktStageWrap");
+  const svg = wrap ? wrap.querySelector("svg.ckt-svg") : null;
+  const dims = getCktViewDims();
+  ckt._vbW = dims.vbW;
+  ckt._vbH = dims.vbH;
+  const oldDispW = svg ? (parseFloat(svg.getAttribute("width")) || dims.vbW * ckt.zoom) : dims.vbW * ckt.zoom;
+  const newDispW = Math.round(dims.vbW * ckt.zoom);
+  const newDispH = Math.round(dims.vbH * ckt.zoom);
+  if(wrap && svg && anchorX !== undefined && anchorY !== undefined && oldDispW > 0){
+    const ratio = newDispW / oldDispW;
+    const prevSL = wrap.scrollLeft, prevST = wrap.scrollTop;
+    svg.setAttribute("width", String(newDispW));
+    svg.setAttribute("height", String(newDispH));
+    wrap.scrollLeft = Math.max(0, (prevSL + anchorX - 10) * ratio - anchorX + 10);
+    wrap.scrollTop  = Math.max(0, (prevST + anchorY - 10) * ratio - anchorY + 10);
+  } else if(svg){
+    svg.setAttribute("width", String(newDispW));
+    svg.setAttribute("height", String(newDispH));
+  }
+  syncCktZoomReadout();
+}
+
+function cktSetZoom(z, anchorX, anchorY){
+  const clamped = Math.max(0.25, Math.min(3.50, +(Number(z) || 1.0).toFixed(3)));
+  const wrap = document.getElementById("cktStageWrap");
+  const ax = (anchorX !== undefined) ? anchorX : (wrap ? wrap.clientWidth / 2 : 0);
+  const ay = (anchorY !== undefined) ? anchorY : (wrap ? wrap.clientHeight / 2 : 0);
+  const oldZ = ckt.zoom;
+  ckt.zoom = clamped;
+  const svg = wrap ? wrap.querySelector("svg.ckt-svg") : null;
+  if(svg && oldZ > 0){
+    const dims = getCktViewDims();
+    const newDispW = Math.round(dims.vbW * ckt.zoom);
+    const newDispH = Math.round(dims.vbH * ckt.zoom);
+    const ratio = ckt.zoom / oldZ;
+    const prevSL = wrap.scrollLeft, prevST = wrap.scrollTop;
+    svg.setAttribute("width", String(newDispW));
+    svg.setAttribute("height", String(newDispH));
+    wrap.scrollLeft = Math.max(0, (prevSL + ax - 10) * ratio - ax + 10);
+    wrap.scrollTop  = Math.max(0, (prevST + ay - 10) * ratio - ay + 10);
+    syncCktZoomReadout();
+  } else {
+    syncCktZoomReadout();
+    renderCktSvg();
+  }
+}
+
 function cktZoom(delta){
-  ckt.zoom = Math.max(0.65, Math.min(1.6, +(ckt.zoom + delta).toFixed(2)));
-  document.getElementById("cktZoomLbl").textContent = Math.round(ckt.zoom * 100) + "%";
+  cktSetZoom(ckt.zoom + delta);
+}
+
+function onCktZoomSlider(val){
+  cktSetZoom(Number(val) / 100);
+}
+
+function cktFitSheet(silent){
+  const wrap = document.getElementById("cktStageWrap");
+  if(!wrap) return;
+  const dims = getCktViewDims();
+  const availW = Math.max(200, wrap.clientWidth - 26);
+  const availH = Math.max(180, wrap.clientHeight - 26);
+  const fitZ = Math.min(availW / dims.vbW, availH / dims.vbH);
+  ckt.zoom = Math.max(0.25, Math.min(2.50, +(fitZ).toFixed(2)));
+  applyCktSvgZoomSize();
+  wrap.scrollLeft = 0;
+  wrap.scrollTop = 0;
+  if(!silent) toast(`Đã thu gọn vừa khung (${Math.round(ckt.zoom*100)}%)`);
+}
+
+function cktFitCircuit(silent){
+  const wrap = document.getElementById("cktStageWrap");
+  if(!wrap) return;
+  const bb = getCktBoundingBox();
+  if(!bb){ cktFitSheet(silent); return; }
+  const G = CKT_GRID;
+  const pxLeft   = bb.minX * G - 28;
+  const pxTop    = bb.minY * G - 42;
+  const pxRight  = bb.maxX * G + 72;
+  const pxBottom = bb.maxY * G + 68;
+  const bw = Math.max(240, pxRight - pxLeft);
+  const bh = Math.max(200, pxBottom - pxTop);
+  const availW = Math.max(200, wrap.clientWidth - 24);
+  const availH = Math.max(180, wrap.clientHeight - 24);
+  const fitZ = Math.min(availW / bw, availH / bh);
+  ckt.zoom = Math.max(0.25, Math.min(2.80, +(fitZ).toFixed(2)));
+  applyCktSvgZoomSize();
+  const cx = (pxLeft + CKT_PAD_L + bw / 2) * ckt.zoom + 10;
+  const cy = (pxTop  + CKT_PAD_T + bh / 2) * ckt.zoom + 10;
+  wrap.scrollLeft = Math.max(0, Math.round(cx - wrap.clientWidth / 2));
+  wrap.scrollTop  = Math.max(0, Math.round(cy - wrap.clientHeight / 2));
+  if(!silent) toast(`Đã khớp khung theo mạch vẽ (${Math.round(ckt.zoom*100)}%)`);
+}
+
+function toggleCktSheetPanel(){
+  ckt.sheetOpen = !ckt.sheetOpen;
+  sfxClick();
+  renderCktSheetPanel();
+}
+
+function renderCktSheetPanel(){
+  const pan = document.getElementById("cktSheetPanel");
+  const btn = document.getElementById("cktBtnSheet");
+  if(pan) pan.classList.toggle("hidden", !ckt.sheetOpen);
+  if(btn) btn.classList.toggle("active", ckt.sheetOpen);
+  const cVal = document.getElementById("cktColsVal");
+  const rVal = document.getElementById("cktRowsVal");
+  if(cVal) cVal.textContent = String(ckt.cols);
+  if(rVal) rVal.textContent = String(ckt.rows);
+  const szC = document.getElementById("cktSzCompact");
+  const szW = document.getElementById("cktSzWide");
+  const szL = document.getElementById("cktSzLarge");
+  if(szC) szC.classList.toggle("active", ckt.cols === 25 && ckt.rows === 17);
+  if(szW) szW.classList.toggle("active", ckt.cols === 34 && ckt.rows === 22);
+  if(szL) szL.classList.toggle("active", ckt.cols === 44 && ckt.rows === 28);
+  const hC = document.getElementById("cktHCompact");
+  const hT = document.getElementById("cktHTall");
+  const hM = document.getElementById("cktHMax");
+  if(hC) hC.classList.toggle("active", ckt.heightMode === "compact");
+  if(hT) hT.classList.toggle("active", ckt.heightMode === "tall");
+  if(hM) hM.classList.toggle("active", ckt.heightMode === "max");
+}
+
+function cktSetSheetPreset(cols, rows){
+  const bb = getCktBoundingBox();
+  const minCols = bb ? Math.max(16, bb.maxX + 1) : 16;
+  const minRows = bb ? Math.max(12, bb.maxY + 1) : 12;
+  const nc = Math.max(minCols, Math.min(60, cols));
+  const nr = Math.max(minRows, Math.min(40, rows));
+  cktPushUndo();
+  ckt.cols = nc;
+  ckt.rows = nr;
+  sfxClick();
+  renderCktSheetPanel();
   renderCktSvg();
+  if(nc > cols || nr > rows){
+    toast(`Đã chỉnh tới ${nc}×${nr} ô (tự giữ đủ diện tích cho mạch hiện tại)`);
+  } else {
+    toast(`Đã đổi khổ giấy sang ${nc}×${nr} ô`);
+  }
+}
+
+function cktResizeSheet(dCols, dRows){
+  const bb = getCktBoundingBox();
+  const minCols = bb ? Math.max(16, bb.maxX + 1) : 16;
+  const minRows = bb ? Math.max(12, bb.maxY + 1) : 12;
+  const nc = Math.max(minCols, Math.min(60, ckt.cols + dCols));
+  const nr = Math.max(minRows, Math.min(40, ckt.rows + dRows));
+  if(nc === ckt.cols && nr === ckt.rows){
+    toast("Không thể thu nhỏ thêm (sẽ chạm thiết bị hoặc đạt giới hạn)");
+    return;
+  }
+  cktPushUndo();
+  ckt.cols = nc;
+  ckt.rows = nr;
+  sfxClick();
+  renderCktSheetPanel();
+  renderCktSvg();
+}
+
+function cktSetHeightMode(mode){
+  ckt.heightMode = mode;
+  const wrap = document.getElementById("cktStageWrap");
+  if(wrap){
+    wrap.classList.remove("h-compact","h-tall","h-max");
+    wrap.classList.add("h-" + mode);
+  }
+  sfxClick();
+  renderCktSheetPanel();
+}
+
+function cktShiftAll(dx, dy){
+  const bb = getCktBoundingBox();
+  if(!bb){ toast("Chưa có thiết bị nào để dịch chuyển"); return; }
+  if(bb.minX + dx < 0 || bb.minY + dy < 0 || bb.maxX + dx >= ckt.cols || bb.maxY + dy > ckt.rows){
+    toast("Chạm mép giấy! Hãy bấm +2 Cột / Hàng trước khi dịch tiếp.");
+    return;
+  }
+  cktPushUndo();
+  ckt.comps.forEach(c => { c.x += dx; c.y += dy; });
+  ckt.wires.forEach(w => { w.x1 += dx; w.y1 += dy; w.x2 += dx; w.y2 += dy; });
+  if(ckt.wireStart){ ckt.wireStart.x += dx; ckt.wireStart.y += dy; }
+  if(ckt.vomRed){
+    const [rx, ry] = ckt.vomRed.split(",").map(Number);
+    ckt.vomRed = (rx + dx) + "," + (ry + dy);
+  }
+  if(ckt.vomBlack){
+    const [bx, by] = ckt.vomBlack.split(",").map(Number);
+    ckt.vomBlack = (bx + dx) + "," + (by + dy);
+  }
+  sfxClick();
+  if(ckt.running) solveCircuitStep(0);
+  renderCktSvg();
+}
+
+function cktCenterCircuit(){
+  const bb = getCktBoundingBox();
+  if(!bb){ toast("Chưa có thiết bị để căn giữa"); return; }
+  const spanW = bb.maxX - bb.minX;
+  const spanH = bb.maxY - bb.minY;
+  const targetMinX = Math.max(0, Math.floor((ckt.cols - 1 - spanW) / 2));
+  const targetMinY = Math.max(0, Math.floor((ckt.rows - spanH) / 2));
+  const dx = targetMinX - bb.minX;
+  const dy = targetMinY - bb.minY;
+  if(dx === 0 && dy === 0){ toast("Mạch đã nằm chính giữa bản vẽ"); return; }
+  cktShiftAll(dx, dy);
+  toast("Đã căn giữa toàn bộ mạch lên khổ giấy");
+}
+
+function cktTrimSheet(){
+  const bb = getCktBoundingBox();
+  if(!bb){ toast("Chưa có thiết bị trên bản vẽ"); return; }
+  cktPushUndo();
+  const dx = 1 - bb.minX;
+  const dy = 1 - bb.minY;
+  ckt.comps.forEach(c => { c.x += dx; c.y += dy; });
+  ckt.wires.forEach(w => { w.x1 += dx; w.y1 += dy; w.x2 += dx; w.y2 += dy; });
+  if(ckt.vomRed){
+    const [rx, ry] = ckt.vomRed.split(",").map(Number);
+    ckt.vomRed = (rx + dx) + "," + (ry + dy);
+  }
+  if(ckt.vomBlack){
+    const [bx, by] = ckt.vomBlack.split(",").map(Number);
+    ckt.vomBlack = (bx + dx) + "," + (by + dy);
+  }
+  const newBB = getCktBoundingBox();
+  ckt.cols = Math.max(16, Math.min(60, newBB.maxX + 2));
+  ckt.rows = Math.max(12, Math.min(40, newBB.maxY + 2));
+  sfxClick();
+  if(ckt.running) solveCircuitStep(0);
+  renderCktSheetPanel();
+  renderCktSvg();
+  setTimeout(() => {
+    const wrap = document.getElementById("cktStageWrap");
+    if(wrap && wrap.clientWidth >= 700) cktFitCircuit(true);
+  }, 30);
+  toast(`Đã thu gọn khổ giấy ôm sát mạch (${ckt.cols}×${ckt.rows} ô)`);
+}
+
+function toggleCktFullscreen(){
+  ckt.fullscreen = !ckt.fullscreen;
+  if(ckt.fullscreen) ckt.fsShowPal = false;
+  document.body.classList.toggle("ckt-fs-lock", ckt.fullscreen);
+  const card = document.getElementById("cktCard");
+  if(card) card.classList.toggle("ckt-fullscreen", ckt.fullscreen);
+  sfxClick();
+  renderCircuitTab();
+}
+
+function toggleCktFsPalette(){
+  ckt.fsShowPal = !ckt.fsShowPal;
+  sfxClick();
+  renderCktPalette();
+}
+
+// Smooth Pinch-to-Zoom, Drag-to-Pan & Mouse-Wheel/Keyboard Zoom bound to stable #cktStageWrap
+let _cktGesturesReady = false;
+function initCktGestures(){
+  if(_cktGesturesReady) return;
+  const wrap = document.getElementById("cktStageWrap");
+  if(!wrap) return;
+  _cktGesturesReady = true;
+
+  let pinching = false, startDist = 0, startZoom = 1.0, lastMidX = 0, lastMidY = 0;
+  let panning = false, panStartX = 0, panStartY = 0, panSL = 0, panST = 0, movedDist = 0;
+
+  const getTouchDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+  const getTouchMid = (t1, t2) => {
+    const r = wrap.getBoundingClientRect();
+    return { x: (t1.clientX + t2.clientX) / 2 - r.left, y: (t1.clientY + t2.clientY) / 2 - r.top };
+  };
+
+  wrap.addEventListener("touchstart", (ev) => {
+    if(ev.touches.length === 2){
+      ev.preventDefault();
+      pinching = true;
+      panning = false;
+      ckt.gesturing = true;
+      startDist = getTouchDist(ev.touches[0], ev.touches[1]);
+      startZoom = ckt.zoom;
+      const mid = getTouchMid(ev.touches[0], ev.touches[1]);
+      lastMidX = mid.x; lastMidY = mid.y;
+    } else if(ev.touches.length === 1 && ckt.tool === "pan"){
+      panning = true;
+      ckt.gesturing = true;
+      movedDist = 0;
+      panStartX = ev.touches[0].clientX;
+      panStartY = ev.touches[0].clientY;
+      panSL = wrap.scrollLeft;
+      panST = wrap.scrollTop;
+      wrap.classList.add("panning");
+    }
+  }, { passive: false });
+
+  wrap.addEventListener("touchmove", (ev) => {
+    if(pinching && ev.touches.length === 2){
+      ev.preventDefault();
+      const dist = getTouchDist(ev.touches[0], ev.touches[1]);
+      if(startDist > 10){
+        const mid = getTouchMid(ev.touches[0], ev.touches[1]);
+        const targetZ = Math.max(0.25, Math.min(3.50, startZoom * (dist / startDist)));
+        wrap.scrollLeft -= (mid.x - lastMidX);
+        wrap.scrollTop  -= (mid.y - lastMidY);
+        lastMidX = mid.x; lastMidY = mid.y;
+        cktSetZoom(targetZ, mid.x, mid.y);
+      }
+    } else if(panning && ev.touches.length === 1){
+      ev.preventDefault();
+      const dx = ev.touches[0].clientX - panStartX;
+      const dy = ev.touches[0].clientY - panStartY;
+      movedDist = Math.max(movedDist, Math.hypot(dx, dy));
+      wrap.scrollLeft = panSL - dx;
+      wrap.scrollTop  = panST - dy;
+    }
+  }, { passive: false });
+
+  const endTouch = (ev) => {
+    if(pinching && ev.touches.length < 2){
+      pinching = false;
+      ckt.gesturing = false;
+      ckt.suppressClickUntil = Date.now() + 260;
+    }
+    if(panning && ev.touches.length === 0){
+      panning = false;
+      ckt.gesturing = false;
+      wrap.classList.remove("panning");
+      if(movedDist > 6) ckt.suppressClickUntil = Date.now() + 240;
+    }
+  };
+  wrap.addEventListener("touchend", endTouch);
+  wrap.addEventListener("touchcancel", endTouch);
+
+  // Mouse pan (when tool === "pan" or middle mouse button anywhere)
+  wrap.addEventListener("mousedown", (ev) => {
+    if(ckt.tool === "pan" || ev.button === 1){
+      ev.preventDefault();
+      panning = true;
+      ckt.gesturing = true;
+      movedDist = 0;
+      panStartX = ev.clientX;
+      panStartY = ev.clientY;
+      panSL = wrap.scrollLeft;
+      panST = wrap.scrollTop;
+      wrap.classList.add("panning");
+    }
+  });
+  window.addEventListener("mousemove", (ev) => {
+    if(!panning) return;
+    const dx = ev.clientX - panStartX;
+    const dy = ev.clientY - panStartY;
+    movedDist = Math.max(movedDist, Math.hypot(dx, dy));
+    wrap.scrollLeft = panSL - dx;
+    wrap.scrollTop  = panST - dy;
+  });
+  window.addEventListener("mouseup", () => {
+    if(!panning) return;
+    panning = false;
+    ckt.gesturing = false;
+    wrap.classList.remove("panning");
+    if(movedDist > 6) ckt.suppressClickUntil = Date.now() + 220;
+  });
+
+  // Mouse wheel / Ctrl+Wheel zoom centered at pointer
+  wrap.addEventListener("wheel", (ev) => {
+    if(ev.ctrlKey || ev.metaKey || ckt.fullscreen){
+      ev.preventDefault();
+      const r = wrap.getBoundingClientRect();
+      const ax = ev.clientX - r.left;
+      const ay = ev.clientY - r.top;
+      const step = ev.deltaY < 0 ? 1.12 : (1 / 1.12);
+      cktSetZoom(ckt.zoom * step, ax, ay);
+    }
+  }, { passive: false });
+
+  // Keyboard shortcuts (Esc exits Fullscreen, +/- zooms when on circuit tab)
+  window.addEventListener("keydown", (ev) => {
+    if(state.tab !== "circuit") return;
+    const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : "";
+    if(tag === "input" || tag === "select" || tag === "textarea") return;
+    if(ev.key === "Escape" && ckt.fullscreen){
+      toggleCktFullscreen();
+    } else if(ev.key === "+" || ev.key === "="){
+      cktZoom(0.15);
+    } else if(ev.key === "-" || ev.key === "_"){
+      cktZoom(-0.15);
+    }
+  });
 }
 
 function cktClearAll(){
   cktPushUndo();
   ckt.running = false;
   ckt.activePreset = "blank";
+  ckt.cols = 25; ckt.rows = 17;
   ckt.comps = [{ id:"b" + (++ckt.nextId), type:"src_3p", x:2, y:1, tag:"3P~380V" }];
   ckt.wires = [];
   ckt.selectedCompId = null;
@@ -9848,7 +10443,7 @@ function cktClearAll(){
 
 function cktSaveLocal(){
   try{
-    localStorage.setItem("vfd_custom_circuit_v1", JSON.stringify({ comps: ckt.comps, wires: ckt.wires }));
+    localStorage.setItem("vfd_custom_circuit_v1", JSON.stringify({ comps: ckt.comps, wires: ckt.wires, cols: ckt.cols, rows: ckt.rows }));
     sfxClick();
     toast("💾 Đã lưu mạch điện vào bộ nhớ máy!");
   } catch(e){ toast("Không lưu được vào bộ nhớ trình duyệt"); }
@@ -9864,6 +10459,8 @@ function cktLoadLocal(){
     ckt.activePreset = "";
     ckt.comps = data.comps || [];
     ckt.wires = data.wires || [];
+    ckt.cols = Math.max(16, Math.min(60, Number(data.cols) || 25));
+    ckt.rows = Math.max(12, Math.min(40, Number(data.rows) || 17));
     cktResetSimRuntime();
     sfxClick();
     renderCircuitTab();
@@ -10153,8 +10750,10 @@ function solveCircuitStep(dtSec){
 setInterval(() => {
   if(state.tab === "circuit" && ckt.running){
     solveCircuitStep(0.06);
-    renderCktSvg();
-    renderCktStatusAndVom();
+    if(!ckt.gesturing){
+      renderCktSvg();
+      renderCktStatusAndVom();
+    }
   }
 }, 60);
 
@@ -10198,11 +10797,12 @@ function clearCktVomProbes(){
 }
 
 function onCktGridClick(gx, gy){
+  if(Date.now() < ckt.suppressClickUntil || ckt.tool === "pan") return;
   if(ckt.running) return;
   if(ckt.tool === "place"){
     const def = CKT_LIB[ckt.placeType];
     if(!def) return;
-    if(gx < 0 || gy < 0 || gx + def.w >= CKT_COLS || gy + def.h > CKT_ROWS){
+    if(gx < 0 || gy < 0 || gx + def.w >= ckt.cols || gy + def.h > ckt.rows){
       toast("Vị trí quá sát mép bảng vẽ!"); return;
     }
     cktPushUndo();
@@ -10234,6 +10834,7 @@ function onCktGridClick(gx, gy){
 }
 
 function onCktPinOrCornerClick(gx, gy, ev){
+  if(Date.now() < ckt.suppressClickUntil || ckt.tool === "pan") return;
   if(ev) ev.stopPropagation();
   const key = gx + "," + gy;
 
@@ -10281,6 +10882,7 @@ function onCktPinOrCornerClick(gx, gy, ev){
 }
 
 function onCktCompClick(compId, ev){
+  if(Date.now() < ckt.suppressClickUntil || ckt.tool === "pan") return;
   if(ev) ev.stopPropagation();
   const c = ckt.comps.find(x => x.id === compId);
   if(!c) return;
@@ -10333,6 +10935,7 @@ function onCktCompClick(compId, ev){
 }
 
 function onCktWireClick(idx, ev){
+  if(Date.now() < ckt.suppressClickUntil || ckt.tool === "pan") return;
   if(ev) ev.stopPropagation();
   if(ckt.running) return;
   ckt.selectedWireIdx = idx;
@@ -10365,7 +10968,7 @@ function cktMoveSel(dx, dy){
   if(!c) return;
   const def = CKT_LIB[c.type];
   const nx = c.x + dx, ny = c.y + dy;
-  if(nx < 0 || ny < 0 || nx + def.w >= CKT_COLS || ny + def.h > CKT_ROWS) return;
+  if(nx < 0 || ny < 0 || nx + def.w >= ckt.cols || ny + def.h > ckt.rows) return;
   cktPushUndo();
   c.x = nx; c.y = ny;
   sfxClick();
@@ -10609,23 +11212,24 @@ function renderCktSvg(){
   const host = document.getElementById("cktSvgHost");
   if(!host) return;
   const G = CKT_GRID;
-  const W = CKT_COLS * G;
-  const H = CKT_ROWS * G + 24;
+  const dims = getCktViewDims();
+  const { W, H, vbW, vbH } = dims;
+  ckt._vbW = vbW; ckt._vbH = vbH;
 
   let gridDots = "";
   if(!ckt.running){
-    for(let gx=0; gx<CKT_COLS; gx++){
-      for(let gy=0; gy<=CKT_ROWS; gy++){
-        gridDots += `<circle cx="${gx*G}" cy="${gy*G}" r="1.3" fill="#cbd5e1"/>`;
+    for(let gx=0; gx<ckt.cols; gx++){
+      for(let gy=0; gy<=ckt.rows; gy++){
+        gridDots += `<circle cx="${gx*G}" cy="${gy*G}" r="1.35" fill="#cbd5e1"/>`;
       }
     }
   }
 
   let gridClickLayer = "";
   if(!ckt.running && (ckt.tool === "place" || ckt.tool === "wire")){
-    for(let gx=0; gx<CKT_COLS; gx++){
-      for(let gy=0; gy<=CKT_ROWS; gy++){
-        gridClickLayer += `<rect x="${gx*G-18}" y="${gy*G-18}" width="36" height="36" fill="transparent" onclick="onCktGridClick(${gx},${gy})"/>`;
+    for(let gx=0; gx<ckt.cols; gx++){
+      for(let gy=0; gy<=ckt.rows; gy++){
+        gridClickLayer += `<rect x="${gx*G-19}" y="${gy*G-19}" width="38" height="38" fill="transparent" onclick="onCktGridClick(${gx},${gy})"/>`;
       }
     }
   }
@@ -10663,9 +11267,13 @@ function renderCktSvg(){
     return `<circle cx="${j.x*G}" cy="${j.y*G}" r="4.2" fill="${col}"/>`;
   }).join("");
 
+  const sheetFrameSvg = `
+    <rect x="-18" y="-32" width="${W+86}" height="${H+96}" rx="8" fill="#fcfdff" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="6 4"/>
+    <text x="${W+60}" y="${H+56}" text-anchor="end" font-family="monospace" font-size="9.5" font-weight="800" fill="#94a3b8">Khổ ${ckt.cols}×${ckt.rows} ô</text>
+  `;
   const dividerSvg = `
-    <text x="16" y="-14" font-size="10.5" font-weight="900" fill="#94a3b8" letter-spacing="0.6">MẠCH ĐỘNG LỰC (3 PHA 380V)</text>
-    <text x="${11*G}" y="-14" font-size="10.5" font-weight="900" fill="#94a3b8" letter-spacing="0.6">MẠCH ĐIỀU KHIỂN (220VAC / 24VDC)</text>
+    <text x="16" y="-16" font-size="10.5" font-weight="900" fill="#64748b" letter-spacing="0.6">MẠCH ĐỘNG LỰC (3 PHA 380V)</text>
+    <text x="${11*G}" y="-16" font-size="10.5" font-weight="900" fill="#64748b" letter-spacing="0.6">MẠCH ĐIỀU KHIỂN (220VAC / 24VDC)</text>
   `;
 
   let vomSvg = "";
@@ -10690,11 +11298,12 @@ function renderCktSvg(){
     ? `<circle cx="${ckt.wireStart.x*G}" cy="${ckt.wireStart.y*G}" r="9" fill="rgba(250,204,21,0.35)" stroke="#eab308" stroke-width="2.5"/>`
     : "";
 
-  const dispW = Math.round(W * ckt.zoom);
-  const dispH = Math.round(H * ckt.zoom);
+  const dispW = Math.round(vbW * ckt.zoom);
+  const dispH = Math.round(vbH * ckt.zoom);
 
   host.innerHTML = `
-    <svg class="ckt-svg" viewBox="-20 -34 ${W+40} ${H+44}" width="${dispW}" height="${dispH}">
+    <svg class="ckt-svg" viewBox="${-CKT_PAD_L} ${-CKT_PAD_T} ${vbW} ${vbH}" width="${dispW}" height="${dispH}">
+      ${sheetFrameSvg}
       ${gridDots}
       ${dividerSvg}
       ${gridClickLayer}
@@ -10710,8 +11319,11 @@ function renderCktSvg(){
 function renderCktPalette(){
   const pal = document.getElementById("cktPalWrap");
   if(!pal) return;
-  pal.classList.toggle("hidden", ckt.running);
-  if(ckt.running) return;
+  const hidePal = ckt.running || (ckt.fullscreen && !ckt.fsShowPal);
+  pal.classList.toggle("hidden", hidePal);
+  const fsPalBtn = document.getElementById("cktBtnFsPal");
+  if(fsPalBtn) fsPalBtn.classList.toggle("active", ckt.fullscreen && ckt.fsShowPal);
+  if(hidePal) return;
 
   document.getElementById("cktCatRow").innerHTML = CKT_CATS.map(cat => `
     <button class="ckt-cat-btn ${ckt.activeCat===cat.id?'active':''}" onclick="setCktCat('${cat.id}')">${cat.name}</button>
@@ -10848,7 +11460,9 @@ function renderCktStatusAndVom(){
       ? "〰️ Công cụ NỐI DÂY: Chạm cọc đầu → Chạm cọc cuối (hoặc chạm ô trống làm góc bẻ)."
       : (ckt.tool === "place"
         ? `➕ Công cụ ĐẶT THIẾT BỊ (${CKT_LIB[ckt.placeType].name}): Chạm vào vị trí bất kỳ trên lưới.`
-        : "👆 Công cụ CHỌN / SỬA: Chạm khí cụ để đổi tên nhãn (KM1, T1...), di chuyển hoặc xóa dây.");
+        : (ckt.tool === "pan"
+          ? "✋ Công cụ KÉO BẢN VẼ: Vuốt / kéo để trượt xem mọi góc mạch (chụm 2 ngón để thu phóng)."
+          : "👆 Công cụ CHỌN / SỬA: Chạm khí cụ để đổi tên nhãn (KM1, T1...), di chuyển hoặc xóa dây."));
     if(stSub) stSub.textContent = pre ? pre.desc : "Đặt cùng tên nhãn (vd KM1, T1, OL1) để liên kết cuộn hút với các tiếp điểm!";
   }
 
@@ -10878,18 +11492,29 @@ function renderCktStatusAndVom(){
 function renderCircuitTab(){
   const btnRun = document.getElementById("cktBtnRun");
   if(btnRun){
-    btnRun.textContent = ckt.running ? "⏹ DỪNG (SỬA MẠCH)" : "▶ CHẠY MÔ PHỎNG";
+    btnRun.textContent = ckt.running ? "⏹ DỪNG" : "▶ CHẠY";
     btnRun.classList.toggle("running", ckt.running);
   }
   document.getElementById("cktBtnSelect").classList.toggle("active", !ckt.running && ckt.tool === "select");
   document.getElementById("cktBtnPlace").classList.toggle("active", !ckt.running && ckt.tool === "place");
   document.getElementById("cktBtnWire").classList.toggle("active", !ckt.running && ckt.tool === "wire");
+  document.getElementById("cktBtnPan").classList.toggle("active", ckt.tool === "pan");
   document.getElementById("cktBtnVom").classList.toggle("vom-on", ckt.vomOn);
   document.getElementById("cktBtnBlind").classList.toggle("blind-on", ckt.blindMode);
 
+  const fsBtn = document.getElementById("cktBtnFs");
+  if(fsBtn) fsBtn.textContent = ckt.fullscreen ? "✕ Thu nhỏ" : "⛶ Toàn màn hình";
+
+  const wrap = document.getElementById("cktStageWrap");
+  if(wrap){
+    wrap.classList.toggle("pan-mode", ckt.tool === "pan");
+    wrap.classList.remove("h-compact","h-tall","h-max");
+    wrap.classList.add("h-" + ckt.heightMode);
+  }
+
   const badge = document.getElementById("cktModeBadge");
   if(badge){
-    badge.textContent = ckt.running ? "▶ ĐANG MÔ PHỎNG" : "✏️ Chế độ SỬA · 30 khí cụ";
+    badge.textContent = ckt.running ? "▶ ĐANG MÔ PHỎNG" : `✏️ Sửa · Khổ ${ckt.cols}×${ckt.rows} ô`;
     badge.style.color = ckt.running ? "#4ade80" : "#38bdf8";
   }
 
@@ -10897,11 +11522,21 @@ function renderCircuitTab(){
     <button class="ckt-pre-btn ${ckt.activePreset===p.id?'active':''}" onclick="loadCktPreset('${p.id}')">${p.label}</button>
   `).join("");
 
+  renderCktSheetPanel();
   renderCktPalette();
   renderCktInspector();
   renderCktSimCtrlStrip();
   renderCktSvg();
+  syncCktZoomReadout();
   renderCktStatusAndVom();
+  initCktGestures();
+
+  if(!ckt._autoFittedOnce){
+    ckt._autoFittedOnce = true;
+    setTimeout(() => {
+      if(wrap && wrap.clientWidth >= 700) cktFitCircuit(true);
+    }, 40);
+  }
 }
 
 function openCktAutoCards(){
