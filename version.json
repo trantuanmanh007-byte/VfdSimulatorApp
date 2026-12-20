@@ -1,5 +1,5 @@
 {
-  "web_version": 20,
-  "html_url": "https://raw.githubusercontent.com/trantuanmanh007-byte/VfdSimulatorApp/main/app/src/main/assets/index.html?v=35",
-  "changelog": "Bản v3.5: Tự động phân tích & đọc nguyên lý hoạt động từng bước cho mọi mạch tự vẽ + tổng hợp lỗi có thể xảy ra, nguyên nhân và cách kiểm tra bằng đồng hồ VOM"
+  "web_version": 21,
+  "html_url": "https://raw.githubusercontent.com/trantuanmanh007-byte/VfdSimulatorApp/main/app/src/main/assets/index.html?v=36",
+  "changelog": "Bản v3.6: Thiết kế 30 khí cụ giống thiết bị thực tế ngoài tủ điện (MCB có cần gạt, Contactor, Rơ-le nhiệt có nút TEST/RESET, Rơ-le MY2N trong suốt, Timer mặt xoay, Motor vỏ gang cánh tản nhiệt) + nút chuyển nhanh Thực tế / Ký hiệu IEC"
 }
