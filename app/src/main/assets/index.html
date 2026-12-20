@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Mô Phỏng Tủ Biến Tần, PLC &amp; Vẽ Mạch Điện Công Nghiệp v3.3</title>
+<title>Mô Phỏng Tủ Biến Tần, PLC &amp; Vẽ Mạch Điện Công Nghiệp v3.5</title>
 <style>
 :root{
   --bg:#0b111d;
@@ -1451,6 +1451,146 @@ td code{color:#fde047;font-weight:800;}
 }
 
 /* ================= ELECTRICAL CIRCUIT STUDIO & SIMULATOR (v3.2) ================= */
+.ckt-mode-switch{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;
+  background:#0a101d;border:1.5px solid #2b3f66;border-radius:11px;
+  padding:5px;margin-bottom:9px;
+}
+.ckt-ms-btn{
+  background:transparent;border:1.5px solid transparent;color:#94a6c4;
+  border-radius:8px;padding:9px 8px;font-size:12.5px;font-weight:900;
+  cursor:pointer;transition:all .15s;text-align:center;
+}
+.ckt-ms-btn.new-mode.active{
+  background:linear-gradient(135deg,#d97706,#b45309);color:#fff;
+  border-color:#fde047;box-shadow:0 2px 10px rgba(245,158,11,0.35);
+}
+.ckt-ms-btn.sample-mode.active{
+  background:linear-gradient(135deg,#0284c7,#1d4ed8);color:#fff;
+  border-color:#7dd3fc;box-shadow:0 2px 10px rgba(56,189,248,0.32);
+}
+.ckt-new-bar{
+  background:linear-gradient(135deg,#181f36,#101729);
+  border:1.5px solid #f59e0b;border-radius:10px;
+  padding:9px 10px;margin-bottom:9px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.ckt-proj-row{
+  display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;
+}
+.ckt-proj-input-wrap{
+  display:flex;align-items:center;gap:6px;flex:1;min-width:190px;
+}
+.ckt-proj-input-wrap span{font-size:12px;font-weight:800;color:#fde047;white-space:nowrap;}
+.ckt-proj-input{
+  flex:1;min-width:110px;background:#090f1c;border:1.5px solid #475569;color:#fff;
+  border-radius:7px;padding:5px 9px;font-size:12.5px;font-weight:800;outline:none;
+}
+.ckt-proj-input:focus{border-color:#facc15;}
+.ckt-starter-row{
+  display:flex;flex-wrap:wrap;gap:5px;align-items:center;
+  border-top:1px solid #243352;padding-top:7px;
+}
+.ckt-starter-lbl{font-size:11.5px;font-weight:800;color:#93c5fd;margin-right:2px;}
+.ckt-starter-btn{
+  background:#16243d;border:1.5px solid #3b537a;color:#e2e8f0;
+  border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:800;
+  cursor:pointer;transition:all .12s;
+}
+.ckt-starter-btn:hover{border-color:#facc15;color:#fff;}
+.ckt-starter-btn.blank-st{background:#1f2937;border-color:#f59e0b;color:#fde047;}
+.ckt-saved-row{
+  display:flex;flex-wrap:wrap;gap:5px;align-items:center;
+  border-top:1px dashed #243352;padding-top:7px;
+}
+.ckt-proj-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  background:#132038;border:1.5px solid #334155;color:#e2e8f0;
+  border-radius:8px;padding:4px 7px;font-size:11.5px;font-weight:700;
+}
+.ckt-proj-chip.active{background:#1e3a5f;border-color:#facc15;color:#fff;}
+.ckt-proj-open{cursor:pointer;display:inline-flex;align-items:center;gap:4px;}
+.ckt-proj-meta{font-family:monospace;font-size:10px;color:#94a6c4;}
+.ckt-proj-chip.active .ckt-proj-meta{color:#fde047;}
+.ckt-proj-ic{
+  background:transparent;border:none;color:#94a6c4;cursor:pointer;
+  padding:0 3px;font-size:12px;font-weight:900;
+}
+.ckt-proj-ic:hover{color:#fff;}
+.ckt-proj-ic.del:hover{color:#f87171;}
+.ckt-card.ckt-fullscreen .ckt-mode-switch{display:none;}
+.ckt-card.ckt-fullscreen .ckt-new-bar{display:none;}
+/* Auto Principle Reader & Fault Diagnostic Cards inside Auto-Card Modal (v3.5) */
+.ckt-pr-summary{
+  background:#f0f9ff;border:1.5px solid #38bdf8;border-radius:10px;
+  padding:9px 11px;margin-bottom:9px;font-size:12.5px;color:#0c4a6e;line-height:1.45;
+}
+.ckt-pr-summary b{color:#0369a1;}
+.ckt-pr-list{display:flex;flex-direction:column;gap:7px;margin-bottom:8px;}
+.ckt-pr-step{
+  background:#f8fafc;border:1.5px solid #cbd5e1;border-left:4px solid #0284c7;
+  border-radius:9px;padding:8px 10px;
+}
+.ckt-pr-step.ok{border-left-color:#16a34a;background:#f0fdf4;}
+.ckt-pr-step.warn{border-left-color:#d97706;background:#fffbeb;}
+.ckt-pr-step.err{border-left-color:#dc2626;background:#fef2f2;}
+.ckt-pr-step-h{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+  font-size:12.5px;font-weight:900;color:#0f172a;margin-bottom:4px;
+}
+.ckt-pr-step-b{font-size:12.2px;color:#1e293b;line-height:1.48;}
+.ckt-pr-step-b code{
+  background:#e2e8f0;color:#0f172a;padding:1px 5px;border-radius:4px;
+  font-family:monospace;font-weight:900;
+}
+.ckt-flt-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+  margin-bottom:8px;
+}
+.ckt-flt-card{
+  background:#ffffff;border:1.5px solid #cbd5e1;border-radius:10px;
+  margin-bottom:8px;overflow:hidden;
+}
+.ckt-flt-card.sev-high{border-color:#fca5a5;}
+.ckt-flt-card.sev-med{border-color:#fcd34d;}
+.ckt-flt-card.sev-low{border-color:#93c5fd;}
+.ckt-flt-head{
+  padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  cursor:pointer;background:#f8fafc;
+}
+.ckt-flt-card.sev-high .ckt-flt-head{background:#fef2f2;}
+.ckt-flt-card.sev-med .ckt-flt-head{background:#fffbeb;}
+.ckt-flt-card.sev-low .ckt-flt-head{background:#eff6ff;}
+.ckt-flt-title{font-size:12.5px;font-weight:900;color:#0f172a;line-height:1.3;flex:1;}
+.ckt-flt-sev{
+  font-size:10px;font-weight:900;padding:2px 6px;border-radius:999px;white-space:nowrap;flex-shrink:0;
+}
+.ckt-flt-sev.high{background:#dc2626;color:#fff;}
+.ckt-flt-sev.med{background:#d97706;color:#fff;}
+.ckt-flt-sev.low{background:#0284c7;color:#fff;}
+.ckt-flt-chev{font-size:11px;color:#475569;transition:transform .15s;flex-shrink:0;}
+.ckt-flt-card.open .ckt-flt-chev{transform:rotate(180deg);}
+.ckt-flt-body{
+  display:none;padding:9px 11px;border-top:1px solid #e2e8f0;background:#ffffff;
+  font-size:12.2px;color:#1e293b;line-height:1.48;
+}
+.ckt-flt-card.open .ckt-flt-body{display:block;}
+.ckt-flt-sec-h{
+  font-size:11.5px;font-weight:900;text-transform:uppercase;letter-spacing:0.3px;
+  margin:6px 0 3px 0;
+}
+.ckt-flt-sec-h.cause{color:#b91c1c;}
+.ckt-flt-sec-h.check{color:#0369a1;}
+.ckt-flt-body ul,.ckt-flt-body ol{margin:0;padding-left:18px;}
+.ckt-flt-body li{margin-bottom:4px;}
+.ckt-flt-body code{
+  background:#e2e8f0;color:#0f172a;padding:1px 5px;border-radius:4px;
+  font-family:monospace;font-weight:900;
+}
+.ckt-flt-vom-tip{
+  margin-top:6px;padding:6px 8px;border-radius:7px;
+  background:#f0fdf4;border:1px solid #86efac;color:#14532d;font-size:11.5px;font-weight:700;
+}
 .ckt-toolbar{
   display:flex;flex-direction:column;gap:7px;
   background:#0f172a;border:1px solid var(--border);border-radius:10px;
@@ -1698,7 +1838,7 @@ body.ckt-fs-lock{overflow:hidden;}
       <div class="title-col">
         <div class="title-row">
           <h1>Mô Phỏng Tủ Biến Tần 3 Pha</h1>
-          <span class="ver-badge">v3.3 · Thu Phóng &amp; Chỉnh Bản Vẽ</span>
+          <span class="ver-badge">v3.5 · Tự Đọc Nguyên Lý &amp; Soi Lỗi</span>
         </div>
         <div class="subtitle">Tủ biến tần 5 hãng · PLC Ladder (Mitsu/Siemens) · Mã lỗi · Tính tủ Offline</div>
       </div>
@@ -1865,12 +2005,42 @@ body.ckt-fs-lock{overflow:hidden;}
   </div>
 
 
-  <!-- ================= TAB VẼ MẠCH ĐIỆN CÔNG NGHIỆP & MÔ PHỎNG (v3.3) ================= -->
+  <!-- ================= TAB VẼ MẠCH ĐIỆN CÔNG NGHIỆP & MÔ PHỎNG (v3.4) ================= -->
   <div id="tab-circuit" class="tab-pane hidden">
     <div id="cktCard" class="card ckt-card">
       <div class="card-h">
         <span>📐 Vẽ Mạch Điện Công Nghiệp &amp; Mô Phỏng (30 Khí Cụ)</span>
-        <span class="badge" id="cktModeBadge">Chế độ SỬA · 30 khí cụ</span>
+        <span class="badge" id="cktModeBadge">✨ Vẽ Mạch Mới · 30 khí cụ</span>
+      </div>
+
+      <!-- 2-Mode Switcher: Vẽ Mạch Mới vs Mạch Mẫu -->
+      <div class="ckt-mode-switch">
+        <button id="cktBtnModeNew" class="ckt-ms-btn new-mode" onclick="setCktStudioMode('new')">✨ Vẽ Mạch Mới (Tự Thiết Kế)</button>
+        <button id="cktBtnModeSample" class="ckt-ms-btn sample-mode active" onclick="setCktStudioMode('sample')">📚 Mạch Mẫu Có Sẵn (4 Mạch)</button>
+      </div>
+
+      <!-- Dedicated New Circuit & Saved Projects Workspace (visible in 'new' mode) -->
+      <div id="cktNewBar" class="ckt-new-bar hidden">
+        <div class="ckt-proj-row">
+          <div class="ckt-proj-input-wrap">
+            <span>📝 Tên mạch:</span>
+            <input id="cktProjectName" class="ckt-proj-input" type="text" maxlength="40" value="Mạch mới 1" placeholder="Nhập tên bản vẽ (vd: Tủ bơm 2 động cơ)..." oninput="onCktProjectNameInput(this.value)">
+          </div>
+          <div class="ckt-btn-grp">
+            <button class="ckt-tool-btn run-btn" style="padding:5px 10px;" onclick="cktSaveProject()">💾 Lưu mạch này</button>
+            <button class="ckt-tool-btn" style="padding:5px 9px;" onclick="cktSaveProjectAsNew()">📑 Lưu bản sao mới</button>
+          </div>
+        </div>
+
+        <div class="ckt-starter-row">
+          <span class="ckt-starter-lbl">Tạo bảng mới nhanh:</span>
+          <button class="ckt-starter-btn blank-st" onclick="cktCreateNew('empty')">⬜ Trống hoàn toàn (0 khí cụ)</button>
+          <button class="ckt-starter-btn" onclick="cktCreateNew('3p')">⚡ Mới + Nguồn 3P 380V</button>
+          <button class="ckt-starter-btn" onclick="cktCreateNew('1p')">🔌 Mới + Nguồn 1P 220V</button>
+          <button class="ckt-starter-btn" onclick="cktCreateNew('24v')">🔋 Mới + Nguồn 24VDC</button>
+        </div>
+
+        <div id="cktSavedProjectsWrap" class="ckt-saved-row"></div>
       </div>
 
       <div class="ckt-toolbar">
@@ -1883,21 +2053,29 @@ body.ckt-fs-lock{overflow:hidden;}
             <button id="cktBtnPan" class="ckt-tool-btn pan-act" onclick="setCktTool('pan')" title="Kéo di chuyển bản vẽ">✋ Kéo</button>
           </div>
           <div class="ckt-btn-grp">
+            <button class="ckt-tool-btn" style="background:#78350f;border-color:#facc15;color:#fef08a;" onclick="cktQuickStartBlank()" title="Tạo ngay bảng vẽ mới hoàn toàn trống">✨ Mạch mới</button>
             <button id="cktBtnFsPal" class="ckt-tool-btn ckt-fs-only" onclick="toggleCktFsPalette()">🧰 Khí cụ</button>
             <button id="cktBtnVom" class="ckt-tool-btn" onclick="toggleCktVom()">📟 VOM</button>
             <button id="cktBtnBlind" class="ckt-tool-btn" onclick="toggleCktBlind()">🙈 Ẩn màu</button>
-            <button class="ckt-tool-btn ac-card-btn" onclick="openCktAutoCards()">🃏 Thẻ</button>
+            <button class="ckt-tool-btn ac-card-btn" onclick="openCktAutoCards()" title="Tự động đọc nguyên lý hoạt động, liệt kê các lỗi có thể xảy ra và cách kiểm tra bằng VOM">🧠 Nguyên lý &amp; Lỗi</button>
             <button id="cktBtnFsClose" class="ckt-tool-btn ckt-fs-only" style="background:#dc2626;border-color:#f87171;color:#fff;" onclick="toggleCktFullscreen()">✕ Thu nhỏ</button>
           </div>
         </div>
 
-        <div class="ckt-top-row ckt-preset-row" style="border-top:1px solid #1e2d4a;padding-top:6px;">
+        <div id="cktSampleRow" class="ckt-top-row ckt-preset-row" style="border-top:1px solid #1e2d4a;padding-top:6px;">
           <div class="ckt-presets" id="cktPresetsBar"></div>
           <div class="ckt-btn-grp">
+            <button class="lr-mini-btn on" onclick="cktForkToNew()" title="Nhân bản mạch này sang mục Vẽ Mạch Mới để sửa riêng">📋 Nhân bản sang Mạch mới</button>
             <button class="lr-mini-btn" onclick="cktUndo()" title="Hoàn tác">↩ Undo</button>
-            <button class="lr-mini-btn" onclick="cktSaveLocal()" title="Lưu mạch vào máy">💾 Lưu</button>
-            <button class="lr-mini-btn" onclick="cktLoadLocal()" title="Mở mạch đã lưu">📂 Mở</button>
-            <button class="lr-mini-btn del" onclick="cktClearAll()" title="Xóa trắng bảng">🗑️ Xóa</button>
+            <button class="lr-mini-btn del" onclick="cktClearAll()" title="Xóa sạch toàn bộ bảng vẽ">🗑️ Xóa trắng</button>
+          </div>
+        </div>
+
+        <div id="cktNewQuickActions" class="ckt-top-row hidden" style="border-top:1px solid #1e2d4a;padding-top:6px;">
+          <div style="font-size:11.5px;font-weight:800;color:#fde047;" id="cktNewQuickHint">✨ Đang ở chế độ Vẽ Mạch Mới — Chọn khí cụ rồi chạm vào lưới để đặt!</div>
+          <div class="ckt-btn-grp">
+            <button class="lr-mini-btn" onclick="cktUndo()" title="Hoàn tác">↩ Undo</button>
+            <button class="lr-mini-btn del" onclick="cktClearAll()" title="Xóa sạch toàn bộ về 0 khí cụ">🗑️ Xóa trắng</button>
           </div>
         </div>
       </div>
@@ -1967,7 +2145,10 @@ body.ckt-fs-lock{overflow:hidden;}
           <div class="ckt-st-main" id="cktStMain">Chế độ Thiết kế: Chọn thiết bị rồi chạm lưới để đặt, hoặc chọn Nối dây để nối 2 chân.</div>
           <div class="ckt-st-sub" id="cktStSub">Mẹo: Chụm 2 ngón tay (hoặc Ctrl+Con lăn) để thu phóng · Kéo với công cụ ✋ để trượt · Bấm ⛶ Toàn màn hình cho rộng!</div>
         </div>
-        <span class="badge" id="cktStatsBadge">0 thiết bị · 0 dây</span>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <button id="cktCancelWireBtn" class="lr-mini-btn del hidden" onclick="cktCancelWire()">✕ Hủy đoạn dây</button>
+          <span class="badge" id="cktStatsBadge">0 thiết bị · 0 dây</span>
+        </div>
       </div>
 
       <div id="cktStageWrap" class="ckt-stage-wrap h-tall">
@@ -7795,14 +7976,19 @@ function renderAutoCardModal(){
   document.getElementById("acModalTitle").textContent = autoCard.source === "editor"
     ? "🃏 Thẻ Hướng Dẫn Tự Động — Mạch PLC Bạn Đang Vẽ"
     : (autoCard.source === "circuit"
-      ? "🃏 Thẻ Hướng Dẫn Tự Động — Mạch Điện Công Nghiệp"
+      ? "🧠 Tự Động Đọc Nguyên Lý & Bắt Bệnh — Mạch Điện"
       : "🃏 Thẻ Hướng Dẫn — " + (VLAB_DEVICES.find(x => x.id === vlab.dev)?.title || ""));
   document.getElementById("acModalSub").textContent = autoCard.source === "editor"
     ? `Tự động dịch ${plc.rungs.length} bậc thang · Kéo lướt ngang hoặc bấm mũi tên`
-    : `Tự động đồng bộ theo chuẩn ${plc.std==="siemens"?"Siemens S7 (I/Q/M)":"Mitsubishi/Delta (X/Y/M)"}`;
+    : (autoCard.source === "circuit"
+      ? "Tự mô phỏng ngầm đọc nguyên lý từng bước · Dự đoán lỗi & cách đo VOM theo đúng khí cụ trên sơ đồ"
+      : `Tự động đồng bộ theo chuẩn ${plc.std==="siemens"?"Siemens S7 (I/Q/M)":"Mitsubishi/Delta (X/Y/M)"}`);
 
-  document.getElementById("acBtnSiemens").classList.toggle("on", plc.std === "siemens");
-  document.getElementById("acBtnMitsu").classList.toggle("on", plc.std === "mitsu");
+  const isCktAc = autoCard.source === "circuit";
+  const bSie = document.getElementById("acBtnSiemens");
+  const bMit = document.getElementById("acBtnMitsu");
+  if(bSie){ bSie.classList.toggle("on", plc.std === "siemens"); bSie.classList.toggle("hidden", isCktAc); }
+  if(bMit){ bMit.classList.toggle("on", plc.std === "mitsu"); bMit.classList.toggle("hidden", isCktAc); }
 
   document.getElementById("acPillsBar").innerHTML = autoCard.cards.map((c, i) => `
     <button class="pl-pill ${i===autoCard.idx?'active':''}" onclick="selectAutoCard(${i})">${c.pill}</button>
@@ -9832,10 +10018,16 @@ const CKT_PRESETS = [
 ];
 
 let ckt = {
+  studioMode: "sample", // "new" (Vẽ Mạch Mới) | "sample" (Mạch Mẫu)
+  projectId: null,
+  projectName: "Mạch mới 1",
+  projects: [],
+  _draftCache: null,
+  _sampleCache: null,
   running: false,
   tool: "select",
-  activeCat: "prot",
-  placeType: "cb_3p",
+  activeCat: "src",
+  placeType: "src_3p",
   activePreset: "dol",
   zoom: 1.0,
   cols: 25,
@@ -9891,9 +10083,384 @@ function cktUndo(){
   renderCircuitTab();
 }
 
+const CKT_PROJECTS_KEY = "vfd_circuit_projects_v2";
+const CKT_LEGACY_KEY = "vfd_custom_circuit_v1";
+
+function cktLoadProjectsFromStorage(){
+  let list = [];
+  try{
+    const raw = localStorage.getItem(CKT_PROJECTS_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(Array.isArray(parsed)) list = parsed;
+    }
+    const leg = localStorage.getItem(CKT_LEGACY_KEY);
+    if(leg && !list.some(p => p.id === "legacy_v1")){
+      const d = JSON.parse(leg);
+      if(d && Array.isArray(d.comps)){
+        list.unshift({
+          id: "legacy_v1",
+          name: "Mạch đã lưu cũ",
+          cols: Math.max(16, Math.min(60, Number(d.cols) || 25)),
+          rows: Math.max(12, Math.min(40, Number(d.rows) || 17)),
+          comps: d.comps,
+          wires: d.wires || [],
+          updatedAt: Date.now()
+        });
+        localStorage.setItem(CKT_PROJECTS_KEY, JSON.stringify(list));
+      }
+    }
+  } catch(e){}
+  ckt.projects = list;
+}
+
+function cktPersistProjects(){
+  try{
+    localStorage.setItem(CKT_PROJECTS_KEY, JSON.stringify(ckt.projects));
+    return true;
+  } catch(e){
+    toast("Không lưu được vào bộ nhớ trình duyệt");
+    return false;
+  }
+}
+
+function cktNextProjectName(){
+  let n = ckt.projects.length + 1;
+  while(ckt.projects.some(p => p.name === "Mạch mới " + n)) n++;
+  return "Mạch mới " + n;
+}
+
+function onCktProjectNameInput(val){
+  ckt.projectName = val;
+  const badge = document.getElementById("cktModeBadge");
+  if(badge && ckt.studioMode === "new" && !ckt.running){
+    badge.textContent = "✨ " + ((val || "").trim() || "Mạch mới") + ` · ${ckt.cols}×${ckt.rows}`;
+  }
+}
+
+function setCktStudioMode(mode){
+  if(mode === ckt.studioMode){
+    if(mode === "new" && ckt.comps.length === 0){
+      ckt.tool = "place";
+      renderCircuitTab();
+    }
+    return;
+  }
+  ckt.running = false;
+  ckt.selectedCompId = null;
+  ckt.selectedWireIdx = -1;
+  ckt.wireStart = null;
+  cktResetSimRuntime();
+
+  if(mode === "new"){
+    ckt._sampleCache = {
+      activePreset: ckt.activePreset,
+      cols: ckt.cols, rows: ckt.rows,
+      comps: JSON.parse(JSON.stringify(ckt.comps)),
+      wires: JSON.parse(JSON.stringify(ckt.wires))
+    };
+    ckt.studioMode = "new";
+    if(ckt._draftCache){
+      ckt.projectId = ckt._draftCache.projectId;
+      ckt.projectName = ckt._draftCache.projectName;
+      ckt.cols = ckt._draftCache.cols;
+      ckt.rows = ckt._draftCache.rows;
+      ckt.comps = JSON.parse(JSON.stringify(ckt._draftCache.comps));
+      ckt.wires = JSON.parse(JSON.stringify(ckt._draftCache.wires));
+      ckt.activePreset = "";
+      ckt.tool = "place";
+      sfxClick();
+      renderCircuitTab();
+      toast("✨ Đã mở không gian Vẽ Mạch Mới: " + ckt.projectName);
+    } else {
+      cktCreateNew("empty", true);
+      toast("✨ Không gian Vẽ Mạch Mới (0 khí cụ) — Chọn khí cụ rồi chạm lưới để đặt!");
+    }
+  } else {
+    ckt._draftCache = {
+      projectId: ckt.projectId,
+      projectName: ckt.projectName,
+      cols: ckt.cols, rows: ckt.rows,
+      comps: JSON.parse(JSON.stringify(ckt.comps)),
+      wires: JSON.parse(JSON.stringify(ckt.wires))
+    };
+    ckt.studioMode = "sample";
+    if(ckt._sampleCache){
+      ckt.activePreset = ckt._sampleCache.activePreset || "dol";
+      ckt.cols = ckt._sampleCache.cols;
+      ckt.rows = ckt._sampleCache.rows;
+      ckt.comps = JSON.parse(JSON.stringify(ckt._sampleCache.comps));
+      ckt.wires = JSON.parse(JSON.stringify(ckt._sampleCache.wires));
+    } else {
+      const pre = CKT_PRESETS[0];
+      ckt.activePreset = pre.id;
+      ckt.comps = JSON.parse(JSON.stringify(pre.comps));
+      ckt.wires = JSON.parse(JSON.stringify(pre.wires));
+    }
+    ckt.tool = "select";
+    sfxClick();
+    renderCircuitTab();
+  }
+}
+
+function cktCreateNew(starter, silent){
+  cktPushUndo();
+  ckt.studioMode = "new";
+  ckt.running = false;
+  ckt.activePreset = "";
+  ckt.projectId = null;
+  ckt.projectName = cktNextProjectName();
+  ckt.selectedCompId = null;
+  ckt.selectedWireIdx = -1;
+  ckt.wireStart = null;
+  ckt.shortCircuit = null;
+  ckt.wires = [];
+
+  if(starter === "3p"){
+    ckt.comps = [{ id:"c" + (++ckt.nextId), type:"src_3p", x:2, y:1, tag:"3P~380V" }];
+    ckt.activeCat = "prot";
+    ckt.placeType = "cb_3p";
+  } else if(starter === "1p"){
+    ckt.comps = [{ id:"c" + (++ckt.nextId), type:"src_1p", x:2, y:1, tag:"1P~220V" }];
+    ckt.activeCat = "prot";
+    ckt.placeType = "cb_1p";
+  } else if(starter === "24v"){
+    ckt.comps = [{ id:"c" + (++ckt.nextId), type:"src_24v", x:2, y:1, tag:"24VDC" }];
+    ckt.activeCat = "ctrl";
+    ckt.placeType = "btn_no";
+  } else {
+    ckt.comps = [];
+    ckt.activeCat = "src";
+    ckt.placeType = "src_3p";
+  }
+
+  ckt.tool = "place";
+  if(ckt.fullscreen) ckt.fsShowPal = true;
+  ckt._draftCache = {
+    projectId: null, projectName: ckt.projectName,
+    cols: ckt.cols, rows: ckt.rows,
+    comps: JSON.parse(JSON.stringify(ckt.comps)),
+    wires: []
+  };
+  cktResetSimRuntime();
+  sfxClick();
+  renderCircuitTab();
+  if(!silent){
+    const names = { empty:"Bảng trống hoàn toàn (0 khí cụ)", "3p":"Mạch mới có sẵn Nguồn 3P 380V", "1p":"Mạch mới có sẵn Nguồn 1P 220V", "24v":"Mạch mới có sẵn Nguồn 24VDC" };
+    toast("✨ Đã tạo " + (names[starter] || "bảng vẽ mới") + " — Chạm vào lưới để đặt khí cụ!");
+  }
+}
+
+function cktQuickStartBlank(){
+  if(ckt.studioMode === "sample"){
+    ckt._sampleCache = {
+      activePreset: ckt.activePreset,
+      cols: ckt.cols, rows: ckt.rows,
+      comps: JSON.parse(JSON.stringify(ckt.comps)),
+      wires: JSON.parse(JSON.stringify(ckt.wires))
+    };
+  }
+  cktCreateNew("empty");
+}
+
+function cktForkToNew(){
+  const pre = CKT_PRESETS.find(x => x.id === ckt.activePreset);
+  const baseName = pre ? ("Bản sao " + pre.label.replace(/^\d+\.\s*/, "").slice(0, 24)) : cktNextProjectName();
+  ckt._sampleCache = {
+    activePreset: ckt.activePreset,
+    cols: ckt.cols, rows: ckt.rows,
+    comps: JSON.parse(JSON.stringify(ckt.comps)),
+    wires: JSON.parse(JSON.stringify(ckt.wires))
+  };
+  ckt.studioMode = "new";
+  ckt.running = false;
+  ckt.activePreset = "";
+  ckt.projectId = null;
+  ckt.projectName = baseName;
+  ckt.tool = "select";
+  cktResetSimRuntime();
+  sfxClick();
+  renderCircuitTab();
+  toast("📋 Đã nhân bản sang mục Vẽ Mạch Mới — Bấm '💾 Lưu mạch này' để lưu riêng!");
+}
+
+function cktSaveProject(){
+  const name = (ckt.projectName || "").trim() || cktNextProjectName();
+  ckt.projectName = name;
+  const now = Date.now();
+  let existing = ckt.projectId ? ckt.projects.find(p => p.id === ckt.projectId) : null;
+  if(existing){
+    existing.name = name;
+    existing.cols = ckt.cols;
+    existing.rows = ckt.rows;
+    existing.comps = JSON.parse(JSON.stringify(ckt.comps));
+    existing.wires = JSON.parse(JSON.stringify(ckt.wires));
+    existing.updatedAt = now;
+  } else {
+    const newId = "p_" + now;
+    ckt.projectId = newId;
+    ckt.projects.unshift({
+      id: newId, name,
+      cols: ckt.cols, rows: ckt.rows,
+      comps: JSON.parse(JSON.stringify(ckt.comps)),
+      wires: JSON.parse(JSON.stringify(ckt.wires)),
+      updatedAt: now
+    });
+  }
+  if(cktPersistProjects()){
+    sfxClick();
+    renderCktNewBar();
+    toast("💾 Đã lưu mạch '" + name + "' vào bộ nhớ máy!");
+  }
+}
+
+function cktSaveProjectAsNew(){
+  ckt.projectId = null;
+  const base = (ckt.projectName || "Mạch mới").trim().replace(/\s*\(bản sao.*\)$/i, "");
+  ckt.projectName = base + " (bản sao)";
+  cktSaveProject();
+}
+
+function cktOpenProject(id){
+  const proj = ckt.projects.find(p => p.id === id);
+  if(!proj) return;
+  cktPushUndo();
+  ckt.studioMode = "new";
+  ckt.running = false;
+  ckt.activePreset = "";
+  ckt.projectId = proj.id;
+  ckt.projectName = proj.name;
+  ckt.cols = Math.max(16, Math.min(60, Number(proj.cols) || 25));
+  ckt.rows = Math.max(12, Math.min(40, Number(proj.rows) || 17));
+  ckt.comps = JSON.parse(JSON.stringify(proj.comps || []));
+  ckt.wires = JSON.parse(JSON.stringify(proj.wires || []));
+  ckt.selectedCompId = null;
+  ckt.selectedWireIdx = -1;
+  ckt.wireStart = null;
+  ckt.tool = ckt.comps.length ? "select" : "place";
+  cktResetSimRuntime();
+  sfxClick();
+  renderCircuitTab();
+  toast("📂 Đã mở mạch: " + proj.name);
+}
+
+function cktDuplicateProject(id){
+  const proj = ckt.projects.find(p => p.id === id);
+  if(!proj) return;
+  const copy = {
+    id: "p_" + Date.now(),
+    name: proj.name + " (2)",
+    cols: proj.cols, rows: proj.rows,
+    comps: JSON.parse(JSON.stringify(proj.comps || [])),
+    wires: JSON.parse(JSON.stringify(proj.wires || [])),
+    updatedAt: Date.now()
+  };
+  ckt.projects.unshift(copy);
+  cktPersistProjects();
+  cktOpenProject(copy.id);
+}
+
+function cktDeleteProject(id){
+  const idx = ckt.projects.findIndex(p => p.id === id);
+  if(idx < 0) return;
+  const name = ckt.projects[idx].name;
+  ckt.projects.splice(idx, 1);
+  if(ckt.projectId === id) ckt.projectId = null;
+  cktPersistProjects();
+  sfxClick();
+  renderCktNewBar();
+  toast("🗑️ Đã xóa mạch đã lưu: " + name);
+}
+
+function renderCktNewBar(){
+  const newBar = document.getElementById("cktNewBar");
+  const sampleRow = document.getElementById("cktSampleRow");
+  const newQ = document.getElementById("cktNewQuickActions");
+  const isNew = ckt.studioMode === "new";
+
+  if(newBar) newBar.classList.toggle("hidden", !isNew);
+  if(sampleRow) sampleRow.classList.toggle("hidden", isNew);
+  if(newQ) newQ.classList.toggle("hidden", !isNew);
+
+  const btnN = document.getElementById("cktBtnModeNew");
+  const btnS = document.getElementById("cktBtnModeSample");
+  if(btnN) btnN.classList.toggle("active", isNew);
+  if(btnS) btnS.classList.toggle("active", !isNew);
+
+  if(!isNew) return;
+  const inp = document.getElementById("cktProjectName");
+  if(inp && document.activeElement !== inp && inp.value !== ckt.projectName){
+    inp.value = ckt.projectName || "";
+  }
+
+  const wrap = document.getElementById("cktSavedProjectsWrap");
+  if(!wrap) return;
+  if(!ckt.projects.length){
+    wrap.innerHTML = `<span class="ckt-starter-lbl">📂 Mạch của tôi (0):</span><span style="font-size:11.5px;color:#94a6c4;">Chưa lưu mạch nào — Vẽ xong bấm <b>💾 Lưu mạch này</b> để lưu nhiều bản vẽ riêng biệt.</span>`;
+    return;
+  }
+  wrap.innerHTML = `<span class="ckt-starter-lbl">📂 Mạch của tôi (${ckt.projects.length}):</span>` + ckt.projects.map(p => {
+    const act = ckt.projectId === p.id;
+    const safeName = String(p.name || "Mạch không tên").replace(/</g, "&lt;");
+    return `
+      <span class="ckt-proj-chip ${act?'active':''}">
+        <span class="ckt-proj-open" onclick="cktOpenProject('${p.id}')">
+          <span>📄 ${safeName}</span>
+          <span class="ckt-proj-meta">(${(p.comps||[]).length}kc·${(p.wires||[]).length}d)</span>
+        </span>
+        <button class="ckt-proj-ic" onclick="cktDuplicateProject('${p.id}')" title="Nhân bản">📋</button>
+        <button class="ckt-proj-ic del" onclick="cktDeleteProject('${p.id}')" title="Xóa mạch này">✕</button>
+      </span>
+    `;
+  }).join("");
+}
+
+function cktCancelWire(){
+  ckt.wireStart = null;
+  sfxClick();
+  renderCktSvg();
+  renderCktStatusAndVom();
+}
+
+function cktDuplicateSelected(){
+  const c = ckt.comps.find(x => x.id === ckt.selectedCompId);
+  if(!c) return;
+  const def = CKT_LIB[c.type];
+  let nx = c.x + Math.max(2, def.w + 1);
+  let ny = c.y;
+  if(nx + def.w >= ckt.cols){
+    nx = Math.max(0, c.x);
+    ny = c.y + Math.max(2, def.h + 1);
+  }
+  if(ny + def.h > ckt.rows){
+    toast("Hết chỗ gần đó! Hãy kéo sang phải hoặc mở rộng Khổ giấy (+2 Cột/Hàng).");
+    return;
+  }
+  cktPushUndo();
+  let tag = c.tag;
+  if(!def.linkTag && !["src_3p","src_1p","src_24v","node_l","node_n"].includes(c.type)){
+    const base = c.tag.replace(/\d+$/, "");
+    let num = 1;
+    while(ckt.comps.some(item => item.tag === base + num)) num++;
+    tag = base + num;
+  }
+  const copy = JSON.parse(JSON.stringify(c));
+  copy.id = "c" + (++ckt.nextId);
+  copy.x = nx;
+  copy.y = ny;
+  copy.tag = tag;
+  ckt.comps.push(copy);
+  ckt.selectedCompId = copy.id;
+  sfxClick();
+  renderCircuitTab();
+  toast("📋 Đã nhân bản " + def.name + " (" + tag + ")");
+}
+
 function loadCktPreset(id){
+  if(id === "blank"){ cktCreateNew("empty"); return; }
   const pre = CKT_PRESETS.find(x => x.id === id) || CKT_PRESETS[0];
   cktPushUndo();
+  ckt.studioMode = "sample";
   ckt.activePreset = pre.id;
   ckt.comps = JSON.parse(JSON.stringify(pre.comps));
   ckt.wires = JSON.parse(JSON.stringify(pre.wires));
@@ -10428,17 +10995,20 @@ function initCktGestures(){
 function cktClearAll(){
   cktPushUndo();
   ckt.running = false;
-  ckt.activePreset = "blank";
-  ckt.cols = 25; ckt.rows = 17;
-  ckt.comps = [{ id:"b" + (++ckt.nextId), type:"src_3p", x:2, y:1, tag:"3P~380V" }];
+  ckt.studioMode = "new";
+  ckt.activePreset = "";
+  ckt.comps = [];
   ckt.wires = [];
   ckt.selectedCompId = null;
   ckt.selectedWireIdx = -1;
   ckt.wireStart = null;
+  ckt.tool = "place";
+  ckt.activeCat = "src";
+  ckt.placeType = "src_3p";
   cktResetSimRuntime();
   sfxClick();
   renderCircuitTab();
-  toast("Đã xóa trắng bảng vẽ (giữ lại nguồn 3P+N+PE)");
+  toast("🧹 Đã xóa trắng hoàn toàn (0 khí cụ) — Chọn khí cụ và chạm lưới để vẽ mới!");
 }
 
 function cktSaveLocal(){
@@ -10858,6 +11428,7 @@ function onCktPinOrCornerClick(gx, gy, ev){
     ckt.wireStart = { x:gx, y:gy };
     sfxClick();
     renderCktSvg();
+    renderCktStatusAndVom();
     document.getElementById("cktStMain").textContent = `Đã chọn điểm đầu (${gx},${gy}) — Chạm cọc đích (hoặc góc bẻ) để nối dây!`;
   } else {
     const s = ckt.wireStart;
@@ -11298,6 +11869,15 @@ function renderCktSvg(){
     ? `<circle cx="${ckt.wireStart.x*G}" cy="${ckt.wireStart.y*G}" r="9" fill="rgba(250,204,21,0.35)" stroke="#eab308" stroke-width="2.5"/>`
     : "";
 
+  const emptyGuideSvg = (!ckt.comps.length && !ckt.wires.length) ? `
+    <g pointer-events="none">
+      <rect x="${W/2-235}" y="${H/2-58}" width="470" height="116" rx="14" fill="rgba(248,250,252,0.92)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="${W/2}" y="${H/2-22}" text-anchor="middle" font-size="17" font-weight="900" fill="#0369a1">✨ BẢNG VẼ MẠCH MỚI (TRỐNG)</text>
+      <text x="${W/2}" y="${H/2+4}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#334155">1. Chọn khí cụ ở thanh phía trên (Nguồn, CB, Contactor, Motor...)</text>
+      <text x="${W/2}" y="${H/2+26}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#334155">2. Chạm trực tiếp vào điểm lưới bất kỳ để đặt · 3. Bấm 〰️ Dây để nối chân</text>
+    </g>
+  ` : "";
+
   const dispW = Math.round(vbW * ckt.zoom);
   const dispH = Math.round(vbH * ckt.zoom);
 
@@ -11306,6 +11886,7 @@ function renderCktSvg(){
       ${sheetFrameSvg}
       ${gridDots}
       ${dividerSvg}
+      ${emptyGuideSvg}
       ${gridClickLayer}
       ${wiresSvg}
       ${juncSvg}
@@ -11390,7 +11971,7 @@ function renderCktInspector(){
       <button class="ckt-nudge-btn" onclick="cktMoveSel(0,-1)" title="Lên trên">⬆</button>
       <button class="ckt-nudge-btn" onclick="cktMoveSel(0,1)" title="Xuống dưới">⬇</button>
       <button class="ckt-nudge-btn" onclick="cktMoveSel(1,0)" title="Sang phải">➡</button>
-      <button class="ac-close-btn" style="margin-left:4px;" onclick="cktDeleteSelected()">🗑️ Xóa</button>
+      <button class="ckt-vbtn" style="margin-left:4px;" onclick="cktDuplicateSelected()" title="Nhân bản khí cụ này">📋 Nhân bản</button><button class="ac-close-btn" style="margin-left:4px;" onclick="cktDeleteSelected()">🗑️ Xóa</button>
     </div>
   `;
 }
@@ -11466,6 +12047,8 @@ function renderCktStatusAndVom(){
     if(stSub) stSub.textContent = pre ? pre.desc : "Đặt cùng tên nhãn (vd KM1, T1, OL1) để liên kết cuộn hút với các tiếp điểm!";
   }
 
+  const cwBtn = document.getElementById("cktCancelWireBtn");
+  if(cwBtn) cwBtn.classList.toggle("hidden", !(ckt.tool === "wire" && ckt.wireStart && !ckt.running));
   const statBadge = document.getElementById("cktStatsBadge");
   if(statBadge) statBadge.textContent = `${ckt.comps.length} thiết bị · ${ckt.wires.length} dây`;
 
@@ -11514,14 +12097,24 @@ function renderCircuitTab(){
 
   const badge = document.getElementById("cktModeBadge");
   if(badge){
-    badge.textContent = ckt.running ? "▶ ĐANG MÔ PHỎNG" : `✏️ Sửa · Khổ ${ckt.cols}×${ckt.rows} ô`;
-    badge.style.color = ckt.running ? "#4ade80" : "#38bdf8";
+    if(ckt.running){
+      badge.textContent = "▶ ĐANG MÔ PHỎNG";
+      badge.style.color = "#4ade80";
+    } else if(ckt.studioMode === "new"){
+      badge.textContent = "✨ " + ((ckt.projectName || "").trim() || "Mạch mới") + ` · ${ckt.cols}×${ckt.rows}`;
+      badge.style.color = "#fde047";
+    } else {
+      badge.textContent = `📚 Mạch mẫu · ${ckt.cols}×${ckt.rows} ô`;
+      badge.style.color = "#38bdf8";
+    }
   }
 
-  document.getElementById("cktPresetsBar").innerHTML = CKT_PRESETS.map(p => `
+  const samplePresets = CKT_PRESETS.filter(p => p.id !== "blank");
+  document.getElementById("cktPresetsBar").innerHTML = samplePresets.map(p => `
     <button class="ckt-pre-btn ${ckt.activePreset===p.id?'active':''}" onclick="loadCktPreset('${p.id}')">${p.label}</button>
   `).join("");
 
+  renderCktNewBar();
   renderCktSheetPanel();
   renderCktPalette();
   renderCktInspector();
@@ -11539,93 +12132,987 @@ function renderCircuitTab(){
   }
 }
 
-function openCktAutoCards(){
-  autoCard.source = "circuit";
-  autoCard.idx = 0;
+// ==================== AUTO CIRCUIT PRINCIPLE READER & FAULT DIAGNOSTIC ENGINE (v3.5) ====================
+function cktEscHtml(s){
+  return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
 
+function cktCreateSandbox(rawComps, rawWires){
+  const sb = {
+    comps: JSON.parse(JSON.stringify(rawComps || [])),
+    wires: JSON.parse(JSON.stringify(rawWires || [])),
+    coilsOn: {},
+    timers: {},
+    olTripped: {},
+    motors: {},
+    loadsOn: {},
+    shortCircuit: null,
+    lastNets: null
+  };
+
+  function buildNets(){
+    const vMap = new Map();
+    const addV = (x, y) => {
+      const k = x + "," + y;
+      if(!vMap.has(k)) vMap.set(k, { x, y, k });
+      return k;
+    };
+    sb.comps.forEach(c => getCompPins(c).forEach(p => addV(p.x, p.y)));
+    sb.wires.forEach(w => { addV(w.x1, w.y1); addV(w.x2, w.y2); });
+
+    const parent = {};
+    vMap.forEach((_, k) => { parent[k] = k; });
+    const find = (k) => {
+      if(parent[k] === undefined) return k;
+      while(parent[k] !== k){ parent[k] = parent[parent[k]]; k = parent[k]; }
+      return k;
+    };
+    const unite = (a, b) => {
+      const ra = find(a), rb = find(b);
+      if(ra !== rb) parent[ra] = rb;
+    };
+
+    const vArr = Array.from(vMap.values());
+    sb.wires.forEach(w => {
+      const baseK = w.x1 + "," + w.y1;
+      vArr.forEach(v => {
+        if(pointOnOrthoSeg(v.x, v.y, w)) unite(baseK, v.k);
+      });
+    });
+
+    sb.comps.forEach(c => {
+      const pins = getCompPins(c);
+      const t = c.type;
+      if(t === "cb_3p" && c.on !== false){
+        unite(pins[0].key, pins[3].key); unite(pins[1].key, pins[4].key); unite(pins[2].key, pins[5].key);
+      } else if(t === "cb_1p" && c.on !== false){
+        unite(pins[0].key, pins[1].key);
+      } else if(t === "fuse" && !c.blown){
+        unite(pins[0].key, pins[1].key);
+      } else if(t === "ol_3p"){
+        unite(pins[0].key, pins[3].key); unite(pins[1].key, pins[4].key); unite(pins[2].key, pins[5].key);
+      } else if(t === "ol_nc" && !sb.olTripped[c.tag]){
+        unite(pins[0].key, pins[1].key);
+      } else if(t === "ol_no" && !!sb.olTripped[c.tag]){
+        unite(pins[0].key, pins[1].key);
+      } else if(t === "btn_no" && !!c.pressed){
+        unite(pins[0].key, pins[1].key);
+      } else if(t === "btn_nc" && !c.pressed){
+        unite(pins[0].key, pins[1].key);
+      } else if(t === "estop" && !c.pressed){
+        unite(pins[0].key, pins[1].key);
+      } else if(t === "sw_2pos" && !!c.on){
+        unite(pins[0].key, pins[1].key);
+      } else if(t === "ls_no" && !!c.on){
+        unite(pins[0].key, pins[1].key);
+      } else if(t === "ls_nc" && !c.on){
+        unite(pins[0].key, pins[1].key);
+      } else if(t === "km_3p" && !!sb.coilsOn[c.tag]){
+        unite(pins[0].key, pins[3].key); unite(pins[1].key, pins[4].key); unite(pins[2].key, pins[5].key);
+      } else if(t === "aux_no" && !!sb.coilsOn[c.tag]){
+        unite(pins[0].key, pins[1].key);
+      } else if(t === "aux_nc" && !sb.coilsOn[c.tag]){
+        unite(pins[0].key, pins[1].key);
+      } else if(t === "t_no" && sb.timers[c.tag] && sb.timers[c.tag].q){
+        unite(pins[0].key, pins[1].key);
+      } else if(t === "t_nc" && !(sb.timers[c.tag] && sb.timers[c.tag].q)){
+        unite(pins[0].key, pins[1].key);
+      }
+    });
+
+    const netPots = {};
+    vMap.forEach((_, k) => {
+      const r = find(k);
+      if(!netPots[r]) netPots[r] = new Set();
+    });
+    sb.comps.forEach(c => {
+      getCompPins(c).forEach(p => {
+        if(p.src) netPots[find(p.key)].add(p.src);
+      });
+    });
+    return { find, netPots, vMap };
+  }
+
+  function step(dtSec){
+    sb.olTripped = {};
+    sb.comps.forEach(c => {
+      if(c.type === "ol_3p" && c.tripped) sb.olTripped[c.tag] = true;
+    });
+
+    let nets = null;
+    for(let pass=0; pass<6; pass++){
+      nets = buildNets();
+      const sc = checkShortCircuitInNets(nets.netPots);
+      if(sc){
+        sb.shortCircuit = sc;
+        sb.comps.forEach(c => {
+          if(c.type === "cb_3p" || c.type === "cb_1p") c.on = false;
+          if(c.type === "fuse") c.blown = true;
+        });
+        sb.coilsOn = {};
+        nets = buildNets();
+        break;
+      }
+      const nextCoils = {};
+      let changed = false;
+      sb.comps.forEach(c => {
+        if(CKT_LIB[c.type].isCoil){
+          const pins = getCompPins(c);
+          const r0 = nets.find(pins[0].key), r1 = nets.find(pins[1].key);
+          if(r0 !== r1 && hasValidVoltageBetween(nets.netPots[r0], nets.netPots[r1])){
+            nextCoils[c.tag] = true;
+          }
+        }
+      });
+      const allTags = new Set([...Object.keys(sb.coilsOn), ...Object.keys(nextCoils)]);
+      allTags.forEach(t => { if(!!sb.coilsOn[t] !== !!nextCoils[t]) changed = true; });
+      sb.coilsOn = nextCoils;
+      if(!changed) break;
+    }
+
+    if(!sb.shortCircuit){
+      sb.comps.forEach(c => {
+        if(c.type === "timer_ton" || c.type === "timer_tof"){
+          const pt = Math.max(0.5, Number(c.pt) || CKT_LIB[c.type].defPt);
+          if(!sb.timers[c.tag]) sb.timers[c.tag] = { et:0, pt, q:false, armed:false };
+          const tm = sb.timers[c.tag];
+          tm.pt = pt;
+          const inOn = !!sb.coilsOn[c.tag];
+          if(c.type === "timer_ton"){
+            if(inOn){
+              tm.et = Math.min(pt, +(tm.et + dtSec).toFixed(2));
+              tm.q = tm.et >= pt;
+            } else { tm.et = 0; tm.q = false; }
+          } else {
+            if(inOn){ tm.et = 0; tm.q = true; tm.armed = true; }
+            else if(tm.armed){
+              tm.et = Math.min(pt, +(tm.et + dtSec).toFixed(2));
+              if(tm.et >= pt){ tm.q = false; tm.armed = false; } else tm.q = true;
+            } else { tm.q = false; }
+          }
+        }
+      });
+
+      for(let pass=0; pass<4; pass++){
+        nets = buildNets();
+        const sc2 = checkShortCircuitInNets(nets.netPots);
+        if(sc2){ sb.shortCircuit = sc2; sb.coilsOn = {}; break; }
+        const nextCoils = {};
+        sb.comps.forEach(c => {
+          if(CKT_LIB[c.type].isCoil){
+            const pins = getCompPins(c);
+            const r0 = nets.find(pins[0].key), r1 = nets.find(pins[1].key);
+            if(r0 !== r1 && hasValidVoltageBetween(nets.netPots[r0], nets.netPots[r1])) nextCoils[c.tag] = true;
+          }
+        });
+        sb.coilsOn = nextCoils;
+      }
+      nets = buildNets();
+    }
+
+    sb.lastNets = nets;
+    sb.loadsOn = {};
+    sb.comps.forEach(c => {
+      if(CKT_LIB[c.type].isLoad){
+        const pins = getCompPins(c);
+        const r0 = nets.find(pins[0].key), r1 = nets.find(pins[1].key);
+        sb.loadsOn[c.id] = (r0 !== r1) && hasValidVoltageBetween(nets.netPots[r0], nets.netPots[r1]);
+      }
+    });
+
+    sb.motors = {};
+    sb.comps.forEach(c => {
+      if(!CKT_LIB[c.type].isMotor) return;
+      const pins = getCompPins(c);
+      let dir = 0, mode = "DỪNG", phaseLoss = false;
+      if(c.type === "motor_3p"){
+        const pU = getSinglePhase(nets.netPots[nets.find(pins[0].key)]);
+        const pV = getSinglePhase(nets.netPots[nets.find(pins[1].key)]);
+        const pW = getSinglePhase(nets.netPots[nets.find(pins[2].key)]);
+        const seq = [pU, pV, pW].filter(Boolean);
+        const uniq = new Set(seq);
+        if(seq.length === 3 && uniq.size === 3){
+          const key = pU + pV + pW;
+          const isCW = (key === "L1L2L3" || key === "L2L3L1" || key === "L3L1L2");
+          dir = isCW ? 1 : -1; mode = isCW ? "THUẬN" : "NGHỊCH";
+        } else if(seq.length >= 1){
+          mode = "MẤT PHA!"; phaseLoss = true;
+        }
+      } else if(c.type === "motor_yd"){
+        const pU1 = getSinglePhase(nets.netPots[nets.find(pins[0].key)]);
+        const pV1 = getSinglePhase(nets.netPots[nets.find(pins[1].key)]);
+        const pW1 = getSinglePhase(nets.netPots[nets.find(pins[2].key)]);
+        const rU2 = nets.find(pins[3].key), rV2 = nets.find(pins[4].key), rW2 = nets.find(pins[5].key);
+        const pU2 = getSinglePhase(nets.netPots[rU2]);
+        const pV2 = getSinglePhase(nets.netPots[rV2]);
+        const pW2 = getSinglePhase(nets.netPots[rW2]);
+        const topOk = pU1 && pV1 && pW1 && (new Set([pU1,pV1,pW1]).size === 3);
+        const key = (pU1||"") + (pV1||"") + (pW1||"");
+        const isCW = (key === "L1L2L3" || key === "L2L3L1" || key === "L3L1L2");
+        if(topOk && rU2 === rV2 && rV2 === rW2 && !pU2){
+          dir = isCW ? 1 : -1; mode = "SAO (Y)";
+        } else if(topOk && pU2 && pV2 && pW2 && (new Set([pU2,pV2,pW2]).size === 3) && pU2 !== pU1 && pV2 !== pV1 && pW2 !== pW1){
+          dir = isCW ? 1 : -1; mode = "TAM GIÁC (Δ)";
+        } else if(pU1 || pV1 || pW1){
+          mode = "CHỜ K2/K3";
+        }
+      }
+      sb.motors[c.id] = { id:c.id, tag:c.tag, type:c.type, dir, mode, phaseLoss };
+    });
+  }
+
+  function resetToStandby(){
+    sb.coilsOn = {};
+    sb.timers = {};
+    sb.olTripped = {};
+    sb.shortCircuit = null;
+    sb.comps.forEach(c => {
+      if(c.type === "cb_3p" || c.type === "cb_1p") c.on = true;
+      if(c.type === "fuse") c.blown = false;
+      if(c.type === "ol_3p") c.tripped = false;
+      if(c.type === "btn_no" || c.type === "btn_nc" || c.type === "estop") c.pressed = false;
+      if(c.type === "sw_2pos" || c.type === "ls_no" || c.type === "ls_nc") c.on = false;
+    });
+    step(0);
+  }
+
+  function snapshot(){
+    const coils = Object.keys(sb.coilsOn).filter(k => sb.coilsOn[k]).sort();
+    const motors = Object.values(sb.motors).map(m => ({ ...m }));
+    const loads = sb.comps.filter(c => CKT_LIB[c.type].isLoad && sb.loadsOn[c.id]).map(c => ({ id:c.id, tag:c.tag, type:c.type }));
+    const timersQ = Object.keys(sb.timers).filter(k => sb.timers[k] && sb.timers[k].q).sort();
+    const sig = [
+      sb.shortCircuit ? "SC" : "OK",
+      coils.join(","),
+      motors.map(m => m.tag + ":" + m.mode).join(","),
+      loads.map(l => l.tag).join(",")
+    ].join("|");
+    return { shortCircuit: sb.shortCircuit, coils, motors, loads, timersQ, sig };
+  }
+
+  return { sb, step, resetToStandby, snapshot };
+}
+
+function fmtSnapSummary(sn){
+  const parts = [];
+  if(sn.shortCircuit) return `<b style="color:#dc2626;">${cktEscHtml(sn.shortCircuit)}</b>`;
+  if(sn.coils.length) parts.push(`Cuộn hút đóng: ${sn.coils.map(t => `<code>${cktEscHtml(t)}</code>`).join(", ")}`);
+  const activeM = sn.motors.filter(m => m.mode !== "DỪNG");
+  if(activeM.length){
+    parts.push(activeM.map(m => `Động cơ <code>${cktEscHtml(m.tag)}</code> chạy <b>${m.mode}</b>`).join("; "));
+  }
+  if(sn.loads.length){
+    parts.push(sn.loads.map(l => `${l.type==="buzzer"?"Còi":"Đèn"} <code>${cktEscHtml(l.tag)}</code> bật`).join(", "));
+  }
+  return parts.length ? parts.join(" → ") : "Toàn bộ cuộn hút và tải đang ở trạng thái <b>DỪNG</b>";
+}
+
+function analyzeCircuitAuto(){
+  const comps = ckt.comps || [];
+  const wires = ckt.wires || [];
+  const byType = (t) => comps.filter(c => c.type === t);
+  const byTypes = (arr) => comps.filter(c => arr.includes(c.type));
+
+  const sources = byTypes(["src_3p","src_1p","src_24v","node_l","node_n"]);
+  const cbs = byTypes(["cb_3p","cb_1p","fuse"]);
+  const ols = byType("ol_3p");
+  const olContacts = byTypes(["ol_nc","ol_no"]);
+  const startBtns = byType("btn_no");
+  const stopBtns = byType("btn_nc");
+  const estops = byType("estop");
+  const sws = byType("sw_2pos");
+  const lss = byTypes(["ls_no","ls_nc"]);
+  const coils = comps.filter(c => CKT_LIB[c.type].isCoil);
+  const timers = comps.filter(c => CKT_LIB[c.type].isTimer);
+  const motors = comps.filter(c => CKT_LIB[c.type].isMotor);
+  const loads = comps.filter(c => CKT_LIB[c.type].isLoad);
+  const auxNo = byType("aux_no");
+  const auxNc = byType("aux_nc");
+
+  const has3P = comps.some(c => c.type === "src_3p");
+  const has24V = comps.some(c => c.type === "src_24v");
+  const has1P = comps.some(c => c.type === "src_1p" || c.type === "node_l" || has3P);
+  const ctrlVolt = has24V && !has1P ? "24VDC" : (has24V && has1P ? "220VAC / 24VDC" : (has1P ? "220VAC" : "Chưa có nguồn"));
+  const ctrlScale = ctrlVolt === "24VDC" ? "V⎓ (DC)" : "V~ (AC)";
+  const ctrlValTxt = ctrlVolt === "24VDC" ? "24VDC" : "220VAC";
+  const ctrlRefPin = ctrlVolt === "24VDC" ? "0V (−)" : "dây nguội N";
+
+  if(!comps.length){
+    return {
+      empty: true,
+      circuitType: "Bảng vẽ đang trống (0 khí cụ)",
+      ctrlVolt, has3P,
+      principles: [],
+      audits: [{ lvl:"warn", txt:"Chưa có khí cụ nào trên bảng vẽ. Hãy chọn thiết bị (Nguồn, CB, Contactor, Motor...) và nối dây rồi bấm lại nút này!" }],
+      faults: []
+    };
+  }
+
+  const sim = cktCreateSandbox(comps, wires);
+  const principles = [];
+  const audits = [];
+  const runtimeIssues = [];
+
+  // 1. Check Orphan Linked Contacts
+  const validCoilTags = new Set(coils.map(c => c.tag));
+  const validOlTags = new Set(ols.map(c => c.tag));
+  comps.forEach(c => {
+    const d = CKT_LIB[c.type];
+    if(!d.linkTag) return;
+    if(c.type === "ol_nc" || c.type === "ol_no"){
+      if(!validOlTags.has(c.tag)){
+        audits.push({ lvl:"err", txt:`Tiếp điểm <code>${cktEscHtml(c.tag)}</code> (${d.name}) <b>không khớp nhãn</b> với Rơ-le nhiệt 3P nào trên mạch (hiện có: ${ols.map(x=>`<code>${cktEscHtml(x.tag)}</code>`).join(", ")||"không có"}).` });
+      }
+    } else if(c.type === "t_no" || c.type === "t_nc"){
+      if(!timers.some(t => t.tag === c.tag)){
+        audits.push({ lvl:"err", txt:`Tiếp điểm Timer <code>${cktEscHtml(c.tag)}</code> (${d.name}) <b>chưa có cuộn Timer cùng nhãn</b> — cần đặt trùng nhãn (vd <code>T1</code>) mới tác động được.` });
+      }
+    } else {
+      if(!validCoilTags.has(c.tag)){
+        audits.push({ lvl:"err", txt:`Tiếp điểm <code>${cktEscHtml(c.tag)}</code> (${d.name}) <b>chưa khớp nhãn cuộn hút</b> nào (hiện có: ${coils.map(x=>`<code>${cktEscHtml(x.tag)}</code>`).join(", ")||"không có"}).` });
+      }
+    }
+  });
+
+  // 2. Check Basic Protection Equipment
+  if(!sources.length){
+    audits.push({ lvl:"err", txt:"Mạch <b>chưa đặt bộ Nguồn</b> (3P+N+PE, 1P 220V hoặc 24VDC) nên không thể có điện áp khi mô phỏng." });
+  }
+  if(!cbs.length){
+    audits.push({ lvl:"warn", txt:"Chưa có <b>Aptomat (CB) hoặc Cầu chì</b> bảo vệ ngắn mạch đầu nguồn." });
+  }
+  if(motors.length && !ols.length){
+    audits.push({ lvl:"warn", txt:"Có động cơ 3 pha nhưng chưa lắp <b>Rơ-le nhiệt 3P (OL)</b> bảo vệ quá tải." });
+  }
+  if(ols.length && !olContacts.some(x => x.type === "ol_nc")){
+    audits.push({ lvl:"warn", txt:`Đã lắp Rơ-le nhiệt <code>${ols.map(x=>cktEscHtml(x.tag)).join(", ")}</code> nhưng <b>chưa đưa tiếp điểm NC (95-96)</b> vào mạch điều khiển để tự ngắt cuộn hút khi quá tải.` });
+  }
+
+  // 3. Stage 1: Power-on / Standby
+  sim.resetToStandby();
+  const snapStandby = sim.snapshot();
+  if(snapStandby.shortCircuit){
+    principles.push({
+      lvl:"err", badge:"Bước 1 · NGẮN MẠCH",
+      title:"Đóng nguồn đầu vào → Xảy ra NGẮN MẠCH ngay lập tức!",
+      body:`Ngay khi đóng ${cbs.map(x=>`<code>${cktEscHtml(x.tag)}</code>`).join(", ") || "nguồn"}, hệ thống phát hiện: ${fmtSnapSummary(snapStandby)}. Kiểm tra lại dây nguồn <code>L1/L2/L3/N</code> hoặc tiếp điểm thường đóng đấu chập trực tiếp hai cực nguồn.`
+    });
+    runtimeIssues.push({ kind:"short_standby", msg:snapStandby.shortCircuit });
+    audits.push({ lvl:"err", txt:`<b>Ngắn mạch ngay khi đóng CB:</b> ${cktEscHtml(snapStandby.shortCircuit)}` });
+  } else {
+    const cbNames = cbs.length ? cbs.map(x => `<code>${cktEscHtml(x.tag)}</code>`).join(", ") : "nguồn cấp";
+    principles.push({
+      lvl:"ok", badge:"Bước 1 · Cấp nguồn",
+      title:"Đóng nguồn & Trạng thái chờ (Standby)",
+      body:`Đóng ${cbNames} cấp nguồn ${has3P?"động lực 3 pha 380V và ":""}mạch điều khiển <b>${ctrlVolt}</b>. Trạng thái ban đầu: ${fmtSnapSummary(snapStandby)}.`
+    });
+  }
+
+  // 4. Stage 2: Test each Start button (btn_no) & Selector Switch (sw_2pos)
+  const observedMotorDirs = {};
+  let anyLatchDetected = false;
+  let anyNonLatchStart = false;
+  let anyTimedTransition = false;
+  let interlockGoodCount = 0;
+  let interlockFailPairs = [];
+  let deadTriggerTags = [];
+  let phaseLossMotors = new Set();
+  let olStopVerified = false;
+  let olFaultLampTags = [];
+  let stopWorksTags = [];
+
+  const recordMotorModes = (sn) => {
+    sn.motors.forEach(m => {
+      if(m.mode !== "DỪNG"){
+        if(!observedMotorDirs[m.tag]) observedMotorDirs[m.tag] = new Set();
+        observedMotorDirs[m.tag].add(m.mode);
+      }
+      if(m.phaseLoss) phaseLossMotors.add(m.tag);
+    });
+  };
+  recordMotorModes(snapStandby);
+
+  const maxTimerPt = timers.reduce((mx, t) => Math.max(mx, Number(t.pt) || CKT_LIB[t.type].defPt || 5), 0);
+
+  if(!snapStandby.shortCircuit){
+    const triggers = [...startBtns.map(c => ({ c, kind:"btn" })), ...sws.map(c => ({ c, kind:"sw" }))];
+
+    triggers.forEach((tr, tIdx) => {
+      sim.resetToStandby();
+      const sbComp = sim.sb.comps.find(x => x.id === tr.c.id);
+      if(!sbComp) return;
+
+      if(tr.kind === "btn") sbComp.pressed = true;
+      else sbComp.on = true;
+      sim.step(0);
+      const snPress = sim.snapshot();
+      recordMotorModes(snPress);
+
+      if(snPress.shortCircuit){
+        principles.push({
+          lvl:"err", badge:`Thao tác ${cktEscHtml(tr.c.tag)} · LỖI`,
+          title:`${tr.kind==="btn"?"Bấm nút":"Bật công tắc"} ${cktEscHtml(tr.c.tag)} → NGẮN MẠCH!`,
+          body:`Khi tác động <code>${cktEscHtml(tr.c.tag)}</code>, mạch xảy ra: ${fmtSnapSummary(snPress)}.`
+        });
+        runtimeIssues.push({ kind:"short_trigger", tag:tr.c.tag, msg:snPress.shortCircuit });
+        audits.push({ lvl:"err", txt:`Tác động <code>${cktEscHtml(tr.c.tag)}</code> gây <b>${cktEscHtml(snPress.shortCircuit)}</b>.` });
+        return;
+      }
+
+      if(snPress.sig === snapStandby.sig){
+        deadTriggerTags.push(tr.c.tag);
+        principles.push({
+          lvl:"warn", badge:`Thao tác ${cktEscHtml(tr.c.tag)}`,
+          title:`${tr.kind==="btn"?"Bấm nút":"Bật công tắc"} ${cktEscHtml(tr.c.tag)} → Không có thiết bị nào tác động`,
+          body:`Khi đóng <code>${cktEscHtml(tr.c.tag)}</code>, không thấy cuộn hút, đèn hay động cơ nào thay đổi trạng thái. Kiểm tra lại dây nối vào/ra <code>${cktEscHtml(tr.c.tag)}</code>, dây nguội <code>${ctrlRefPin}</code> hoặc điều kiện liên động phía trước (như công tắc gạt/hành trình cần bật trước).`
+        });
+        return;
+      }
+
+      let descLines = [];
+      descLines.push(`• <b>Ngay khi ${tr.kind==="btn"?"bấm":"gạt ON"} <code>${cktEscHtml(tr.c.tag)}</code>:</b> ${fmtSnapSummary(snPress)}.`);
+
+      let snAfter = snPress;
+      if(tr.kind === "btn"){
+        sbComp.pressed = false;
+        sim.step(0);
+        snAfter = sim.snapshot();
+        recordMotorModes(snAfter);
+        if(snAfter.coils.length > 0 && snAfter.sig === snPress.sig){
+          anyLatchDetected = true;
+          const holdingAux = auxNo.filter(a => snAfter.coils.includes(a.tag)).map(a => `<code>${cktEscHtml(a.tag)} (13-14)</code>`);
+          descLines.push(`• <b>Khi thả tay khỏi <code>${cktEscHtml(tr.c.tag)}</code>:</b> Mạch <b>tự giữ (duy trì chạy)</b> nhờ tiếp điểm phụ thường mở ${holdingAux.length ? holdingAux.join(", ") : "tự giữ"} mắc song song.`);
+        } else if(snAfter.coils.length === 0 && snPress.coils.length > 0){
+          anyNonLatchStart = true;
+          descLines.push(`• <b>Khi thả tay khỏi <code>${cktEscHtml(tr.c.tag)}</code>:</b> Mạch <b>ngắt ngay (chạy nhấp / JOG)</b> vì không có nhánh tiếp điểm tự giữ <code>NO 13-14</code>.`);
+        } else if(snAfter.sig !== snPress.sig){
+          descLines.push(`• <b>Khi thả tay:</b> ${fmtSnapSummary(snAfter)}.`);
+        }
+      }
+
+      let snSettled = snAfter;
+      if(timers.length && (snAfter.coils.length || Object.values(sim.sb.timers).some(tm => tm && tm.armed))){
+        const maxSimT = Math.min(60, maxTimerPt + 1.5);
+        let prevSig = snAfter.sig;
+        let tNow = 0;
+        const dt = 0.25;
+        while(tNow < maxSimT){
+          tNow = +(tNow + dt).toFixed(2);
+          sim.step(dt);
+          const snT = sim.snapshot();
+          recordMotorModes(snT);
+          if(snT.shortCircuit){
+            descLines.push(`• <b style="color:#dc2626;">Tại mốc ${tNow.toFixed(1)}s (sau khi Timer chuyển trạng thái):</b> ${fmtSnapSummary(snT)}.`);
+            runtimeIssues.push({ kind:"short_timer", tag:tr.c.tag, msg:snT.shortCircuit });
+            audits.push({ lvl:"err", txt:`Sau ${tNow.toFixed(1)}s khi Timer tác động xảy ra <b>${cktEscHtml(snT.shortCircuit)}</b>.` });
+            snSettled = snT;
+            break;
+          }
+          if(snT.sig !== prevSig){
+            anyTimedTransition = true;
+            const firedTimers = snT.timersQ.filter(q => !snSettled.timersQ.includes(q));
+            const tTagTxt = firedTimers.length ? `Timer ${firedTimers.map(x=>`<code>${cktEscHtml(x)}</code>`).join(", ")} đủ thời gian` : "chuyển trạng thái theo thời gian";
+            descLines.push(`• <b>Sau ${tNow.toFixed(1)} giây (${tTagTxt}):</b> ${fmtSnapSummary(snT)}.`);
+            prevSig = snT.sig;
+            snSettled = snT;
+          }
+        }
+      }
+
+      if(!snSettled.shortCircuit && snSettled.coils.length && startBtns.length >= 2 && tr.kind === "btn"){
+        startBtns.forEach(other => {
+          if(other.id === tr.c.id) return;
+          const simIL = cktCreateSandbox(comps, wires);
+          simIL.resetToStandby();
+          const b1 = simIL.sb.comps.find(x => x.id === tr.c.id);
+          const b2 = simIL.sb.comps.find(x => x.id === other.id);
+          b1.pressed = true; simIL.step(0);
+          b1.pressed = false; simIL.step(0);
+          const beforeIL = simIL.snapshot();
+          if(beforeIL.coils.length){
+            b2.pressed = true; simIL.step(0);
+            const afterIL = simIL.snapshot();
+            if(afterIL.shortCircuit){
+              interlockFailPairs.push(`${tr.c.tag} + ${other.tag}`);
+              descLines.push(`• <b style="color:#dc2626;">⚠️ Kiểm tra khóa chéo với <code>${cktEscHtml(other.tag)}</code>:</b> Bấm đồng thời gây <b>NGẮN MẠCH</b>! Cần lắp tiếp điểm <code>NC (21-22)</code> khóa chéo nhau.`);
+            } else if(afterIL.sig === beforeIL.sig){
+              interlockGoodCount++;
+              descLines.push(`• <b>Khóa chéo an toàn với <code>${cktEscHtml(other.tag)}</code>:</b> Đang chạy mà bấm <code>${cktEscHtml(other.tag)}</code> bị chặn hoàn toàn, phải bấm Dừng trước.`);
+            }
+          }
+        });
+      }
+
+      if(!snSettled.shortCircuit && snSettled.coils.length){
+        const stoppers = [...stopBtns, ...estops];
+        stoppers.forEach(stp => {
+          const simStp = cktCreateSandbox(comps, wires);
+          simStp.resetToStandby();
+          const trg = simStp.sb.comps.find(x => x.id === tr.c.id);
+          const stpC = simStp.sb.comps.find(x => x.id === stp.id);
+          if(tr.kind === "btn"){ trg.pressed = true; simStp.step(0); trg.pressed = false; simStp.step(0); }
+          else { trg.on = true; simStp.step(0); }
+          const bef = simStp.snapshot();
+          if(!bef.coils.length) return;
+          stpC.pressed = true; simStp.step(0);
+          const aft = simStp.snapshot();
+          if(aft.coils.length < bef.coils.length){
+            if(!stopWorksTags.includes(stp.tag)) stopWorksTags.push(stp.tag);
+          }
+        });
+
+        if(ols.length && !olStopVerified){
+          const simOl = cktCreateSandbox(comps, wires);
+          simOl.resetToStandby();
+          const trg = simOl.sb.comps.find(x => x.id === tr.c.id);
+          if(tr.kind === "btn"){ trg.pressed = true; simOl.step(0); trg.pressed = false; simOl.step(0); }
+          else { trg.on = true; simOl.step(0); }
+          const bef = simOl.snapshot();
+          if(bef.coils.length){
+            simOl.sb.comps.forEach(x => { if(x.type === "ol_3p") x.tripped = true; });
+            simOl.step(0);
+            const aft = simOl.snapshot();
+            if(aft.coils.length < bef.coils.length){
+              olStopVerified = true;
+              aft.loads.forEach(l => {
+                if(!bef.loads.some(bl => bl.id === l.id) && !olFaultLampTags.includes(l.tag)) olFaultLampTags.push(l.tag);
+              });
+            }
+          }
+        }
+      }
+
+      if(tr.kind === "sw" && !snSettled.shortCircuit){
+        sbComp.on = false;
+        sim.step(0);
+        const snOff = sim.snapshot();
+        if(timers.some(t => t.type === "timer_tof") && snOff.coils.length){
+          descLines.push(`• <b>Khi gạt OFF <code>${cktEscHtml(tr.c.tag)}</code>:</b> Timer trễ ngắt (TOF) vẫn giữ tải thêm một khoảng thời gian rồi mới ngắt hẳn.`);
+        } else {
+          descLines.push(`• <b>Khi gạt OFF <code>${cktEscHtml(tr.c.tag)}</code>:</b> ${fmtSnapSummary(snOff)}.`);
+        }
+      }
+
+      principles.push({
+        lvl: snSettled.shortCircuit ? "err" : "ok",
+        badge:`Bước ${tIdx + 2} · ${tr.kind==="btn"?"Nhấn":"Bật"} ${cktEscHtml(tr.c.tag)}`,
+        title:`Quy trình khi tác động ${tr.kind==="btn"?"nút":"công tắc"} ${cktEscHtml(tr.c.tag)}`,
+        body:descLines.join("<br>")
+      });
+    });
+
+    if(lss.length){
+      principles.push({
+        lvl:"ok", badge:"Liên động hành trình",
+        title:`Tác động Công tắc hành trình (${lss.map(x=>cktEscHtml(x.tag)).join(", ")})`,
+        body:`Mạch sử dụng ${lss.map(x => `<code>${cktEscHtml(x.tag)}</code> (${CKT_LIB[x.type].name})`).join(", ")} để giới hạn vị trí cơ khí hoặc tự động ngắt/chuyển bước khi cơ cấu chạm cuối hành trình.`
+      });
+    }
+
+    if(stopBtns.length || estops.length || ols.length){
+      const stopParts = [];
+      if(stopWorksTags.length){
+        stopParts.push(`• <b>Dừng bình thường / Khẩn cấp:</b> Nhấn ${stopWorksTags.map(t=>`<code>${cktEscHtml(t)}</code>`).join(" hoặc ")} sẽ hở mạch điều khiển → cắt cuộn hút và dừng toàn bộ động cơ.`);
+      } else if(stopBtns.length || estops.length){
+        stopParts.push(`• <b>Nút dừng (${[...stopBtns,...estops].map(x=>`<code>${cktEscHtml(x.tag)}</code>`).join(", ")}):</b> Có đặt trên sơ đồ nhưng chưa thấy cắt được cuộn hút khi chạy thử — kiểm tra lại nối tiếp trên nhánh cấp nguồn chung.`);
+      }
+      if(ols.length){
+        if(olStopVerified){
+          stopParts.push(`• <b>Bảo vệ quá tải (<code>${ols.map(x=>cktEscHtml(x.tag)).join(", ")}</code>):</b> Khi động cơ quá dòng, tiếp điểm <code>95-96</code> mở ra cắt mạch điều khiển${olFaultLampTags.length ? `, đồng thời <code>97-98</code> đóng bật ${olFaultLampTags.map(t=>`<code>${cktEscHtml(t)}</code>`).join(", ")} báo lỗi` : ""}.`);
+        } else {
+          stopParts.push(`• <b>Rơ-le nhiệt (<code>${ols.map(x=>cktEscHtml(x.tag)).join(", ")}</code>):</b> Chưa tự ngắt được cuộn hút khi thử nhảy quá tải — kiểm tra lại đấu nối tiếp điểm <code>95-96</code>.`);
+        }
+      }
+      principles.push({
+        lvl: (ols.length && !olStopVerified) ? "warn" : "ok",
+        badge:"Dừng & Bảo vệ",
+        title:"Cơ chế Dừng máy & Bảo vệ quá tải",
+        body:stopParts.join("<br>")
+      });
+    }
+  }
+
+  let circuitType = "Mạch điều khiển điện công nghiệp";
+  const allModesFlat = new Set();
+  Object.values(observedMotorDirs).forEach(s => s.forEach(m => allModesFlat.add(m)));
+  const isStarDelta = comps.some(c => c.type === "motor_yd") || (allModesFlat.has("SAO (Y)") && allModesFlat.has("TAM GIÁC (Δ)"));
+  const isReversing = Object.values(observedMotorDirs).some(s => s.has("THUẬN") && s.has("NGHỊCH"));
+  const isSequential = motors.length >= 2 && (anyTimedTransition || timers.length > 0);
+
+  if(isStarDelta){
+    circuitType = "Khởi động Sao – Tam Giác (Y/Δ) tự động bằng Timer";
+  } else if(isReversing){
+    circuitType = "Đảo chiều quay Động cơ 3 Pha" + (interlockGoodCount > 0 ? " (Có khóa chéo điện)" : "");
+  } else if(isSequential){
+    circuitType = `Khởi động tuần tự ${motors.length} Động cơ kết hợp Timer`;
+  } else if(motors.length === 1){
+    circuitType = "Khởi động trực tiếp 1 chiều (DOL)" + (anyLatchDetected ? " có tự giữ" : (anyNonLatchStart ? " kiểu chạy nhấp (JOG)" : ""));
+  } else if(motors.length >= 2){
+    circuitType = `Điều khiển ${motors.length} Động cơ 3 Pha kết hợp`;
+  } else if(coils.length || loads.length){
+    circuitType = "Mạch điều khiển Rơ-le / Timer / Đèn báo";
+  }
+
+  if(phaseLossMotors.size){
+    audits.push({ lvl:"err", txt:`Động cơ <code>${Array.from(phaseLossMotors).map(cktEscHtml).join(", ")}</code> bị <b>MẤT PHA</b> khi chạy thử! Kiểm tra đủ 3 dây <code>U–V–W</code> đi qua CB, Contactor 3P và Rơ-le nhiệt.` });
+  }
+  if(interlockFailPairs.length){
+    audits.push({ lvl:"err", txt:`<b>Thiếu khóa chéo điện:</b> Bấm đồng thời <code>${interlockFailPairs.join(", ")}</code> gây ngắn mạch 380V! Bắt buộc mắc nối tiếp tiếp điểm phụ <code>NC (21-22)</code> khóa chéo giữa 2 cuộn hút.` });
+  }
+  if(deadTriggerTags.length){
+    audits.push({ lvl:"warn", txt:`Nút/công tắc <code>${deadTriggerTags.map(cktEscHtml).join(", ")}</code> khi bấm thử <b>chưa kích được cuộn hút hay tải nào</b> — kiểm tra lại dây nối, nhãn tiếp điểm hoặc nguồn nuôi cuộn hút.` });
+  }
+  if(coils.length >= 2 && !auxNc.length && (isReversing || isStarDelta)){
+    audits.push({ lvl:"warn", txt:"Mạch có đảo chiều hoặc Sao–Tam Giác nhưng chưa thấy tiếp điểm phụ <code>NC (21-22)</code> khóa chéo bảo vệ ngắn mạch." });
+  }
+  if(!audits.length){
+    audits.push({ lvl:"ok", txt:"Không phát hiện lỗi ngắn mạch, mất pha hay lệch nhãn! Toàn bộ liên kết khí cụ hoạt động ổn định trong bài test tự động." });
+  }
+
+  // ==================== DYNAMIC FAULT & TROUBLESHOOTING CATALOG ====================
+  const faults = [];
+  const cbTags = cbs.map(x => `<code>${cktEscHtml(x.tag)}</code>`).join(", ") || "<code>CB nguồn</code>";
+  const coilTags = coils.map(x => `<code>${cktEscHtml(x.tag)}</code>`).join(", ") || "<code>KM1</code>";
+  const startTags = startBtns.map(x => `<code>${cktEscHtml(x.tag)}</code>`).join(", ") || sws.map(x => `<code>${cktEscHtml(x.tag)}</code>`).join(", ") || "<code>nút chạy</code>";
+  const stopChainTags = [...estops, ...stopBtns, ...olContacts.filter(x=>x.type==="ol_nc")]
+    .map(x => `<code>${cktEscHtml(x.tag)}${x.type==="ol_nc"?" (95-96)":""}</code>`).join(" → ");
+  const motorTags = motors.map(x => `<code>${cktEscHtml(x.tag)}</code>`).join(", ");
+  const olTags = ols.map(x => `<code>${cktEscHtml(x.tag)}</code>`).join(", ");
+
+  if(runtimeIssues.length || phaseLossMotors.size){
+    faults.push({
+      sev:"high", sevLbl:"🔴 Lỗi đang có ngay trên bản vẽ",
+      title:"Phát hiện sự cố ngay khi chạy thử bản vẽ hiện tại",
+      causes:[
+        ...runtimeIssues.map(x => cktEscHtml(x.msg)),
+        ...(phaseLossMotors.size ? [`Động cơ <code>${Array.from(phaseLossMotors).map(cktEscHtml).join(", ")}</code> chỉ nhận được 1 hoặc 2 pha (thiếu dây pha <code>U/V/W</code>).`] : [])
+      ],
+      checks:[
+        "Kiểm tra lại các điểm giao dây chữ T và đảm bảo không nối chập 2 pha <code>L1–L2–L3</code> hoặc <code>L1–N</code> với nhau.",
+        "Đảm bảo các tiếp điểm <code>NC (21-22)</code> khóa chéo đã đặt đúng nhãn cuộn hút đối diện.",
+        "Với động cơ mất pha: dò lại đủ 3 tuyến dọc từ nguồn <code>L1-L2-L3</code> → CB → tiếp điểm 3P → OL → <code>U-V-W</code>."
+      ],
+      vomTip:"Bật <b>▶ CHẠY</b> rồi bật <b>📟 VOM 2 que</b> để chọc đo trực tiếp điện áp tại các cọc bị lỗi ngay trên sơ đồ!"
+    });
+  }
+
+  if(coils.length){
+    faults.push({
+      sev:"high", sevLbl:"🔴 Hay gặp nhất",
+      title:`Bấm ${startBtns.length ? startBtns.map(x=>x.tag).join("/") : (sws.length?sws.map(x=>x.tag).join("/"):"nút chạy")} nhưng cuộn hút (${coils.map(x=>x.tag).join(", ")}) không đóng`,
+      causes:[
+        `Aptomat / cầu chì điều khiển (${cbTags}) chưa đóng, bị nhảy hoặc đứt ngầm cầu chì.`,
+        stopChainTags ? `Hở chuỗi dừng khẩn / bảo vệ: ${stopChainTags} bị kẹt, bung lẫy tiếp điểm NC hoặc chưa Reset quá tải.` : "Tiếp điểm nút dừng NC hoặc rơ-le nhiệt 95-96 bị hở mạch / oxi hóa.",
+        auxNc.length ? `Tiếp điểm khóa chéo <code>NC (21-22)</code> (${auxNc.map(x=>`<code>${cktEscHtml(x.tag)}</code>`).join(", ")}) bị kẹt hở hoặc cuộn hút đối diện đang hút.` : "Tuột/lỏng dây điều khiển tại cầu đấu Domino hoặc dây nguội chung.",
+        `Cháy cuộn hút ${coilTags} (đứt dây đồng cuộn coil <code>A1–A2</code>) hoặc mất dây ${ctrlRefPin}.`
+      ],
+      checks:[
+        `Đặt đồng hồ VOM thang <b>${ctrlScale}</b>, cố định <b>que ĐEN (COM)</b> tại <code>${ctrlRefPin}</code>. Chấm <b>que ĐỎ</b> đầu ra ${cbTags} xác nhận có đủ <b>${ctrlValTxt}</b>.`,
+        `Dùng phương pháp <b>Chia đôi mạch</b>: chấm que ĐỎ vào điểm giữa chuỗi điều khiển${stopChainTags ? ` (${stopChainTags})` : ""}. Đo trực tiếp <b>2 đầu của 1 tiếp điểm NC</b>: thấy <b>${ctrlValTxt}</b> = tiếp điểm đó ĐANG HỞ/LỖI; thấy <b>0.0V</b> = tiếp điểm đang đóng tốt.`,
+        `Giữ bấm ${startTags} và đo trực tiếp 2 chân <code>A1–A2</code> của cuộn hút: nếu có đủ <b>${ctrlValTxt}</b> mà lõi từ không hút → <b>cháy cuộn coil</b> (cắt điện đo thang <code>Ω</code> kiểm tra báo <code>OL</code>). Nếu <code>A1</code> có áp so với đất nhưng <code>A1–A2 = 0V</code> → <b>đứt dây ${ctrlRefPin}</b> về chân <code>A2</code>.`
+      ],
+      vomTip:`Quy tắc vàng đo nóng tiếp điểm: Đo 2 đầu cùng 1 tiếp điểm = <b>0.0V</b> (thông tốt) · Bằng <b>${ctrlValTxt}</b> (đang hở mạch tại chính linh kiện đó).`
+    });
+  }
+
+  if(anyLatchDetected || auxNo.length){
+    const auxTags = auxNo.map(x => `<code>${cktEscHtml(x.tag)} (13-14)</code>`).join(", ") || "<code>NO (13-14)</code>";
+    faults.push({
+      sev:"med", sevLbl:"🟠 Mạch tự giữ",
+      title:"Bấm giữ nút Start thì máy chạy, thả tay ra dừng ngay (Mất tự giữ)",
+      causes:[
+        `Tiếp điểm phụ thường mở ${auxTags} bị cháy rỗ, kẹt cơ khí không đóng theo lõi từ hoặc lỏng vít dây.`,
+        `Đấu nhầm dây tự giữ sang cặp tiếp điểm <code>NC (21-22)</code> thay vì <code>NO (13-14)</code>, hoặc nối nhầm về phía trước nút Stop.`,
+        "Tiếp điểm phụ gắn rời trên lưng Contactor bị tuột ngàm gài cơ khí."
+      ],
+      checks:[
+        `Bấm giữ ${startTags} để Contactor hút, đặt VOM thang <b>${ctrlScale}</b> đo trực tiếp 2 chân <code>13–14</code> của ${auxTags}: nếu vẫn thấy áp rơi (hoặc cắt nguồn đo nguội thang <code>Ω</code> khi ấn tay lõi từ mà không thông <code>0 Ω</code>) → <b>hỏng tiếp điểm phụ 13-14</b>.`,
+        "Kiểm tra lại 2 đầu dây nhánh song song phải đấu đúng vào 2 đầu nút Start <code>NO (3-4)</code>."
+      ],
+      vomTip:"Đo nguội thang <code>Ω / 🔊</code> tại chân <code>13–14</code> và dùng tua-vít cách điện nhấn thử nút test cơ khí trên Contactor: đồng hồ phải kêu bíp ~0.2 Ω."
+    });
+  }
+
+  if(motors.length){
+    faults.push({
+      sev:"high", sevLbl:"🔴 Động lực 3 Pha",
+      title:`Contactor đã hút nhưng Động cơ (${motors.map(x=>x.tag).join(", ")}) không quay, kêu ù hoặc mất pha`,
+      causes:[
+        `Mất 1 pha nguồn 380V từ lưới, hỏng 1 cực Aptomat 3P (${byType("cb_3p").map(x=>`<code>${cktEscHtml(x.tag)}</code>`).join(", ")||"<code>Q1</code>"}) hoặc đứt 1 cầu chì pha.`,
+        `Cháy rỗ 1 cặp tiếp điểm động lực chính <code>1-2 / 3-4 / 5-6</code> của Contactor hoặc cháy cực trong Rơ-le nhiệt ${olTags || "OL"}.`,
+        `Đứt ngầm 1 sợi cáp ra động cơ ${motorTags}, tuột đầu cosse tại hộp cực hoặc đứt/cháy 1 cuộn dây stator.`,
+        "Kẹt cơ khí tải (bó bạc đạn, kẹt bơm/hộp số, phanh điện từ motor chưa nhả)."
+      ],
+      checks:[
+        `Đo nóng thang <b>V~ (600V)</b> 3 cặp pha <code>L1–L2</code>, <code>L2–L3</code>, <code>L3–L1</code> tại cực dưới CB 3P và cực dưới Contactor / OL: cả 3 cặp phải cân bằng <b>370–400V~</b> (trên có áp, dưới mất 1 pha → hỏng cực tiếp điểm tại thiết bị đó).`,
+        `Kẹp <b>Ampe kìm thang A~</b> đo dòng 3 pha <code>U, V, W</code>: 1 pha = <code>0A</code> và 2 pha kia tăng vọt là <b>mất pha</b>; cả 3 pha đều cao vượt dòng tem là <b>kẹt cơ khí / quá tải</b>.`,
+        `Cắt CB tổng, tháo 3 dây <code>U–V–W</code> của ${motorTags} ra khỏi tủ: đo thang <code>Ω</code> 3 cặp <code>U–V</code>, <code>V–W</code>, <code>W–U</code> phải bằng nhau (lệch &lt; 5%); đo cách điện từng pha xuống vỏ <code>PE</code> bằng thang <code>MΩ (500V)</code> phải <b>≥ 5 MΩ</b>.`
+      ],
+      vomTip:"Tách 3 dây motor khỏi tủ là cách nhanh nhất để chốt chính xác lỗi nằm trong <b>Tủ điện</b> hay ngoài <b>Cáp / Động cơ</b>!"
+    });
+  }
+
+  if(ols.length){
+    faults.push({
+      sev:"med", sevLbl:"🟠 Quá tải nhiệt",
+      title:`Động cơ chạy một lúc thì tự dừng / Nhảy Rơ-le nhiệt (${ols.map(x=>x.tag).join(", ")})`,
+      causes:[
+        `Dòng làm việc thực tế vượt quá dòng chỉnh định trên núm xoay của ${olTags} (do kẹt cơ khí, tải nặng hoặc chỉnh ngưỡng dòng OL quá thấp).`,
+        "Động cơ chạy mất 1 pha làm 2 pha còn lại tăng dòng gấp ~1.73 lần gây uốn thanh lưỡng kim nhảy OL sau vài chục giây.",
+        `Sụt áp lưới 3 pha dưới 340VAC hoặc thanh lưỡng kim trong ${olTags} bị lão hóa, lỏng vít cầu đấu sinh nhiệt cục bộ.`
+      ],
+      checks:[
+        "Quan sát cờ báo nhảy màu đỏ/vàng trên thân OL; kiểm tra độ nóng vỏ động cơ và quay thử trục cơ khí khi đã cắt điện.",
+        `Đo thang <b>${ctrlScale}</b> tại 2 chân <code>95–96</code> của ${olTags}: đọc thấy <b>${ctrlValTxt}</b> chứng tỏ OL đang nhảy mở mạch (đo <code>97–98</code> sẽ thấy <b>0.0V</b> đang đóng${olFaultLampTags.length ? ` làm sáng ${olFaultLampTags.map(t=>`<code>${cktEscHtml(t)}</code>`).join(", ")}` : ""}).`,
+        "Sau khi nhấn nút Reset xanh trên OL và cho chạy lại, dùng Ampe kìm kẹp dòng 3 pha so với dòng ghi trên tem motor và nấc chỉnh trên OL (chuẩn bằng 1.0–1.05× dòng tem)."
+      ],
+      vomTip:"Không vặn tăng dòng OL bừa bãi khi chưa kẹp Ampe đo dòng thực — rất dễ làm cháy cuộn dây động cơ!"
+    });
+  }
+
+  if(isReversing || (coils.length >= 2 && auxNc.length && !isStarDelta)){
+    faults.push({
+      sev:"high", sevLbl:"🔴 Đảo chiều & Khóa chéo",
+      title:"Chỉ chạy được 1 chiều hoặc bấm đảo chiều bị nhảy Aptomat tổng (Ngắn mạch 380V)",
+      causes:[
+        "<b>Chỉ chạy 1 chiều:</b> Tiếp điểm khóa chéo <code>NC (21-22)</code> của Contactor chiều kia bị cháy rỗ không đóng lại khi nhả, hoặc hỏng nút bấm chiều tương ứng.",
+        "<b>Đảo chiều nhảy CB tổng / nổ cầu chì:</b> Dính tiếp điểm chính Contactor cũ chưa nhả kịp mà Contactor chiều kia đã đóng (do thiếu khóa chéo cơ + điện) làm chập trực tiếp 2 pha <code>L1 ↔ L3</code>.",
+        "Đấu sai thứ tự đảo pha (đảo cả 3 pha thay vì chỉ đảo 2 trong 3 pha → động cơ quay cùng 1 chiều ở cả 2 nút)."
+      ],
+      checks:[
+        `Khi cả 2 cuộn hút đang nghỉ, đo nguội thang <code>Ω</code> cặp tiếp điểm khóa chéo <code>21–22</code> của từng Contactor phải thông mạch <b>~0.2 Ω</b>.`,
+        "Kiểm tra chắc chắn nguyên tắc: khi đổi chiều bắt buộc phải <b>bấm Stop dừng hẳn</b> (hoặc dùng nút nhấn kép <code>NO+NC</code> liên động cơ khí) trước khi đóng chiều ngược lại.",
+        "Kiểm tra dây động lực: 1 pha giữ thẳng (ví dụ pha giữa <code>L2 → V</code>), chỉ hoán đổi đúng 2 pha ngoài (<code>L1 ↔ L3</code>)."
+      ],
+      vomTip:"Trước khi cấp nguồn 380V cho mạch đảo chiều tự lắp, hãy cắt CB động lực 3P và chỉ đóng CB điều khiển để bấm thử chéo 2 nút kiểm tra khóa chéo trước!"
+    });
+  }
+
+  if(timers.length || isStarDelta){
+    const tList = timers.map(t => `<code>${cktEscHtml(t.tag)} (${Number(t.pt||5).toFixed(1)}s)</code>`).join(", ") || "<code>Timer</code>";
+    faults.push({
+      sev:"med", sevLbl:"🟠 Chuyển tầng / Timer",
+      title: isStarDelta
+        ? "Động cơ chạy Sao (Y) yếu mãi không chuyển Tam Giác (Δ), hoặc vừa chuyển sang Δ thì nhảy CB"
+        : `Timer ${timers.map(t=>t.tag).join(", ")} không đếm hoặc không đóng tầng động cơ tiếp theo`,
+      causes:[
+        `Cuộn nguồn Timer ${tList} bị cháy, lỏng chân đế 8 chân tròn/vuông hoặc mất nguồn nuôi <code>A1–A2</code> sớm trước khi hết thời gian đặt.`,
+        "Hỏng tiếp điểm chuyển mạch trễ <code>67-68 (NO)</code> / <code>55-56 (NC)</code> của Timer.",
+        isStarDelta
+          ? "<b>Vừa chuyển Y → Δ thì nhảy CB tổng:</b> Chuyển quá gắt không có độ trễ nhả hồ quang giữa Contactor Sao và Tam Giác, hoặc đấu ngược cực <code>U2–V2–W2</code> gây ngắn mạch/chậm pha."
+          : "Khóa liên động hoặc tiếp điểm phụ từ tầng trước chưa đóng cấp nguồn cho cuộn hút tầng sau."
+      ],
+      checks:[
+        `Khi bấm chạy, đặt VOM thang <b>${ctrlScale}</b> đo 2 chân <code>A1–A2</code> của ${tList}: phải có đủ <b>${ctrlValTxt}</b> liên tục suốt thời gian đếm (đèn báo nguồn trên mặt Timer sáng).`,
+        `Theo dõi sau đúng mốc thời gian đặt: đo 2 đầu tiếp điểm <code>NO (67-68)</code> phải chuyển từ <b>${ctrlValTxt} → 0.0V</b> và <code>NC (55-56)</code> phải mở từ <b>0.0V → ${ctrlValTxt}</b>.`,
+        isStarDelta
+          ? "Với mạch Sao–Tam Giác: cắt CB động lực 3P, bấm chạy thử riêng mạch điều khiển quan sát mắt thường xem Contactor Sao có nhả dứt khoát rồi Contactor Tam Giác mới hút hay không; kiểm tra đúng ghép đầu cuối cuộn dây <code>U1–W2, V1–U2, W1–V2</code>."
+          : "Đo kiểm tra tiếp điểm trung gian cấp sang cuộn hút tầng 2 và đo chân <code>A1–A2</code> cuộn hút tầng 2."
+      ],
+      vomTip:"Luôn thử riêng <b>mạch điều khiển trước</b> (cắt CB động lực 3P) để kiểm tra nhịp đóng-mở của Timer và các Contactor trước khi đóng điện 380V!"
+    });
+  }
+
+  if(lss.length || sws.length || estops.length){
+    const devList = [...estops, ...lss, ...sws].map(x => `<code>${cktEscHtml(x.tag)}</code>`).join(", ");
+    faults.push({
+      sev:"low", sevLbl:"🔵 Ngoại vi & Hành trình",
+      title:`Kẹt nút Dừng khẩn / Công tắc hành trình (${[...estops,...lss,...sws].map(x=>x.tag).join(", ")}) khiến máy không chạy hoặc không tự dừng`,
+      causes:[
+        `Nút dừng khẩn / hành trình (${devList}) nằm ngoài thân máy chịu rung, bụi dầu, nước làm kẹt cần gạt hoặc oxi hóa tiếp điểm.`,
+        "Đứt dây tín hiệu ngầm trong ống ruột gà kéo từ tủ điện ra vị trí lắp công tắc ngoài máy.",
+        "Bung lẫy gài khối tiếp điểm NC phía sau nút nấm dừng khẩn (nấm đã xoay nhả nhưng khối tiếp điểm tụt ra nên mạch vẫn hở)."
+      ],
+      checks:[
+        `Mở tủ điện đo nóng thang <b>${ctrlScale}</b> ngay tại 2 chân Domino đi–về của từng công tắc ${devList} (chưa cần tháo hộp nút ngoài máy).`,
+        `Nếu công tắc đang ở trạng thái ĐÓNG mà đo 2 đầu dây tại Domino vẫn thấy <b>${ctrlValTxt}</b> → chính xác đứt dây ngoài máy hoặc hỏng tiếp điểm tại thiết bị đó.`,
+        "Nếu đo thấy <b>0.0V</b> nhưng máy không tự dừng khi chạm cữ cơ khí → chỉnh lại vị trí cữ gạt hoặc kiểm tra kẹt lò xo trả về của công tắc hành trình."
+      ],
+      vomTip:"Đo tại hàng Domino trong tủ trước giúp khoanh vùng lỗi trong 30 giây thay vì đi tháo mò từng công tắc ngoài máy!"
+    });
+  }
+
+  if(cbs.length || sources.length){
+    faults.push({
+      sev:"high", sevLbl:"🔴 Ngắn mạch",
+      title:`Đóng Aptomat (${cbs.map(x=>x.tag).join(", ") || "Q1/QF1"}) là nhảy ngay lập tức hoặc đứt cầu chì`,
+      causes:[
+        "Ngắn mạch cứng giữa 2 pha <code>L1–L2–L3</code> (380V) hoặc giữa pha lửa <code>L1</code> với dây nguội <code>N</code> / tiếp địa <code>PE</code>.",
+        "Chập cách điện cuộn dây động cơ xuống vỏ hoặc cáp động lực bị trầy vỏ chạm vào vỏ tủ/máng sắt.",
+        "Cháy chập cuộn hút Contactor hoặc đui đèn báo / còi báo bị chập 2 chân <code>X1–X2</code>."
+      ],
+      checks:[
+        "<b>TUYỆT ĐỐI không cố gạt đóng lại CB nhiều lần</b> (gây nổ hồ quang và cháy nặng thiết bị).",
+        "Cắt toàn bộ CB nhánh, đóng thử CB tổng trước rồi đóng lần lượt từng nhánh (điều khiển riêng, động lực riêng) để cô lập đúng nhánh bị chập.",
+        "Cắt điện hoàn toàn, chuyển VOM sang thang <b>Ω / 🔊</b> đo giữa <code>L1–N</code> (phía dưới CB điều khiển) và giữa <code>L1–L2–L3–PE</code> (phía dưới CB động lực) tìm đúng điểm ngắn mạch <code>~0 Ω</code> rồi tách dần tải để xử lý."
+      ],
+      vomTip:"Khi đo nguội tìm ngắn mạch nhánh điều khiển, chú ý điện trở cuộn coil thường từ vài trăm Ω đến vài kΩ — chỉ báo chập cứng khi đồng hồ tụt về <b>&lt; 5 Ω</b>!"
+    });
+  }
+
+  return {
+    empty: false,
+    circuitType,
+    ctrlVolt,
+    has3P,
+    principles,
+    audits,
+    faults
+  };
+}
+
+function toggleCktFaultCard(el){
+  const card = el.closest(".ckt-flt-card");
+  if(card) card.classList.toggle("open");
+}
+
+function toggleAllCktFaultCards(){
+  const cards = document.querySelectorAll("#acCardHost .ckt-flt-card");
+  const allOpen = Array.from(cards).every(c => c.classList.contains("open"));
+  cards.forEach(c => c.classList.toggle("open", !allOpen));
+}
+
+function openCktAutoCards(startCardIdx){
+  autoCard.source = "circuit";
+  autoCard.idx = Number(startCardIdx) || 0;
+
+  const an = analyzeCircuitAuto();
   const coils = ckt.comps.filter(c => CKT_LIB[c.type].isCoil);
   const motors = ckt.comps.filter(c => CKT_LIB[c.type].isMotor);
-  const prots = ckt.comps.filter(c => CKT_LIB[c.type].cat === "prot");
+  const titleName = ckt.studioMode === "new" ? ((ckt.projectName || "").trim() || "Mạch tự vẽ") : ((CKT_PRESETS.find(x => x.id === ckt.activePreset)?.label) || "Sơ đồ mạch điện");
 
   const rowsHtml = ckt.comps.map(c => {
     const d = CKT_LIB[c.type];
     const cls = d.cat==="src"?"ac-tc":(d.cat==="load"?"ac-out":(d.cat==="relay"?"ac-mem":"ac-in"));
-    return `<tr class="${cls}"><td class="ac-code">${c.tag}</td><td>${d.ic} ${d.name}</td><td>${d.isTimer?("Đặt "+Number(c.pt||5).toFixed(1)+"s"):(d.linkTag?"Liên kết theo nhãn "+c.tag:"Thiết bị độc lập")}</td></tr>`;
+    return `<tr class="${cls}"><td class="ac-code">${cktEscHtml(c.tag)}</td><td>${d.ic} ${d.name}</td><td>${d.isTimer?("Đặt "+Number(c.pt||5).toFixed(1)+"s"):(d.linkTag?"Liên kết theo nhãn "+cktEscHtml(c.tag):"Thiết bị độc lập")}</td></tr>`;
   }).join("");
 
   const linksInfo = coils.map(cl => {
     const linked = ckt.comps.filter(x => x.id !== cl.id && x.tag === cl.tag && CKT_LIB[x.type].linkTag);
     const hasNC = linked.some(x => x.type === "aux_nc" || x.type === "t_nc");
     const hasNO = linked.some(x => x.type === "aux_no" || x.type === "t_no" || x.type === "km_3p");
-    return `<li>Cuộn <code>${cl.tag}</code> (${CKT_LIB[cl.type].name}${cl.pt?` · ${cl.pt}s`:""}) điều khiển <b>${linked.length}</b> tiếp điểm cùng nhãn${hasNO?" (có đóng động lực/tự giữ)":""}${hasNC?" (có khóa chéo NC)":""}.</li>`;
+    return `<li>Cuộn <code>${cktEscHtml(cl.tag)}</code> (${CKT_LIB[cl.type].name}${cl.pt?` · ${cl.pt}s`:""}) điều khiển <b>${linked.length}</b> tiếp điểm cùng nhãn${hasNO?" (đóng động lực / tự giữ)":""}${hasNC?" (khóa chéo NC)":""}.</li>`;
   });
 
-  const auditItems = [];
-  if(!prots.some(p => p.type === "cb_3p" || p.type === "cb_1p" || p.type === "fuse")){
-    auditItems.push({ lvl:"warn", txt:"Mạch chưa có <b>Aptomat (CB) hoặc Cầu chì</b> bảo vệ ngắn mạch đầu nguồn." });
-  }
-  if(motors.length && !prots.some(p => p.type === "ol_3p")){
-    auditItems.push({ lvl:"warn", txt:"Có động cơ 3 pha nhưng chưa lắp <b>Rơ-le nhiệt (OL)</b> bảo vệ quá tải." });
-  }
-  if(coils.length >= 2 && !ckt.comps.some(c => c.type === "aux_nc")){
-    auditItems.push({ lvl:"warn", txt:"Có từ 2 Contactor trở lên nhưng chưa thấy tiếp điểm <b>phụ NC (21-22)</b> khóa chéo — kiểm tra chống ngắn mạch pha nếu là mạch đảo chiều hoặc Sao–Tam giác!" });
-  }
-  if(!auditItems.length){
-    auditItems.push({ lvl:"ok", txt:"Mạch có đầy đủ thiết bị đóng cắt bảo vệ, khí cụ liên kết nhãn và tải rõ ràng!" });
-  }
+  const principleHtml = an.empty
+    ? `<div class="pl-callout yellow">✨ Bảng vẽ hiện đang trống (0 khí cụ). Hãy đặt khí cụ và nối dây, sau đó bấm lại <b>🧠 Nguyên lý &amp; Lỗi</b> để hệ thống tự đọc nguyên lý hoạt động!</div>`
+    : `
+      <div class="ac-tag-row">
+        <span class="ac-tag g">⚡ Động lực: ${an.has3P ? "3 Pha 380V" : "1 Pha / Điều khiển"}</span>
+        <span class="ac-tag">🎛️ Điều khiển: ${an.ctrlVolt}</span>
+        <span class="ac-tag p">🧲 ${coils.length} cuộn hút · ⚙️ ${motors.length} motor</span>
+      </div>
+      <div class="ckt-pr-summary">
+        <b>Nhận diện tự động:</b> ${cktEscHtml(an.circuitType)}<br>
+        <span style="font-size:11.5px;color:#475569;">(Phân tích bằng cách tự đóng CB, bấm thử từng nút/công tắc, tua Timer &amp; thử ngắt quá tải trên bản sao sơ đồ bạn đang vẽ)</span>
+      </div>
+      <div class="ckt-pr-list">
+        ${an.principles.map(st => `
+          <div class="ckt-pr-step ${st.lvl}">
+            <div class="ckt-pr-step-h">
+              <span>${st.title}</span>
+              <span class="ac-tag ${st.lvl==='err'?'r':(st.lvl==='warn'?'a':'g')}">${st.badge}</span>
+            </div>
+            <div class="ckt-pr-step-b">${st.body}</div>
+          </div>
+        `).join("")}
+      </div>
+      <div class="pl-cta-row">
+        <button class="pl-cta-btn sec" onclick="selectAutoCard(1)">🚨 Xem ${an.faults.length} lỗi có thể xảy ra &amp; cách đo VOM →</button>
+      </div>
+    `;
+
+  const faultsHtml = !an.faults.length
+    ? `<div class="pl-callout yellow">Hãy vẽ mạch điện trước để hệ thống tự tổng hợp các lỗi có thể xảy ra cùng hướng dẫn đo VOM tương ứng!</div>`
+    : `
+      <div class="ckt-flt-toolbar">
+        <span style="font-size:12px;font-weight:800;color:#0f172a;">Tổng hợp <b>${an.faults.length} tình huống lỗi thực tế</b> khớp đúng khí cụ trên mạch này:</span>
+        <button class="lr-mini-btn on" onclick="toggleAllCktFaultCards()">Mở / Thu gọn hết</button>
+      </div>
+      ${an.faults.map((f, idx) => `
+        <div class="ckt-flt-card sev-${f.sev} ${idx === 0 ? 'open' : ''}">
+          <div class="ckt-flt-head" onclick="toggleCktFaultCard(this)">
+            <div class="ckt-flt-title">${idx + 1}. ${f.title}</div>
+            <span class="ckt-flt-sev ${f.sev}">${f.sevLbl}</span>
+            <span class="ckt-flt-chev">▼</span>
+          </div>
+          <div class="ckt-flt-body">
+            <div class="ckt-flt-sec-h cause">⚠️ Nguyên nhân có thể xảy ra:</div>
+            <ul>${f.causes.map(c => `<li>${c}</li>`).join("")}</ul>
+            <div class="ckt-flt-sec-h check">📟 Cách kiểm tra nhanh bằng Đồng hồ VOM / Ampe kìm:</div>
+            <ol>${f.checks.map(s => `<li>${s}</li>`).join("")}</ol>
+            <div class="ckt-flt-vom-tip">💡 ${f.vomTip}</div>
+          </div>
+        </div>
+      `).join("")}
+    `;
+
+  const auditHtml = `
+    ${an.audits.map(a => `<div class="ac-audit-item ${a.lvl}">${a.lvl==="ok"?"✅":(a.lvl==="err"?"🚨":"⚠️")} ${a.txt}</div>`).join("")}
+    <div style="font-size:12.5px;font-weight:900;color:#0f172a;margin:8px 0 4px 0;">🔗 Liên kết Cuộn hút ↔ Tiếp điểm trên bản vẽ:</div>
+    <ul class="ac-explain-ul">
+      ${linksInfo.join("") || "<li>Chưa có cuộn hút Contactor / Rơ-le / Timer nào trên sơ đồ.</li>"}
+    </ul>
+    <div class="pl-callout blue">
+      💡 <b>Quy tắc trùng nhãn để tự đọc chính xác:</b> Đặt <b>nhãn giống hệt nhau</b> (vd cùng là <code>KM1</code>, <code>T1</code>, <code>OL1</code>) giữa cuộn hút và các tiếp điểm đi kèm. Nếu mạch gốc có phao điện / cảm biến áp suất / công tắc nhiệt, hãy thay tạm bằng <code>Công tắc gạt SA</code> hoặc <code>Hành trình LS</code> để mô phỏng &amp; đọc nguyên lý.
+    </div>
+  `;
+
+  const bomHtml = `
+    <div style="overflow-x:auto;max-height:250px;margin-bottom:8px;">
+      <table class="ac-io-tbl">
+        <thead><tr><th>Nhãn</th><th>Thiết bị</th><th>Ghi chú liên kết</th></tr></thead>
+        <tbody>${rowsHtml || '<tr><td colspan="3">Chưa có thiết bị nào</td></tr>'}</tbody>
+      </table>
+    </div>
+    <div class="pl-3steps">
+      <div class="pl-st-box g"><div class="pl-st-num">Bước 1</div><div class="pl-st-txt">Bấm <b>▶ CHẠY</b> để xem màu dòng điện chạy thực tế theo từng pha.</div></div>
+      <div class="pl-st-box"><div class="pl-st-num">Bước 2</div><div class="pl-st-txt">Chạm nút <b>Start / Stop / OL</b> trực tiếp trên mạch để kiểm chứng nguyên lý.</div></div>
+      <div class="pl-st-box a"><div class="pl-st-num">Bước 3</div><div class="pl-st-txt">Bật <b>📟 VOM</b> + <b>🙈 Ẩn màu</b> để luyện đo nóng 380V~/220V~ tìm điểm mất áp!</div></div>
+    </div>
+    <div class="pl-cta-row">
+      <button class="pl-cta-btn" onclick="closeAutoCardModal(); if(!ckt.running) toggleCktRun();">▶ Chạy mô phỏng kiểm chứng ngay</button>
+      <button class="pl-cta-btn sec" onclick="closeAutoCardModal()">📐 Quay lại chỉnh bản vẽ</button>
+    </div>
+  `;
 
   autoCard.cards = [
     {
-      pill:"1. Bảng khí cụ",
-      title:"Danh Sách Khí Cụ Trên Sơ Đồ Hiện Tại",
-      sub:`Tổng cộng ${ckt.comps.length} khí cụ và ${ckt.wires.length} đoạn dây nối`,
+      pill:"1. Nguyên lý hoạt động",
+      title:"Nguyên Lý Hoạt Động Tự Động",
+      sub:`${titleName} · ${ckt.comps.length} khí cụ · ${ckt.wires.length} đoạn dây`,
       grad:"linear-gradient(135deg,#0284c7,#1d4ed8)",
-      html:`
-        <div style="overflow-x:auto;max-height:290px;">
-          <table class="ac-io-tbl">
-            <thead><tr><th>Nhãn</th><th>Thiết bị</th><th>Ghi chú liên kết</th></tr></thead>
-            <tbody>${rowsHtml || '<tr><td colspan="3">Chưa có thiết bị nào</td></tr>'}</tbody>
-          </table>
-        </div>
-      `
+      html:principleHtml
     },
     {
-      pill:"2. Liên kết logic",
-      title:"Cách Các Cuộn Hút & Tiếp Điểm Phối Hợp",
-      sub:"Quy tắc trùng nhãn (KM1, K2, T1, OL1) trong tủ điện công nghiệp",
+      pill:`2. Lỗi & Cách đo (${an.faults.length})`,
+      title:"Các Lỗi Có Thể Xảy Ra, Nguyên Nhân & Cách Kiểm Tra VOM",
+      sub:`Bắt bệnh theo đúng khí cụ trên sơ đồ (${an.ctrlVolt})`,
+      grad:"linear-gradient(135deg,#b91c1c,#dc2626)",
+      html:faultsHtml
+    },
+    {
+      pill:"3. Soi lỗi đấu dây",
+      title:"Kiểm Tra Lỗi Đấu Nối & Liên Kết Nhãn",
+      sub:"Tự phát hiện ngắn mạch, mất pha, sai nhãn và thiếu bảo vệ",
       grad:"linear-gradient(135deg,#15803d,#16a34a)",
-      html:`
-        <ul class="ac-explain-ul">
-          ${linksInfo.join("") || "<li>Chưa đặt cuộn hút Contactor hoặc Timer nào trên mạch.</li>"}
-        </ul>
-        <div class="pl-callout blue">
-          💡 <b>Mẹo tự vẽ chuẩn CADe-SIMU:</b> Để một tiếp điểm phụ (<code>NO 13-14</code>, <code>NC 21-22</code>) hoặc tiếp điểm 3P tác động theo cuộn hút nào, chỉ cần chạm vào tiếp điểm đó (ở chế độ Chọn/Sửa) và đặt <b>Nhãn giống hệt cuộn hút</b> (vd cùng là <code>KM1</code> hoặc <code>T1</code>).
-        </div>
-      `
+      html:auditHtml
     },
     {
-      pill:"3. Kiểm tra & Chạy thử",
-      title:"Soi An Toàn Tủ Điện & Cách Đo Kiểm Bằng VOM",
-      sub:"Kiểm tra trước khi bấm Chạy Mô Phỏng",
+      pill:"4. Bảng khí cụ",
+      title:"Danh Sách Khí Cụ & Thực Hành Mô Phỏng",
+      sub:`Tổng cộng ${ckt.comps.length} khí cụ và ${ckt.wires.length} đoạn dây nối`,
       grad:"linear-gradient(135deg,#c2410c,#ea580c)",
-      html:`
-        ${auditItems.map(a => `<div class="ac-audit-item ${a.lvl}">${a.lvl==="ok"?"✅":"⚠️"} ${a.txt}</div>`).join("")}
-        <div class="pl-3steps">
-          <div class="pl-st-box g"><div class="pl-st-num">Bước 1</div><div class="pl-st-txt">Bấm <b>▶ CHẠY MÔ PHỎNG</b> và đóng các Aptomat <code>Q1 / QF1</code>.</div></div>
-          <div class="pl-st-box"><div class="pl-st-num">Bước 2</div><div class="pl-st-txt">Chạm nút <b>START / THUẬN / NGHỊCH</b> và xem màu dây pha, cuộn hút và chiều quay motor.</div></div>
-          <div class="pl-st-box a"><div class="pl-st-num">Bước 3</div><div class="pl-st-txt">Bật <b>📟 VOM 2 que</b> + <b>🙈 Ẩn màu dây</b> để luyện đo nóng 380V~/220V~ tìm điểm mất áp!</div></div>
-        </div>
-        <div class="pl-cta-row">
-          <button class="pl-cta-btn" onclick="closeAutoCardModal()">📐 Quay lại bảng vẽ mạch</button>
-        </div>
-      `
+      html:bomHtml
     }
   ];
+  if(autoCard.idx >= autoCard.cards.length) autoCard.idx = 0;
   autoCard.open = true;
   sfxClick();
   renderAutoCardModal();
 }
 
+cktLoadProjectsFromStorage();
 ckt.comps = JSON.parse(JSON.stringify(CKT_PRESETS[0].comps));
 ckt.wires = JSON.parse(JSON.stringify(CKT_PRESETS[0].wires));
 
