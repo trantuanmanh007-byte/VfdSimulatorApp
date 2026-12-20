@@ -1,5 +1,5 @@
 {
-  "web_version": 21,
-  "html_url": "https://raw.githubusercontent.com/trantuanmanh007-byte/VfdSimulatorApp/main/app/src/main/assets/index.html?v=36",
-  "changelog": "Bản v3.6: Thiết kế 30 khí cụ giống thiết bị thực tế ngoài tủ điện (MCB có cần gạt, Contactor, Rơ-le nhiệt có nút TEST/RESET, Rơ-le MY2N trong suốt, Timer mặt xoay, Motor vỏ gang cánh tản nhiệt) + nút chuyển nhanh Thực tế / Ký hiệu IEC"
+  "web_version": 23,
+  "html_url": "https://raw.githubusercontent.com/trantuanmanh007-byte/VfdSimulatorApp/main/app/src/main/assets/index.html?v=38",
+  "changelog": "Bản v3.8: Thêm nhóm Khí cụ Liền khối 3D chuẩn tủ điện (Contactor 12 chân, Timer 8 chân, Nút nhấn kép 4 chân NC+NO, OL liền khối 10 chân, Motor 6 cực quạt cam quay), nền lưới ô ly và mạch mẫu Sao-Tam Giác 3D"
 }
