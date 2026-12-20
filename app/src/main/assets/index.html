@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Mô Phỏng Tủ Biến Tần, PLC &amp; Vẽ Mạch Điện Công Nghiệp v3.6</title>
+<title>Mô Phỏng Tủ Biến Tần, PLC &amp; Vẽ Mạch Điện Công Nghiệp v3.8</title>
 <style>
 :root{
   --bg:#0b111d;
@@ -1662,6 +1662,32 @@ td code{color:#fde047;font-weight:800;}
 .ckt-comp-chip .cc-ic{font-size:16px;line-height:1.1;}
 .ckt-comp-chip .cc-n{font-size:11px;font-weight:800;line-height:1.2;}
 .ckt-comp-chip .cc-s{font-size:9.5px;color:#94a6c4;font-family:monospace;}
+.ckt-wire-bar{
+  background:linear-gradient(135deg,#131d33,#0d1526);
+  border:1.5px solid #f59e0b;border-radius:10px;
+  padding:8px 10px;margin-bottom:9px;
+  display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;
+}
+.ckt-wb-grp{display:flex;flex-wrap:wrap;gap:5px;align-items:center;}
+.ckt-wb-lbl{font-size:11.5px;font-weight:800;color:#fde047;margin-right:2px;}
+.ckt-wt-btn{
+  background:#162238;border:1.5px solid #334155;color:#e2e8f0;
+  border-radius:8px;padding:4px 8px;font-size:11.5px;font-weight:800;
+  cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .12s;
+}
+.ckt-wt-btn .wdot{
+  width:10px;height:10px;border-radius:50%;display:inline-block;border:1.5px solid rgba(255,255,255,0.6);
+}
+.ckt-wt-btn.active{
+  background:#1e3a5f;border-color:#facc15;color:#fff;
+  box-shadow:0 0 8px rgba(250,204,21,0.35);
+}
+.ckt-card.ckt-fullscreen .ckt-wire-bar{margin-bottom:6px;padding:6px 8px;}
+@keyframes cktShortFlash{
+  0%,100%{stroke-opacity:1;}
+  50%{stroke-opacity:0.25;}
+}
+.ckt-short-wire{animation:cktShortFlash 0.55s ease-in-out infinite;}
 .ckt-inspector{
   background:#141e33;border:1.5px solid #facc15;border-radius:10px;
   padding:8px 10px;margin-bottom:9px;
@@ -1843,7 +1869,7 @@ body.ckt-fs-lock{overflow:hidden;}
       <div class="title-col">
         <div class="title-row">
           <h1>Mô Phỏng Tủ Biến Tần 3 Pha</h1>
-          <span class="ver-badge">v3.6 · Thiết Bị Thực Tế Tủ Điện</span>
+          <span class="ver-badge">v3.8 · Khí Cụ Liền Khối 3D Tủ Điện</span>
         </div>
         <div class="subtitle">Tủ biến tần 5 hãng · PLC Ladder (Mitsu/Siemens) · Mã lỗi · Tính tủ Offline</div>
       </div>
@@ -2014,14 +2040,14 @@ body.ckt-fs-lock{overflow:hidden;}
   <div id="tab-circuit" class="tab-pane hidden">
     <div id="cktCard" class="card ckt-card">
       <div class="card-h">
-        <span>📐 Vẽ Mạch Điện Công Nghiệp &amp; Mô Phỏng (30 Khí Cụ)</span>
-        <span class="badge" id="cktModeBadge">✨ Vẽ Mạch Mới · 30 khí cụ</span>
+        <span>📐 Vẽ Mạch Điện Công Nghiệp &amp; Mô Phỏng (36 Khí Cụ · Liền Khối 3D)</span>
+        <span class="badge" id="cktModeBadge">🏭 Khí Cụ Liền Khối 3D · 36 khí cụ</span>
       </div>
 
       <!-- 2-Mode Switcher: Vẽ Mạch Mới vs Mạch Mẫu -->
       <div class="ckt-mode-switch">
         <button id="cktBtnModeNew" class="ckt-ms-btn new-mode" onclick="setCktStudioMode('new')">✨ Vẽ Mạch Mới (Tự Thiết Kế)</button>
-        <button id="cktBtnModeSample" class="ckt-ms-btn sample-mode active" onclick="setCktStudioMode('sample')">📚 Mạch Mẫu Có Sẵn (4 Mạch)</button>
+        <button id="cktBtnModeSample" class="ckt-ms-btn sample-mode active" onclick="setCktStudioMode('sample')">📚 Mạch Mẫu Có Sẵn (5 Mạch)</button>
       </div>
 
       <!-- Dedicated New Circuit & Saved Projects Workspace (visible in 'new' mode) -->
@@ -2142,6 +2168,7 @@ body.ckt-fs-lock{overflow:hidden;}
         <div class="ckt-comp-grid" id="cktCompGrid"></div>
       </div>
 
+      <div id="cktWireBar" class="ckt-wire-bar hidden"></div>
       <div id="cktInspector" class="ckt-inspector hidden"></div>
       <div id="cktSimCtrlStrip" class="ckt-sim-ctrl-strip hidden"></div>
       <div id="cktVomBar" class="ckt-vom-bar hidden"></div>
@@ -9771,11 +9798,12 @@ const CKT_COLS = 25;
 const CKT_ROWS = 17;
 
 const CKT_CATS = [
-  { id:"src",   name:"⚡ Nguồn" },
-  { id:"prot",  name:"🛡️ Đóng cắt / OL" },
-  { id:"ctrl",  name:"🔘 Nút nhấn / CT" },
-  { id:"relay", name:"🧲 Contactor / Timer" },
-  { id:"load",  name:"⚙️ Motor / Đèn / Còi" }
+  { id:"allinone", name:"🏭 Liền khối 3D" },
+  { id:"src",      name:"⚡ Nguồn" },
+  { id:"prot",     name:"🛡️ Đóng cắt / OL" },
+  { id:"ctrl",     name:"🔘 Nút nhấn / CT" },
+  { id:"relay",    name:"🧲 Contactor / Timer" },
+  { id:"load",     name:"⚙️ Motor / Đèn / Còi" }
 ];
 
 const CKT_LIB = {
@@ -9808,13 +9836,85 @@ const CKT_LIB = {
   motor_3p:  { cat:"load",  ic:"⚙️", name:"Động cơ 3 Pha", defTag:"M1",      pins:[{dx:0,dy:0,n:"U"},{dx:1,dy:0,n:"V"},{dx:2,dy:0,n:"W"}], w:2, h:2, isMotor:true },
   motor_yd:  { cat:"load",  ic:"🌟", name:"Động cơ Y/Δ 6P",defTag:"M1",      pins:[{dx:0,dy:0,n:"U1"},{dx:1,dy:0,n:"V1"},{dx:2,dy:0,n:"W1"},{dx:0,dy:3,n:"U2"},{dx:1,dy:3,n:"V2"},{dx:2,dy:3,n:"W2"}], w:2, h:3, isMotor:true },
   lamp:      { cat:"load",  ic:"💡", name:"Đèn báo",       defTag:"HL1",     pins:[{dx:0,dy:0,n:"X1"},{dx:0,dy:2,n:"X2"}], w:1, h:2, isLoad:true, defCol:"green" },
-  buzzer:    { cat:"load",  ic:"🔔", name:"Còi báo",       defTag:"HA1",     pins:[{dx:0,dy:0,n:"X1"},{dx:0,dy:2,n:"X2"}], w:1, h:2, isLoad:true }
+  buzzer:    { cat:"load",  ic:"🔔", name:"Còi báo",       defTag:"HA1",     pins:[{dx:0,dy:0,n:"X1"},{dx:0,dy:2,n:"X2"}], w:1, h:2, isLoad:true },
+  // 6 ALL-IN-ONE 3D REALISTIC CABINET DEVICES (v3.8)
+  mc_full:   { cat:"allinone", ic:"🧲", name:"Contactor 12P", defTag:"K1",
+               pins:[
+                 {dx:0,dy:0,n:"1/L1"},{dx:1,dy:0,n:"3/L2"},{dx:2,dy:0,n:"5/L3"},{dx:3,dy:0,n:"13/NO"},{dx:4,dy:0,n:"21/NC"},{dx:5,dy:0,n:"A1"},
+                 {dx:0,dy:2,n:"2/T1"},{dx:1,dy:2,n:"4/T2"},{dx:2,dy:2,n:"6/T3"},{dx:3,dy:2,n:"14/NO"},{dx:4,dy:2,n:"22/NC"},{dx:5,dy:2,n:"A2"}
+               ], w:5, h:2, isCoil:true, coilPins:[5,11] },
+  timer_8p:  { cat:"allinone", ic:"⏱️", name:"Timer 8 chân",  defTag:"T1",
+               pins:[
+                 {dx:0,dy:0,n:"3/NO"},{dx:1,dy:0,n:"4/NC"},{dx:2,dy:0,n:"5/NC"},{dx:3,dy:0,n:"6/NO"},
+                 {dx:0,dy:2,n:"2/A1"},{dx:1,dy:2,n:"1/COM"},{dx:2,dy:2,n:"8/COM"},{dx:3,dy:2,n:"7/A2"}
+               ], w:3, h:2, isCoil:true, isTimer:true, defPt:5.0, coilPins:[4,7] },
+  btn_dual_g:{ cat:"allinone", ic:"🟢", name:"Nút Xanh 4P",   defTag:"START",
+               pins:[{dx:0,dy:0,n:"11"},{dx:1,dy:0,n:"12"},{dx:0,dy:2,n:"23"},{dx:1,dy:2,n:"24"}], w:1, h:2, clickable:true, mom:true, isDualBtn:true },
+  btn_dual_r:{ cat:"allinone", ic:"🔴", name:"Nút Đỏ 4P",     defTag:"STOP",
+               pins:[{dx:0,dy:0,n:"11"},{dx:1,dy:0,n:"12"},{dx:0,dy:2,n:"23"},{dx:1,dy:2,n:"24"}], w:1, h:2, clickable:true, mom:true, isDualBtn:true },
+  ol_full:   { cat:"allinone", ic:"🌡️", name:"OL Liền khối",  defTag:"OL1",
+               pins:[
+                 {dx:0,dy:0,n:"1"},{dx:1,dy:0,n:"3"},{dx:2,dy:0,n:"5"},{dx:3,dy:0,n:"95"},{dx:4,dy:0,n:"97"},
+                 {dx:0,dy:2,n:"2"},{dx:1,dy:2,n:"4"},{dx:2,dy:2,n:"6"},{dx:3,dy:2,n:"96"},{dx:4,dy:2,n:"98"}
+               ], w:4, h:2, clickable:true, isOl:true },
+  motor_6p:  { cat:"allinone", ic:"⚙️", name:"Motor 6P+PE",   defTag:"M1",
+               pins:[
+                 {dx:0,dy:0,n:"W2"},{dx:1,dy:0,n:"U2"},{dx:2,dy:0,n:"V2"},
+                 {dx:0,dy:2,n:"U1"},{dx:1,dy:2,n:"V1"},{dx:2,dy:2,n:"W1"},
+                 {dx:3,dy:1,n:"PE"}
+               ], w:3, h:2, isMotor:true }
 };
 
 const CKT_PRESETS = [
   {
+    id:"stardelta_3d",
+    label:"1. ⭐ Sao–Tam Giác Liền Khối (3D)",
+    desc:"Bộ khí cụ liền khối 3D chuẩn tủ điện: 3 Contactor 12 chân (K, K1, K2), Timer 8 chân (T 5s), Nút nhấn kép Đỏ/Xanh 4 chân, 2 Đèn báo và Động cơ 6 cực + PE quạt cam!",
+    comps:[
+      { id:"sr1",  type:"src_3p",     x:4,  y:1,  tag:"3P~380V" },
+      { id:"sr2",  type:"cb_3p",      x:4,  y:2,  tag:"Q1", on:true },
+      { id:"sr3",  type:"lamp",       x:1,  y:2,  tag:"STOP", color:"red" },
+      { id:"sr4",  type:"btn_dual_r", x:16, y:1,  tag:"STOP" },
+      { id:"sr5",  type:"btn_dual_g", x:20, y:1,  tag:"START" },
+      { id:"sr6",  type:"lamp",       x:32, y:2,  tag:"RUN", color:"green" },
+      { id:"sr7",  type:"mc_full",    x:4,  y:10, tag:"K" },
+      { id:"sr8",  type:"mc_full",    x:12, y:10, tag:"K1" },
+      { id:"sr9",  type:"mc_full",    x:20, y:10, tag:"K2" },
+      { id:"sr10", type:"timer_8p",   x:27, y:10, tag:"T", pt:5.0 },
+      { id:"sr11", type:"motor_6p",   x:4,  y:17, tag:"M1" }
+    ],
+    wires:[
+      {x1:4,y1:1,x2:4,y2:2},{x1:5,y1:1,x2:5,y2:2},{x1:6,y1:1,x2:6,y2:2},
+      {x1:4,y1:4,x2:4,y2:10},{x1:5,y1:4,x2:5,y2:10},{x1:6,y1:4,x2:6,y2:10},
+      {x1:4,y1:5,x2:20,y2:5},{x1:20,y1:5,x2:20,y2:10},
+      {x1:5,y1:6,x2:21,y2:6},{x1:21,y1:6,x2:21,y2:10},
+      {x1:6,y1:7,x2:22,y2:7},{x1:22,y1:7,x2:22,y2:10},
+      {x1:12,y1:10,x2:14,y2:10},
+      {x1:1,y1:12,x2:4,y2:12},{x1:1,y1:12,x2:1,y2:20},{x1:1,y1:20,x2:4,y2:20},{x1:4,y1:19,x2:4,y2:20},
+      {x1:5,y1:12,x2:5,y2:13},{x1:2,y1:13,x2:5,y2:13},{x1:2,y1:13,x2:2,y2:21},{x1:2,y1:21,x2:5,y2:21},{x1:5,y1:19,x2:5,y2:21},
+      {x1:6,y1:12,x2:6,y2:14},{x1:3,y1:14,x2:6,y2:14},{x1:3,y1:14,x2:3,y2:22},{x1:3,y1:22,x2:6,y2:22},{x1:6,y1:19,x2:6,y2:22},
+      {x1:4,y1:15,x2:4,y2:17},{x1:4,y1:15,x2:20,y2:15},{x1:12,y1:12,x2:12,y2:15},{x1:20,y1:12,x2:20,y2:15},
+      {x1:5,y1:16,x2:5,y2:17},{x1:5,y1:16,x2:21,y2:16},{x1:13,y1:12,x2:13,y2:16},{x1:21,y1:12,x2:21,y2:16},
+      {x1:6,y1:17,x2:22,y2:17},{x1:14,y1:12,x2:14,y2:17},{x1:22,y1:12,x2:22,y2:17},
+      {x1:8,y1:1,x2:8,y2:2},{x1:8,y1:2,x2:10,y2:2},{x1:10,y1:2,x2:10,y2:18},{x1:7,y1:18,x2:10,y2:18},
+      {x1:7,y1:1,x2:7,y2:3},{x1:7,y1:3,x2:11,y2:3},{x1:11,y1:3,x2:11,y2:19},{x1:9,y1:19,x2:32,y2:19},
+      {x1:9,y1:12,x2:9,y2:19},{x1:17,y1:12,x2:17,y2:19},{x1:25,y1:12,x2:25,y2:19},{x1:30,y1:12,x2:30,y2:19},
+      {x1:32,y1:4,x2:32,y2:19},
+      {x1:3,y1:4,x2:4,y2:4},{x1:3,y1:0,x2:3,y2:4},{x1:3,y1:0,x2:16,y2:0},{x1:16,y1:0,x2:16,y2:1},
+      {x1:1,y1:2,x2:3,y2:2},{x1:0,y1:4,x2:1,y2:4},{x1:0,y1:4,x2:0,y2:8},{x1:0,y1:8,x2:8,y2:8},{x1:8,y1:8,x2:8,y2:10},{x1:8,y1:12,x2:9,y2:12},
+      {x1:17,y1:1,x2:18,y2:1},{x1:18,y1:1,x2:18,y2:4},{x1:18,y1:3,x2:20,y2:3},{x1:7,y1:4,x2:18,y2:4},{x1:7,y1:4,x2:7,y2:10},
+      {x1:21,y1:3,x2:32,y2:3},{x1:32,y1:2,x2:32,y2:3},
+      {x1:31,y1:3,x2:31,y2:14},{x1:7,y1:14,x2:31,y2:14},{x1:7,y1:12,x2:7,y2:14},{x1:27,y1:12,x2:27,y2:14},{x1:28,y1:12,x2:28,y2:14},
+      {x1:9,y1:8,x2:31,y2:8},{x1:9,y1:8,x2:9,y2:10},
+      {x1:28,y1:7,x2:28,y2:10},{x1:24,y1:7,x2:28,y2:7},{x1:24,y1:7,x2:24,y2:10},
+      {x1:24,y1:12,x2:24,y2:13},{x1:18,y1:13,x2:24,y2:13},{x1:18,y1:10,x2:18,y2:13},{x1:17,y1:10,x2:18,y2:10},
+      {x1:27,y1:9,x2:27,y2:10},{x1:16,y1:9,x2:27,y2:9},{x1:16,y1:9,x2:16,y2:10},
+      {x1:16,y1:12,x2:16,y2:18},{x1:16,y1:18,x2:26,y2:18},{x1:26,y1:10,x2:26,y2:18},{x1:25,y1:10,x2:26,y2:10}
+    ]
+  },
+  {
     id:"dol",
-    label:"1. Khởi động từ đơn (DOL + OL)",
+    label:"2. Khởi động từ đơn (DOL + OL)",
     desc:"Mạch động lực 3 pha + Mạch điều khiển tự giữ 220V có Rơ-le nhiệt bảo vệ quá tải, đèn chạy & còi báo lỗi.",
     comps:[
       { id:"c1",  type:"src_3p",   x:2,  y:1,  tag:"3P~380V" },
@@ -9856,7 +9956,7 @@ const CKT_PRESETS = [
   },
   {
     id:"rev",
-    label:"2. Đảo chiều 3 Pha (Khóa chéo KM1/KM2)",
+    label:"3. Đảo chiều 3 Pha (Khóa chéo KM1/KM2)",
     desc:"Mạch đảo 2 pha động lực (KM1 Thuận / KM2 Nghịch) kèm khóa chéo cứng bằng tiếp điểm phụ NC (21-22) chống ngắn mạch pha!",
     comps:[
       { id:"r1",  type:"src_3p",   x:2,  y:1,  tag:"3P~380V" },
@@ -9913,7 +10013,7 @@ const CKT_PRESETS = [
   },
   {
     id:"stardelta",
-    label:"3. Sao – Tam Giác (K1 + K2 + K3 + T1 5s)",
+    label:"4. Sao – Tam Giác (Tách rời IEC)",
     desc:"Động cơ 6 đầu dây Y/Δ đầy đủ: nhấn START đóng K1+K2 chạy Sao (Y), sau 5.0 giây Timer T1 tự cắt K2 và đóng K3 chạy Tam giác (Δ)!",
     comps:[
       { id:"s1",  type:"src_3p",    x:1,  y:1,  tag:"3P~380V" },
@@ -9972,7 +10072,7 @@ const CKT_PRESETS = [
   },
   {
     id:"seq2m",
-    label:"4. Chạy tuần tự 2 Động cơ (M1 → 4s → M2)",
+    label:"5. Chạy tuần tự 2 Động cơ (M1 → 4s → M2)",
     desc:"Nhấn START khởi động Motor 1 ngay lập tức, sau 4.0 giây Timer T1 đóng KM2 tự động chạy Motor 2. Nhấn STOP dừng cả 2 động cơ.",
     comps:[
       { id:"q1",  type:"src_3p",    x:1,  y:1,  tag:"3P~380V" },
@@ -10014,7 +10114,7 @@ const CKT_PRESETS = [
   },
   {
     id:"blank",
-    label:"5. Bảng trống (Tự vẽ mới)",
+    label:"6. Bảng trống (Tự vẽ mới)",
     desc:"Bảng vẽ sạch sẵn nguồn 3P+N+PE để bạn tự đặt khí cụ và đi dây theo ý muốn.",
     comps:[
       { id:"b1", type:"src_3p", x:2, y:1, tag:"3P~380V" }
@@ -10026,6 +10126,9 @@ const CKT_PRESETS = [
 let ckt = {
   studioMode: "sample", // "new" (Vẽ Mạch Mới) | "sample" (Mạch Mẫu)
   viewStyle: "real",    // "real" (Thực tế tủ điện) | "iec" (Ký hiệu sơ đồ)
+  wireType: "auto",     // "auto" | "L1" | "L2" | "L3" | "N" | "PE" | "ctrl"
+  editShort: null,
+  editShortWireIdxs: [],
   projectId: null,
   projectName: "Mạch mới 1",
   projects: [],
@@ -10037,8 +10140,8 @@ let ckt = {
   placeType: "src_3p",
   activePreset: "dol",
   zoom: 1.0,
-  cols: 25,
-  rows: 17,
+  cols: 34,
+  rows: 23,
   heightMode: "tall",
   sheetOpen: false,
   fullscreen: false,
@@ -10504,7 +10607,7 @@ function cktResetSimRuntime(){
   ckt.shortCircuit = null;
   ckt.comps.forEach(c => {
     if(c.type === "btn_no" || c.type === "btn_nc") c.pressed = false;
-    if(c.type === "ol_3p" && c.tripped) ckt.olTripped[c.tag] = true;
+    if((c.type === "ol_3p" || c.type === "ol_full") && c.tripped) ckt.olTripped[c.tag] = true;
     if(c.type === "fuse") c.blown = false;
   });
 }
@@ -11055,6 +11158,13 @@ function getCompPins(c){
   }));
 }
 
+function getCoilPinPair(c){
+  const pins = getCompPins(c);
+  const cp = CKT_LIB[c.type].coilPins;
+  if(cp) return [pins[cp[0]], pins[cp[1]]];
+  return [pins[0], pins[1]];
+}
+
 function pointOnOrthoSeg(px, py, w){
   if(w.y1 === w.y2) return py === w.y1 && px >= Math.min(w.x1, w.x2) && px <= Math.max(w.x1, w.x2);
   if(w.x1 === w.x2) return px === w.x1 && py >= Math.min(w.y1, w.y2) && py <= Math.max(w.y1, w.y2);
@@ -11128,6 +11238,24 @@ function buildElectricalNets(){
       unite(pins[0].key, pins[1].key);
     } else if(t === "t_nc" && !(ckt.timers[c.tag] && ckt.timers[c.tag].q)){
       unite(pins[0].key, pins[1].key);
+    } else if(t === "mc_full"){
+      if(!!ckt.coilsOn[c.tag]){
+        unite(pins[0].key, pins[6].key); unite(pins[1].key, pins[7].key); unite(pins[2].key, pins[8].key);
+        unite(pins[3].key, pins[9].key);
+      } else {
+        unite(pins[4].key, pins[10].key);
+      }
+    } else if(t === "timer_8p"){
+      const qOn = !!(ckt.timers[c.tag] && ckt.timers[c.tag].q);
+      if(qOn){ unite(pins[5].key, pins[0].key); unite(pins[6].key, pins[3].key); }
+      else { unite(pins[5].key, pins[1].key); unite(pins[6].key, pins[2].key); }
+    } else if(t === "btn_dual_r" || t === "btn_dual_g"){
+      if(!!c.pressed) unite(pins[2].key, pins[3].key);
+      else unite(pins[0].key, pins[1].key);
+    } else if(t === "ol_full"){
+      unite(pins[0].key, pins[5].key); unite(pins[1].key, pins[6].key); unite(pins[2].key, pins[7].key);
+      if(!!c.tripped) unite(pins[4].key, pins[9].key);
+      else unite(pins[3].key, pins[8].key);
     }
   });
 
@@ -11200,8 +11328,8 @@ function solveCircuitStep(dtSec){
     let changed = false;
     ckt.comps.forEach(c => {
       if(CKT_LIB[c.type].isCoil){
-        const pins = getCompPins(c);
-        const r0 = nets.find(pins[0].key), r1 = nets.find(pins[1].key);
+        const [cp0, cp1] = getCoilPinPair(c);
+        const r0 = nets.find(cp0.key), r1 = nets.find(cp1.key);
         if(r0 !== r1 && hasValidVoltageBetween(nets.netPots[r0], nets.netPots[r1])){
           nextCoils[c.tag] = true;
         }
@@ -11214,14 +11342,14 @@ function solveCircuitStep(dtSec){
   }
 
   ckt.comps.forEach(c => {
-    if(c.type === "timer_ton" || c.type === "timer_tof"){
+    if(c.type === "timer_ton" || c.type === "timer_tof" || c.type === "timer_8p"){
       const pt = Math.max(0.5, Number(c.pt) || CKT_LIB[c.type].defPt);
       if(!ckt.timers[c.tag]) ckt.timers[c.tag] = { et:0, pt, q:false, armed:false };
       const tm = ckt.timers[c.tag];
       tm.pt = pt;
       const inOn = !!ckt.coilsOn[c.tag];
       const prevQ = tm.q;
-      if(c.type === "timer_ton"){
+      if(c.type === "timer_ton" || c.type === "timer_8p"){
         if(inOn){
           tm.et = Math.min(pt, +(tm.et + dtSec).toFixed(2));
           tm.q = tm.et >= pt;
@@ -11245,8 +11373,8 @@ function solveCircuitStep(dtSec){
     const nextCoils = {};
     ckt.comps.forEach(c => {
       if(CKT_LIB[c.type].isCoil){
-        const pins = getCompPins(c);
-        const r0 = nets.find(pins[0].key), r1 = nets.find(pins[1].key);
+        const [cp0, cp1] = getCoilPinPair(c);
+        const r0 = nets.find(cp0.key), r1 = nets.find(cp1.key);
         if(r0 !== r1 && hasValidVoltageBetween(nets.netPots[r0], nets.netPots[r1])) nextCoils[c.tag] = true;
       }
     });
@@ -11311,6 +11439,29 @@ function solveCircuitStep(dtSec){
         ms.ang = (ms.ang + ms.dir * 22) % 360;
       } else if(pU1 || pV1 || pW1){
         ms.dir = 0; ms.mode = "CHỜ K2/K3"; ms.phaseLoss = false;
+      } else {
+        ms.dir = 0; ms.mode = "DỪNG"; ms.phaseLoss = false;
+      }
+    } else if(c.type === "motor_6p"){
+      const rW2 = nets.find(pins[0].key), rU2 = nets.find(pins[1].key), rV2 = nets.find(pins[2].key);
+      const pW2 = getSinglePhase(nets.netPots[rW2]);
+      const pU2 = getSinglePhase(nets.netPots[rU2]);
+      const pV2 = getSinglePhase(nets.netPots[rV2]);
+      const pU1 = getSinglePhase(nets.netPots[nets.find(pins[3].key)]);
+      const pV1 = getSinglePhase(nets.netPots[nets.find(pins[4].key)]);
+      const pW1 = getSinglePhase(nets.netPots[nets.find(pins[5].key)]);
+      ms.peOk = !!(nets.netPots[nets.find(pins[6].key)] && nets.netPots[nets.find(pins[6].key)].has("PE"));
+      const mainOk = pU1 && pV1 && pW1 && (new Set([pU1,pV1,pW1]).size === 3);
+      const key = (pU1||"") + (pV1||"") + (pW1||"");
+      const isCW = (key === "L1L2L3" || key === "L2L3L1" || key === "L3L1L2");
+      if(mainOk && rW2 === rU2 && rU2 === rV2 && !pW2){
+        ms.dir = isCW ? 1 : -1; ms.mode = "SAO (Y)"; ms.phaseLoss = false;
+        ms.ang = (ms.ang + ms.dir * 13) % 360;
+      } else if(mainOk && pU2 && pV2 && pW2 && (new Set([pU2,pV2,pW2]).size === 3) && pU2 !== pU1 && pV2 !== pV1 && pW2 !== pW1){
+        ms.dir = isCW ? 1 : -1; ms.mode = "TAM GIÁC (Δ)"; ms.phaseLoss = false;
+        ms.ang = (ms.ang + ms.dir * 24) % 360;
+      } else if(pU1 || pV1 || pW1){
+        ms.dir = 0; ms.mode = "CHỜ K1/K2"; ms.phaseLoss = false;
       } else {
         ms.dir = 0; ms.mode = "DỪNG"; ms.phaseLoss = false;
       }
@@ -11410,6 +11561,283 @@ function onCktGridClick(gx, gy){
   }
 }
 
+const CKT_WIRE_TYPES = [
+  { id:"auto", label:"Tự nhận pha", color:"#38bdf8", stroke:"#334155", width:3.0, desc:"Tự đổi màu theo nguồn L1/L2/L3/N/PE" },
+  { id:"L1",   label:"Pha L1",      color:"#dc2626", stroke:"#dc2626", width:3.8, desc:"Động lực pha 1 (Đỏ)" },
+  { id:"L2",   label:"Pha L2",      color:"#d97706", stroke:"#d97706", width:3.8, desc:"Động lực pha 2 (Vàng cam)" },
+  { id:"L3",   label:"Pha L3",      color:"#7c3aed", stroke:"#7c3aed", width:3.8, desc:"Động lực pha 3 (Tím)" },
+  { id:"N",    label:"Nguội N",     color:"#2563eb", stroke:"#2563eb", width:3.1, desc:"Dây trung tính / 0V (Xanh dương)" },
+  { id:"PE",   label:"Tiếp địa PE", color:"#16a34a", stroke:"#16a34a", width:3.2, desc:"Tiếp địa vỏ tủ (Xanh lá sọc vàng)" },
+  { id:"ctrl", label:"Điều khiển",  color:"#ea580c", stroke:"#ea580c", width:2.3, desc:"Dây mạch điều khiển (Cam mảnh)" }
+];
+
+function setCktWireType(wt){
+  ckt.wireType = wt;
+  if(ckt.tool !== "wire" && !ckt.running) ckt.tool = "wire";
+  sfxClick();
+  renderCktWireBar();
+  const def = CKT_WIRE_TYPES.find(x => x.id === wt);
+  if(def) toast("Đã chọn loại dây: " + def.label + " (" + def.desc + ")");
+}
+
+function cktEditSelWireType(wt){
+  if(ckt.selectedWireIdx < 0 || !ckt.wires[ckt.selectedWireIdx]) return;
+  cktPushUndo();
+  ckt.wires[ckt.selectedWireIdx].wt = wt;
+  sfxClick();
+  renderCktInspector();
+  renderCktSvg();
+}
+
+function renderCktWireBar(){
+  const bar = document.getElementById("cktWireBar");
+  if(!bar) return;
+  const show = !ckt.running && ckt.tool === "wire";
+  bar.classList.toggle("hidden", !show);
+  if(!show) return;
+  bar.innerHTML = `
+    <div class="ckt-wb-grp">
+      <span class="ckt-wb-lbl">🎨 Chọn dây:</span>
+      ${CKT_WIRE_TYPES.map(t => `
+        <button class="ckt-wt-btn ${ckt.wireType===t.id?'active':''}" onclick="setCktWireType('${t.id}')" title="${t.desc}">
+          <span class="wdot" style="background:${t.color};${t.id==='PE'?'border-color:#fde047;':''}"></span>
+          <span>${t.label}</span>
+        </button>
+      `).join("")}
+    </div>
+    <span style="font-size:11px;color:#93c5fd;font-weight:700;">🛡️ Tự bẻ góc né cọc pha khác (chống chập động lực)</span>
+  `;
+}
+
+// Compute live edit-mode phase colors + immediate standby short-circuit detection
+function computeCktEditAnalysis(){
+  const comps = ckt.comps || [];
+  const wires = ckt.wires || [];
+  const vMap = new Map();
+  const addV = (x, y) => {
+    const k = x + "," + y;
+    if(!vMap.has(k)) vMap.set(k, { x, y, k });
+    return k;
+  };
+  comps.forEach(c => getCompPins(c).forEach(p => addV(p.x, p.y)));
+  wires.forEach(w => { addV(w.x1, w.y1); addV(w.x2, w.y2); });
+
+  const parent = {};
+  vMap.forEach((_, k) => { parent[k] = k; });
+  const find = (k) => {
+    if(parent[k] === undefined) return k;
+    while(parent[k] !== k){ parent[k] = parent[parent[k]]; k = parent[k]; }
+    return k;
+  };
+  const unite = (a, b) => {
+    const ra = find(a), rb = find(b);
+    if(ra !== rb) parent[ra] = rb;
+  };
+
+  const vArr = Array.from(vMap.values());
+  wires.forEach(w => {
+    const baseK = w.x1 + "," + w.y1;
+    vArr.forEach(v => {
+      if(pointOnOrthoSeg(v.x, v.y, w)) unite(baseK, v.k);
+    });
+  });
+
+  // Standby pass: CBs ON, OL 3P straight, fuses intact, coils OFF (exact real power-on test!)
+  comps.forEach(c => {
+    const pins = getCompPins(c);
+    const t = c.type;
+    if(t === "cb_3p" || t === "ol_3p"){
+      unite(pins[0].key, pins[3].key); unite(pins[1].key, pins[4].key); unite(pins[2].key, pins[5].key);
+    } else if(t === "cb_1p" || t === "fuse" || t === "ol_nc" || t === "btn_nc" || t === "estop" || t === "ls_nc" || t === "aux_nc" || t === "t_nc"){
+      unite(pins[0].key, pins[1].key);
+    } else if(t === "mc_full"){
+      unite(pins[4].key, pins[10].key);
+    } else if(t === "timer_8p"){
+      unite(pins[5].key, pins[1].key); unite(pins[6].key, pins[2].key);
+    } else if(t === "btn_dual_r" || t === "btn_dual_g"){
+      unite(pins[0].key, pins[1].key);
+    } else if(t === "ol_full"){
+      unite(pins[0].key, pins[5].key); unite(pins[1].key, pins[6].key); unite(pins[2].key, pins[7].key);
+      unite(pins[3].key, pins[8].key);
+    }
+  });
+
+  const netPots = {};
+  vMap.forEach((_, k) => {
+    const r = find(k);
+    if(!netPots[r]) netPots[r] = new Set();
+  });
+  comps.forEach(c => {
+    getCompPins(c).forEach(p => {
+      if(p.src) netPots[find(p.key)].add(p.src);
+    });
+  });
+
+  // Detect any shorted net in Standby right while editing!
+  let shortMsg = null;
+  const shortedRoots = new Set();
+  Object.keys(netPots).forEach(r => {
+    const s = netPots[r];
+    const lives = ["L1","L2","L3"].filter(x => s.has(x));
+    if(lives.length >= 2){
+      shortedRoots.add(r);
+      if(!shortMsg) shortMsg = `💥 CHẬP PHA ĐỘNG LỰC (${lives.join(" ↔ ")} · 380V)! Hãy xóa đoạn dây nhấp nháy đỏ hoặc bấm ↩ Undo.`;
+    } else if(lives.length >= 1 && (s.has("N") || s.has("PE"))){
+      shortedRoots.add(r);
+      if(!shortMsg) shortMsg = `💥 CHẬP PHA – TRUNG TÍNH (${lives[0]} ↔ ${s.has("N")?"N":"PE"})! Hãy xóa đoạn dây nhấp nháy đỏ hoặc bấm ↩ Undo.`;
+    } else if(s.has("P24") && s.has("N24")){
+      shortedRoots.add(r);
+      if(!shortMsg) shortMsg = `💥 CHẬP NGUỒN 24VDC (+24V ↔ 0V)! Kiểm tra lại đoạn dây nhấp nháy đỏ.`;
+    }
+  });
+
+  const shortWireIdxs = [];
+  wires.forEach((w, idx) => {
+    if(shortedRoots.has(find(w.x1 + "," + w.y1))) shortWireIdxs.push(idx);
+  });
+
+  // Display-only phase propagation across open km_3p so motor cables below KM1 also show L1/L2/L3 colors!
+  const dispPots = {};
+  Object.keys(netPots).forEach(r => { dispPots[r] = new Set(netPots[r]); });
+  for(let pass=0; pass<3; pass++){
+    comps.forEach(c => {
+      if(c.type !== "km_3p" && c.type !== "mc_full") return;
+      const pins = getCompPins(c);
+      const botOff = c.type === "mc_full" ? 6 : 3;
+      for(let i=0; i<3; i++){
+        const rTop = find(pins[i].key), rBot = find(pins[i+botOff].key);
+        const pTop = getSinglePhase(dispPots[rTop]);
+        const pBot = getSinglePhase(dispPots[rBot]);
+        if(pTop && !dispPots[rBot].size) dispPots[rBot].add(pTop);
+        else if(pBot && !dispPots[rTop].size) dispPots[rTop].add(pBot);
+      }
+    });
+  }
+
+  const wirePots = wires.map(w => dispPots[find(w.x1 + "," + w.y1)] || new Set());
+  const pinPots = {};
+  vMap.forEach((_, k) => { pinPots[k] = dispPots[find(k)] || new Set(); });
+
+  return { shortMsg, shortWireIdxs, wirePots, pinPots, find, netPots };
+}
+
+// Smart Obstacle-Aware Orthogonal Wire Router: avoids passing over other component pins & prevents accidental 3-phase shorts!
+function cktSmartRouteSegments(s, e){
+  if(s.x === e.x && s.y === e.y) return [];
+
+  // Map all component pins except start and end
+  const otherPinKeys = new Set();
+  let startCompId = null, endCompId = null;
+  ckt.comps.forEach(c => {
+    getCompPins(c).forEach(p => {
+      if(p.x === s.x && p.y === s.y) startCompId = c.id;
+      else if(p.x === e.x && p.y === e.y) endCompId = c.id;
+      else otherPinKeys.add(p.key);
+    });
+  });
+
+  // Intentional Star-point shorting bar on the SAME km_3p component (e.g., K2 top 1-3-5) -> keep straight!
+  const sameCompStarBar = !!(startCompId && startCompId === endCompId && s.y === e.y);
+
+  // Collect existing wire endpoints to avoid accidental T-taps
+  const existingEndKeys = new Set();
+  ckt.wires.forEach(w => {
+    existingEndKeys.add(w.x1 + "," + w.y1);
+    existingEndKeys.add(w.x2 + "," + w.y2);
+  });
+  existingEndKeys.delete(s.x + "," + s.y);
+  existingEndKeys.delete(e.x + "," + e.y);
+
+  // Build candidate segment lists
+  const candidates = [];
+  const addCand = (pts) => {
+    const segs = [];
+    for(let i=0; i<pts.length-1; i++){
+      const a = pts[i], b = pts[i+1];
+      if(a.x === b.x && a.y === b.y) continue;
+      if(a.x < 0 || a.y < 0 || a.x >= ckt.cols || a.y > ckt.rows) return;
+      if(b.x < 0 || b.y < 0 || b.x >= ckt.cols || b.y > ckt.rows) return;
+      segs.push({ x1:a.x, y1:a.y, x2:b.x, y2:b.y });
+    }
+    if(segs.length) candidates.push(segs);
+  };
+
+  if(s.x === e.x || s.y === e.y){
+    addCand([s, e]);
+    if(!sameCompStarBar){
+      if(s.y === e.y){
+        // Detour above or below if another pin lies in between on the same row!
+        [1, -1, 2, -2].forEach(dy => {
+          const my = s.y + dy;
+          addCand([s, {x:s.x, y:my}, {x:e.x, y:my}, e]);
+        });
+      } else {
+        [1, -1, 2, -2].forEach(dx => {
+          const mx = s.x + dx;
+          addCand([s, {x:mx, y:s.y}, {x:mx, y:e.y}, e]);
+        });
+      }
+    }
+  } else {
+    // 2-segment L routes
+    addCand([s, {x:s.x, y:e.y}, e]); // V-first (usually leaves top/bottom pins vertically!)
+    addCand([s, {x:e.x, y:s.y}, e]); // H-first
+    // 3-segment Z routes via horizontal lane midY (ideal for 3-phase power busbars!)
+    const yLo = Math.min(s.y, e.y), yHi = Math.max(s.y, e.y);
+    const midYs = new Set();
+    for(let my = yLo + 1; my < yHi; my++) midYs.add(my);
+    [s.y+1, s.y-1, e.y-1, e.y+1, s.y+2, e.y-2].forEach(my => midYs.add(my));
+    midYs.forEach(my => addCand([s, {x:s.x, y:my}, {x:e.x, y:my}, e]));
+    // 3-segment Z routes via vertical lane midX
+    const xLo = Math.min(s.x, e.x), xHi = Math.max(s.x, e.x);
+    const midXs = new Set();
+    for(let mx = xLo + 1; mx < xHi; mx++) midXs.add(mx);
+    [s.x-1, s.x+1, e.x-1, e.x+1].forEach(mx => midXs.add(mx));
+    midXs.forEach(mx => addCand([s, {x:mx, y:s.y}, {x:mx, y:e.y}, e]));
+  }
+
+  const scoreCandidate = (segs) => {
+    let score = 0;
+    let totalLen = 0;
+    segs.forEach(seg => {
+      totalLen += Math.abs(seg.x2 - seg.x1) + Math.abs(seg.y2 - seg.y1);
+      // 1. Check hitting any other component pin (huge penalty!)
+      otherPinKeys.forEach(pk => {
+        const [px, py] = pk.split(",").map(Number);
+        if(pointOnOrthoSeg(px, py, seg)) score += 1000;
+      });
+      // 2. Check collinear overlap with existing wires (huge penalty — avoids merging parallel phase lanes!)
+      ckt.wires.forEach(ew => {
+        if(seg.y1 === seg.y2 && ew.y1 === ew.y2 && seg.y1 === ew.y1){
+          const a1 = Math.min(seg.x1, seg.x2), a2 = Math.max(seg.x1, seg.x2);
+          const b1 = Math.min(ew.x1, ew.x2), b2 = Math.max(ew.x1, ew.x2);
+          if(Math.min(a2, b2) > Math.max(a1, b1)) score += 350;
+        } else if(seg.x1 === seg.x2 && ew.x1 === ew.x2 && seg.x1 === ew.x1){
+          const a1 = Math.min(seg.y1, seg.y2), a2 = Math.max(seg.y1, seg.y2);
+          const b1 = Math.min(ew.y1, ew.y2), b2 = Math.max(ew.y1, ew.y2);
+          if(Math.min(a2, b2) > Math.max(a1, b1)) score += 350;
+        }
+      });
+      // 3. Check hitting unrelated wire endpoints in interior (accidental T-tap!)
+      existingEndKeys.forEach(ek => {
+        const [ex, ey] = ek.split(",").map(Number);
+        if(pointOnOrthoSeg(ex, ey, seg)) score += 120;
+      });
+    });
+    // Small tie-breaker: prefer fewer bends & shorter length
+    score += (segs.length - 1) * 3 + totalLen * 0.25;
+    return score;
+  };
+
+  let best = candidates[0] || [{ x1:s.x, y1:s.y, x2:e.x, y2:e.y }];
+  let bestScore = scoreCandidate(best);
+  for(let i=1; i<candidates.length; i++){
+    const sc = scoreCandidate(candidates[i]);
+    if(sc < bestScore){ bestScore = sc; best = candidates[i]; }
+  }
+  return best;
+}
+
 function onCktPinOrCornerClick(gx, gy, ev){
   if(Date.now() < ckt.suppressClickUntil || ckt.tool === "pan") return;
   if(ev) ev.stopPropagation();
@@ -11436,25 +11864,37 @@ function onCktPinOrCornerClick(gx, gy, ev){
     sfxClick();
     renderCktSvg();
     renderCktStatusAndVom();
-    document.getElementById("cktStMain").textContent = `Đã chọn điểm đầu (${gx},${gy}) — Chạm cọc đích (hoặc góc bẻ) để nối dây!`;
+    const ep = computeCktEditAnalysis();
+    const ps = ep.pinPots[key];
+    const phTxt = ps && ps.size ? ` [${Array.from(ps).join("/")}]` : "";
+    document.getElementById("cktStMain").textContent = `Đã chọn điểm đầu (${gx},${gy})${phTxt} — Chạm cọc đích (hoặc ô trống làm góc bẻ) để nối dây!`;
   } else {
     const s = ckt.wireStart;
     if(s.x === gx && s.y === gy){
       ckt.wireStart = null;
       renderCktSvg();
+      renderCktStatusAndVom();
       return;
     }
     cktPushUndo();
-    if(s.x === gx || s.y === gy){
-      ckt.wires.push({ x1:s.x, y1:s.y, x2:gx, y2:gy });
-    } else {
-      ckt.wires.push({ x1:s.x, y1:s.y, x2:gx, y2:s.y });
-      ckt.wires.push({ x1:gx, y1:s.y, x2:gx, y2:gy });
-    }
+    const segs = cktSmartRouteSegments(s, { x:gx, y:gy });
+    const wt = ckt.wireType || "auto";
+    segs.forEach(sg => {
+      if(wt !== "auto") sg.wt = wt;
+      ckt.wires.push(sg);
+    });
     const isPin = ckt.comps.some(c => getCompPins(c).some(p => p.x === gx && p.y === gy));
     ckt.wireStart = isPin ? null : { x:gx, y:gy };
     ckt.activePreset = "";
-    sfxClick();
+
+    // Immediately check if this wire caused a short circuit!
+    const chk = computeCktEditAnalysis();
+    if(chk.shortMsg){
+      sfxFault();
+      toast(chk.shortMsg);
+    } else {
+      sfxClick();
+    }
     renderCircuitTab();
   }
 }
@@ -11474,7 +11914,7 @@ function onCktCompClick(compId, ev){
       c.blown = false;
       sfxClick();
       toast("Đã thay cầu chì " + c.tag);
-    } else if(c.type === "ol_3p"){
+    } else if(c.type === "ol_3p" || c.type === "ol_full"){
       c.tripped = !c.tripped;
       if(c.tripped){ sfxFault(); toast("🔥 Đã kích TEST quá tải Rơ-le nhiệt " + c.tag + "!"); }
       else { sfxClick(); toast("Đã Reset Rơ-le nhiệt " + c.tag); }
@@ -11484,7 +11924,7 @@ function onCktCompClick(compId, ev){
     } else if(c.type === "sw_2pos" || c.type === "ls_no" || c.type === "ls_nc"){
       c.on = !c.on;
       sfxClick();
-    } else if(c.type === "btn_no" || c.type === "btn_nc"){
+    } else if(c.type === "btn_no" || c.type === "btn_nc" || c.type === "btn_dual_r" || c.type === "btn_dual_g"){
       c.pressed = true;
       sfxClick();
       solveCircuitStep(0);
@@ -11568,15 +12008,57 @@ function cktDeleteSelected(){
   }
 }
 
+function getWireStyle(w, potSet, isShort){
+  // Blind mode during VOM troubleshooting hides ALL wire colors
+  if(ckt.running && ckt.blindMode){
+    return { col:"#334155", width:3.0, dash:"", isPower:false };
+  }
+  if(isShort){
+    return { col:"#ef4444", width:5.0, dash:"", isPower:true, isShort:true };
+  }
+  const wt = (w && w.wt) ? w.wt : "auto";
+  // Helper to resolve color from potential set
+  const fromPot = (ps) => {
+    if(!ps || !ps.size) return null;
+    if(ps.has("L1")) return { col:"#dc2626", width:3.7, dash:"", isPower:true };
+    if(ps.has("L2")) return { col:"#d97706", width:3.7, dash:"", isPower:true };
+    if(ps.has("L3")) return { col:"#7c3aed", width:3.7, dash:"", isPower:true };
+    if(ps.has("P24")) return { col:"#ef4444", width:2.8, dash:"", isPower:false };
+    if(ps.has("N") || ps.has("N24")) return { col:"#2563eb", width:3.0, dash:"", isPower:false };
+    if(ps.has("PE")) return { col:"#16a34a", width:3.2, dash:"8 4", isPower:true };
+    return null;
+  };
+  const fromType = (t) => {
+    if(t === "L1") return { col:"#dc2626", width:3.7, dash:"", isPower:true };
+    if(t === "L2") return { col:"#d97706", width:3.7, dash:"", isPower:true };
+    if(t === "L3") return { col:"#7c3aed", width:3.7, dash:"", isPower:true };
+    if(t === "N")  return { col:"#2563eb", width:3.0, dash:"", isPower:false };
+    if(t === "PE") return { col:"#16a34a", width:3.2, dash:"8 4", isPower:true };
+    if(t === "ctrl") return { col:"#ea580c", width:2.3, dash:"", isPower:false };
+    return null;
+  };
+
+  if(ckt.running){
+    // During simulation: live energized phase takes priority; unenergized wires keep dim assigned color!
+    const live = fromPot(potSet);
+    if(live) return { ...live, width: live.width + 0.4, live:true };
+    const man = fromType(wt);
+    if(man) return { col:man.col, width:Math.max(2.2, man.width - 0.6), dash:man.dash, opacity:0.48 };
+    return { col:"#475569", width:2.5, dash:"", opacity:0.75 };
+  } else {
+    // During Edit / Design mode: manual wireType first, else auto-traced source phase!
+    const man = fromType(wt);
+    if(man) return man;
+    const tr = fromPot(potSet);
+    if(tr) return tr;
+    // Unconnected control/signal wire in distinct muted slate-orange
+    return { col:"#64748b", width:2.4, dash:"" };
+  }
+}
+
 function getWireColor(potSet){
-  if(!ckt.running || ckt.blindMode || !potSet || !potSet.size) return "#334155";
-  if(potSet.has("L1")) return "#dc2626";
-  if(potSet.has("L2")) return "#d97706";
-  if(potSet.has("L3")) return "#7c3aed";
-  if(potSet.has("P24")) return "#ef4444";
-  if(potSet.has("N") || potSet.has("N24")) return "#2563eb";
-  if(potSet.has("PE")) return "#16a34a";
-  return "#334155";
+  const st = getWireStyle(null, potSet, false);
+  return st.col;
 }
 
 function toggleCktViewStyle(){
@@ -11643,6 +12125,31 @@ function cktPaletteThumbSvg(type){
     inner = `<circle cx="16" cy="16" r="11" fill="#94a3b8" stroke="#334155" stroke-width="1.4"/><circle cx="16" cy="16" r="7.5" fill="#22c55e"/><circle cx="13.5" cy="13.5" r="2.2" fill="#dcfce7"/>`;
   } else if(type === "buzzer"){
     inner = `<circle cx="16" cy="16" r="11" fill="#1e293b" stroke="#dc2626" stroke-width="1.8"/><circle cx="16" cy="16" r="6" fill="#dc2626"/><line x1="12" y1="16" x2="20" y2="16" stroke="#fef08a" stroke-width="1.6"/>`;
+  } else if(type === "mc_full"){
+    inner = `<rect x="2" y="3" width="28" height="26" rx="2" fill="#d1d5db" stroke="#334155" stroke-width="1.2"/>
+      <rect x="2" y="9" width="28" height="14" fill="#111827"/>
+      <rect x="5" y="13" width="5" height="6" rx="1" fill="#0284c7"/><rect x="12" y="13" width="5" height="6" rx="1" fill="#0284c7"/><rect x="19" y="13" width="5" height="6" rx="1" fill="#0284c7"/>
+      <circle cx="26" cy="6" r="2" fill="#16a34a"/><circle cx="26" cy="26" r="2" fill="#16a34a"/>`;
+  } else if(type === "timer_8p"){
+    inner = `<rect x="4" y="3" width="24" height="26" rx="2.5" fill="#d6cec0" stroke="#78716c" stroke-width="1.3"/>
+      <circle cx="16" cy="16" r="8" fill="#111827" stroke="#44403c" stroke-width="1.3"/>
+      <line x1="16" y1="16" x2="19" y2="11" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="23" cy="8" r="1.8" fill="#22c55e"/>`;
+  } else if(type === "btn_dual_g" || type === "btn_dual_r"){
+    const cap = type === "btn_dual_g" ? "#16a34a" : "#dc2626";
+    inner = `<rect x="9" y="3" width="14" height="7" rx="3" fill="${cap}" stroke="#0f172a" stroke-width="1.1"/>
+      <rect x="7" y="10" width="18" height="19" rx="2" fill="#1f2937" stroke="#0f172a" stroke-width="1.2"/>
+      <circle cx="12" cy="15" r="2.2" fill="#eab308"/><circle cx="20" cy="15" r="2.2" fill="#eab308"/>
+      <circle cx="12" cy="24" r="2.2" fill="#22c55e"/><circle cx="20" cy="24" r="2.2" fill="#22c55e"/>`;
+  } else if(type === "ol_full"){
+    inner = `<rect x="2" y="5" width="28" height="22" rx="2" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+      <circle cx="10" cy="16" r="4.5" fill="#e2e8f0"/><rect x="17" y="10" width="6" height="4" rx="1" fill="#ef4444"/><rect x="17" y="17" width="6" height="4" rx="1" fill="#2563eb"/>
+      <circle cx="26" cy="12" r="2" fill="#ef4444"/><circle cx="26" cy="20" r="2" fill="#22c55e"/>`;
+  } else if(type === "motor_6p"){
+    inner = `<rect x="11" y="7" width="18" height="18" rx="3" fill="#1e293b" stroke="#0f172a" stroke-width="1.3"/>
+      <circle cx="9" cy="16" r="7" fill="#f59e0b" stroke="#b45309" stroke-width="1.2"/>
+      <circle cx="9" cy="16" r="2.5" fill="#1e293b"/>
+      <circle cx="27" cy="16" r="2.4" fill="#22c55e"/>`;
   }
   return `<span class="cc-svg"><svg viewBox="0 0 32 32">${inner}</svg></span>`;
 }
@@ -11655,7 +12162,24 @@ function cktScrewSvg(cx, cy, r){
           <line x1="${cx+rr*0.65}" y1="${cy-rr*0.65}" x2="${cx-rr*0.65}" y2="${cy+rr*0.65}" stroke="#334155" stroke-width="1.1"/>`;
 }
 
-// REAL-WORLD ELECTRICAL CABINET HARDWARE RENDERER (30 DEVICES, v3.6)
+function cktRingTermSvg(cx, cy, ringCol, r){
+  const rr = r || 5.8;
+  return `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${ringCol}" stroke="#0f172a" stroke-width="1.1"/>
+          <circle cx="${cx}" cy="${cy}" r="${(rr*0.52).toFixed(1)}" fill="#1e293b"/>`;
+}
+
+function cktOrangeFanSvg(cx, cy, ang, r){
+  const rr = r || 22;
+  return `<g transform="translate(${cx},${cy}) rotate(${ang.toFixed(0)})">
+    <path d="M 0 0 C ${-rr*0.4} ${-rr*0.95}, ${rr*0.45} ${-rr*1.0}, ${rr*0.18} ${-rr*0.2} Z" fill="#f59e0b" stroke="#b45309" stroke-width="1"/>
+    <path d="M 0 0 C ${rr*0.95} ${-rr*0.4}, ${rr*1.0} ${rr*0.45}, ${rr*0.2} ${rr*0.18} Z" fill="#fb923c" stroke="#b45309" stroke-width="1"/>
+    <path d="M 0 0 C ${rr*0.4} ${rr*0.95}, ${-rr*0.45} ${rr*1.0}, ${-rr*0.18} ${rr*0.2} Z" fill="#f59e0b" stroke="#b45309" stroke-width="1"/>
+    <path d="M 0 0 C ${-rr*0.95} ${rr*0.4}, ${-rr*1.0} ${-rr*0.45}, ${-rr*0.2} ${-rr*0.18} Z" fill="#fb923c" stroke="#b45309" stroke-width="1"/>
+    <circle cx="0" cy="0" r="${(rr*0.24).toFixed(1)}" fill="#1e293b" stroke="#facc15" stroke-width="1.4"/>
+  </g>`;
+}
+
+// REAL-WORLD 3D ELECTRICAL CABINET HARDWARE RENDERER (36 DEVICES, v3.8)
 function drawCktCompRealSvg(c){
   const G = CKT_GRID;
   const x = c.x * G, y = c.y * G;
@@ -11663,267 +12187,329 @@ function drawCktCompRealSvg(c){
   const isRun = ckt.running;
   let g = "";
 
-  // 1. DIN TERMINAL BLOCKS & POWER SUPPLIES
   if(t === "src_3p"){
     const cols = ["#dc2626","#d97706","#7c3aed","#2563eb","#16a34a"];
-    const bgCols = ["#fee2e2","#fef3c7","#f3e8ff","#dbeafe","#dcfce7"];
     const lbls = ["L1","L2","L3","N","PE"];
-    // DIN rail strip behind terminal blocks
-    g += `<rect x="${x-20}" y="${y-32}" width="${4*G+40}" height="28" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="1.6" filter="url(#cktSh)"/>`;
-    g += `<rect x="${x-20}" y="${y-22}" width="${4*G+40}" height="8" fill="#64748b" opacity="0.4"/>`;
     lbls.forEach((l, i) => {
       const px = x + i*G;
-      g += `<rect x="${px-15}" y="${y-30}" width="30" height="24" rx="3" fill="${bgCols[i]}" stroke="${cols[i]}" stroke-width="1.6"/>`;
-      g += `<rect x="${px-15}" y="${y-30}" width="30" height="6" rx="2" fill="${cols[i]}"/>`;
-      g += `<text x="${px}" y="${y-14}" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="900" fill="${cols[i]}">${l}</text>`;
-      g += `<line x1="${px}" y1="${y-6}" x2="${px}" y2="${y}" stroke="${cols[i]}" stroke-width="3.2"/>`;
+      g += `<text x="${px}" y="${y-14}" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="900" fill="${cols[i]}">${l}</text>`;
+      g += cktRingTermSvg(px, y, cols[i], 7.5);
     });
   } else if(t === "src_1p"){
-    g += `<rect x="${x-18}" y="${y-32}" width="${G+36}" height="28" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="1.6" filter="url(#cktSh)"/>`;
-    g += `<rect x="${x-14}" y="${y-29}" width="28" height="22" rx="3" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>`;
-    g += `<text x="${x}" y="${y-14}" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="900" fill="#dc2626">L</text>`;
-    g += `<rect x="${x+G-14}" y="${y-29}" width="28" height="22" rx="3" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>`;
-    g += `<text x="${x+G}" y="${y-14}" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="900" fill="#2563eb">N</text>`;
-    g += `<line x1="${x}" y1="${y-7}" x2="${x}" y2="${y}" stroke="#dc2626" stroke-width="3"/>`;
-    g += `<line x1="${x+G}" y1="${y-7}" x2="${x+G}" y2="${y}" stroke="#2563eb" stroke-width="3"/>`;
+    g += `<text x="${x}" y="${y-14}" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="900" fill="#dc2626">L</text>`;
+    g += cktRingTermSvg(x, y, "#dc2626", 7.5);
+    g += `<text x="${x+G}" y="${y-14}" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="900" fill="#2563eb">N</text>`;
+    g += cktRingTermSvg(x+G, y, "#2563eb", 7.5);
   } else if(t === "src_24v"){
-    // Industrial DIN SMPS 24VDC (Mean Well MDR / NDR style)
     g += `<rect x="${x-18}" y="${y-36}" width="${G+36}" height="32" rx="4" fill="#cbd5e1" stroke="#334155" stroke-width="1.8" filter="url(#cktSh)"/>`;
     g += `<rect x="${x-14}" y="${y-32}" width="${G+28}" height="12" rx="2" fill="#1e293b"/>`;
     g += `<text x="${x+G/2-4}" y="${y-23}" text-anchor="middle" font-family="monospace" font-size="9" font-weight="900" fill="#38bdf8">24VDC PSU</text>`;
     g += `<circle cx="${x+G+9}" cy="${y-26}" r="2.6" fill="#22c55e"/>`;
-    g += `<text x="${x}" y="${y-9}" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="900" fill="#dc2626">+24V</text>`;
-    g += `<text x="${x+G}" y="${y-9}" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="900" fill="#0f172a">0V</text>`;
-    g += `<line x1="${x}" y1="${y-4}" x2="${x}" y2="${y}" stroke="#dc2626" stroke-width="3"/>`;
-    g += `<line x1="${x+G}" y1="${y-4}" x2="${x+G}" y2="${y}" stroke="#0f172a" stroke-width="3"/>`;
+    g += cktRingTermSvg(x, y, "#dc2626", 6.2);
+    g += cktRingTermSvg(x+G, y, "#2563eb", 6.2);
+    g += `<text x="${x}" y="${y-9}" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="900" fill="#dc2626">+24V</text>`;
+    g += `<text x="${x+G}" y="${y-9}" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="900" fill="#0f172a">0V</text>`;
   } else if(t === "node_l" || t === "node_n"){
     const isL = t === "node_l";
     const col = isL ? "#dc2626" : "#2563eb";
-    const bg  = isL ? "#fee2e2" : "#dbeafe";
-    g += `<rect x="${x-15}" y="${y-28}" width="30" height="24" rx="4" fill="${bg}" stroke="${col}" stroke-width="1.8" filter="url(#cktSh)"/>`;
-    g += `<rect x="${x-15}" y="${y-28}" width="30" height="6" rx="2" fill="${col}"/>`;
-    g += `<text x="${x}" y="${y-11}" text-anchor="middle" font-size="11" font-weight="900" fill="${col}">${isL?"L":"N"}</text>`;
-    g += `<line x1="${x}" y1="${y-4}" x2="${x}" y2="${y}" stroke="${col}" stroke-width="3"/>`;
-  }
-
-  // 2. APTOMAT MCB 3P (Schneider Acti9 / LS BKN / Mitsubishi style)
-  else if(t === "cb_3p"){
+    g += `<text x="${x}" y="${y-13}" text-anchor="middle" font-size="11.5" font-weight="900" fill="${col}">${isL?"L":"N"}</text>`;
+    g += cktRingTermSvg(x, y, col, 7.2);
+  } else if(t === "cb_3p"){
     const closed = c.on !== false;
-    const w = 2*G + 30;
-    const x0 = x - 15;
-    // Outer white-grey polycarbonate DIN breaker chassis
-    g += `<rect x="${x0}" y="${y+5}" width="${w}" height="70" rx="5" fill="#f1f5f9" stroke="#334155" stroke-width="1.8" filter="url(#cktSh)"/>`;
-    // Top & Bottom terminal recesses
-    g += `<rect x="${x0+2}" y="${y+6}" width="${w-4}" height="14" rx="2" fill="#cbd5e1"/>`;
-    g += `<rect x="${x0+2}" y="${y+60}" width="${w-4}" height="14" rx="2" fill="#cbd5e1"/>`;
-    // 3 Pole dividers + 6 terminal screws + pole numbers
+    const w = 2*G + 34, x0 = x - 17;
+    g += `<rect x="${x0}" y="${y+3}" width="${w}" height="74" rx="5" fill="#d1d5db" stroke="#475569" stroke-width="1.8" filter="url(#cktSh)"/>`;
+    g += `<rect x="${x0+3}" y="${y+13}" width="${w-6}" height="54" rx="3" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1"/>`;
     for(let i=0;i<3;i++){
       const px = x + i*G;
-      if(i > 0) g += `<line x1="${px-G/2}" y1="${y+5}" x2="${px-G/2}" y2="${y+75}" stroke="#94a3b8" stroke-width="1.1"/>`;
-      g += `<line x1="${px}" y1="${y}" x2="${px}" y2="${y+10}" stroke="#334155" stroke-width="2.6"/>`;
-      g += `<line x1="${px}" y1="${y+70}" x2="${px}" y2="${y+80}" stroke="#334155" stroke-width="2.6"/>`;
-      g += cktScrewSvg(px, y+13, 4.2);
-      g += cktScrewSvg(px, y+67, 4.2);
+      if(i > 0) g += `<line x1="${px-G/2}" y1="${y+5}" x2="${px-G/2}" y2="${y+75}" stroke="#9ca3af" stroke-width="1.2"/>`;
+      g += cktRingTermSvg(px, y, "#ef4444", 5.8);
+      g += cktRingTermSvg(px, y+80, "#ef4444", 5.8);
     }
-    // Nameplate stripe
-    g += `<rect x="${x0+4}" y="${y+22}" width="${w-8}" height="10" rx="1.5" fill="#0f172a"/>`;
-    g += `<text x="${x+G}" y="${y+29.5}" text-anchor="middle" font-family="monospace" font-size="7.8" font-weight="900" fill="#38bdf8">MCB 3P · C32 400V~</text>`;
-    // Status indicator window (I-ON red/green vs O-OFF)
-    g += `<rect x="${x0+10}" y="${y+34}" width="${w-20}" height="7" rx="1.5" fill="${closed?'#dc2626':'#16a34a'}"/>`;
-    g += `<text x="${x+G}" y="${y+39.8}" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="900" fill="#fff">${closed?'I · ON (ĐÓNG)':'O · OFF (CẮT)'}</text>`;
-    // Linked 3-pole toggle handle (shifts UP when ON, DOWN when OFF)
-    const hy = closed ? (y + 42) : (y + 49);
-    g += `<rect x="${x0+7}" y="${hy}" width="${w-14}" height="10" rx="3" fill="${closed?'#1d4ed8':'#475569'}" stroke="#0f172a" stroke-width="1.4"/>`;
-    g += `<line x1="${x0+12}" y1="${hy+5}" x2="${x0+w-12}" y2="${hy+5}" stroke="${closed?'#93c5fd':'#94a3b8'}" stroke-width="1.5"/>`;
-    // External tag badge
+    g += `<text x="${x+G}" y="${y+24}" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" font-weight="900" fill="#1e293b">AC/25A</text>`;
+    for(let i=0;i<3;i++){
+      const px = x + i*G;
+      g += `<rect x="${px-4}" y="${y+28}" width="8" height="4.5" rx="1" fill="${closed?'#dc2626':'#16a34a'}"/>`;
+    }
+    const hy = closed ? (y + 35) : (y + 46);
+    g += `<rect x="${x0+10}" y="${hy}" width="${w-20}" height="15" rx="3" fill="${closed?'#2563eb':'#64748b'}" stroke="#1e3a8a" stroke-width="1.5"/>`;
+    for(let i=0;i<3;i++){
+      const px = x + i*G;
+      g += `<rect x="${px-8}" y="${hy+2}" width="16" height="11" rx="2" fill="${closed?'#1d4ed8':'#475569'}" stroke="#93c5fd" stroke-width="0.9"/>`;
+    }
+    g += `<line x1="${x0+13}" y1="${hy+7.5}" x2="${x0+w-13}" y2="${hy+7.5}" stroke="#bfdbfe" stroke-width="2" opacity="0.8"/>`;
     g += `<text x="${x0+w+6}" y="${y+38}" font-size="11" font-weight="900" fill="${closed?'#1d4ed8':'#dc2626'}">${c.tag}</text>`;
-    g += `<text x="${x0+w+6}" y="${y+51}" font-size="9" font-weight="800" fill="${closed?'#15803d':'#dc2626'}">${closed?'BẬT':'CẮT'}</text>`;
-  }
-
-  // 3. APTOMAT MCB 1P
-  else if(t === "cb_1p"){
+    g += `<text x="${x0+w+6}" y="${y+50}" font-size="9" font-weight="800" fill="${closed?'#15803d':'#dc2626'}">${closed?'BẬT':'CẮT'}</text>`;
+  } else if(t === "cb_1p"){
     const closed = c.on !== false;
-    g += `<rect x="${x-20}" y="${y+5}" width="40" height="70" rx="4" fill="#f1f5f9" stroke="#334155" stroke-width="1.8" filter="url(#cktSh)"/>`;
-    g += `<rect x="${x-18}" y="${y+6}" width="36" height="13" rx="2" fill="#cbd5e1"/>`;
-    g += `<rect x="${x-18}" y="${y+61}" width="36" height="13" rx="2" fill="#cbd5e1"/>`;
-    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+10}" stroke="#334155" stroke-width="2.5"/>`;
-    g += `<line x1="${x}" y1="${y+70}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.5"/>`;
-    g += cktScrewSvg(x, y+12.5, 4);
-    g += cktScrewSvg(x, y+67.5, 4);
-    g += `<rect x="${x-16}" y="${y+21}" width="32" height="9" rx="1.5" fill="#0f172a"/>`;
-    g += `<text x="${x}" y="${y+28}" text-anchor="middle" font-family="monospace" font-size="7" font-weight="900" fill="#38bdf8">1P C6</text>`;
-    g += `<rect x="${x-13}" y="${y+32}" width="26" height="7" rx="1.5" fill="${closed?'#dc2626':'#16a34a'}"/>`;
-    g += `<text x="${x}" y="${y+37.8}" text-anchor="middle" font-family="monospace" font-size="6.5" font-weight="900" fill="#fff">${closed?'I-ON':'O-OFF'}</text>`;
-    const hy = closed ? (y + 42) : (y + 49);
-    g += `<rect x="${x-14}" y="${hy}" width="28" height="10" rx="2.5" fill="${closed?'#1d4ed8':'#475569'}" stroke="#0f172a" stroke-width="1.3"/>`;
+    g += `<rect x="${x-20}" y="${y+4}" width="40" height="72" rx="4" fill="#d1d5db" stroke="#475569" stroke-width="1.7" filter="url(#cktSh)"/>`;
+    g += `<rect x="${x-17}" y="${y+13}" width="34" height="54" rx="2.5" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1"/>`;
+    g += cktRingTermSvg(x, y, "#ef4444", 5.5);
+    g += cktRingTermSvg(x, y+80, "#ef4444", 5.5);
+    g += `<text x="${x}" y="${y+24}" text-anchor="middle" font-family="monospace" font-size="7.5" font-weight="900" fill="#1e293b">1P C6</text>`;
+    g += `<rect x="${x-8}" y="${y+28}" width="16" height="5" rx="1" fill="${closed?'#dc2626':'#16a34a'}"/>`;
+    const hy = closed ? (y + 36) : (y + 47);
+    g += `<rect x="${x-13}" y="${hy}" width="26" height="13" rx="2.5" fill="${closed?'#2563eb':'#64748b'}" stroke="#1e3a8a" stroke-width="1.4"/>`;
     g += `<text x="${x+24}" y="${y+38}" font-size="10.5" font-weight="900" fill="#0f172a">${c.tag}</text>`;
     g += `<text x="${x+24}" y="${y+50}" font-size="8.5" font-weight="800" fill="${closed?'#15803d':'#dc2626'}">${closed?'BẬT':'CẮT'}</text>`;
-  }
-
-  // 4. CẦU CHÌ ỐNG DIN (RT18-32)
-  else if(t === "fuse"){
+  } else if(t === "fuse"){
     const ok = !c.blown;
-    g += `<rect x="${x-16}" y="${y+6}" width="32" height="68" rx="4" fill="#f8fafc" stroke="${ok?'#475569':'#dc2626'}" stroke-width="1.8" filter="url(#cktSh)"/>`;
-    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+10}" stroke="#334155" stroke-width="2.4"/>`;
-    g += `<line x1="${x}" y1="${y+70}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.4"/>`;
-    g += cktScrewSvg(x, y+13, 3.8);
-    g += cktScrewSvg(x, y+67, 3.8);
-    // Hinged cartridge carrier
+    g += `<rect x="${x-16}" y="${y+6}" width="32" height="68" rx="4" fill="#f1f5f9" stroke="${ok?'#475569':'#dc2626'}" stroke-width="1.8" filter="url(#cktSh)"/>`;
+    g += cktRingTermSvg(x, y, "#d97706", 5.2);
+    g += cktRingTermSvg(x, y+80, "#d97706", 5.2);
     g += `<rect x="${x-11}" y="${y+21}" width="22" height="38" rx="3" fill="${ok?'#e2e8f0':'#fee2e2'}" stroke="${ok?'#64748b':'#dc2626'}" stroke-width="1.5"/>`;
-    // Ceramic fuse cartridge visible through slot
     g += `<rect x="${x-5}" y="${y+25}" width="10" height="30" rx="2" fill="#fefce8" stroke="#ca8a04" stroke-width="1.2"/>`;
     g += `<rect x="${x-5}" y="${y+25}" width="10" height="6" fill="#94a3b8"/><rect x="${x-5}" y="${y+49}" width="10" height="6" fill="#94a3b8"/>`;
     if(!ok) g += `<line x1="${x-6}" y1="${y+35}" x2="${x+6}" y2="${y+45}" stroke="#dc2626" stroke-width="2.5"/>`;
-    // Blown indicator LED
     g += `<circle cx="${x+7}" cy="${y+28}" r="2.6" fill="${ok?'#cbd5e1':'#ef4444'}"/>`;
     g += `<text x="${x+20}" y="${y+43}" font-size="10.5" font-weight="900" fill="${ok?'#0f172a':'#dc2626'}">${c.tag}${ok?'':' (ĐỨT!)'}</text>`;
-  }
+  } else if(t === "mc_full"){
+    const closed = isRun && !!ckt.coilsOn[c.tag];
+    const w = 5*G + 36, x0 = x - 18;
+    g += `<rect x="${x0}" y="${y-2}" width="${w}" height="84" rx="5" fill="#d1d5db" stroke="${closed?'#22c55e':'#475569'}" stroke-width="${closed?2.4:1.8}" filter="url(#cktSh)"/>`;
+    g += `<rect x="${x0+3}" y="${y+18}" width="${w-6}" height="44" rx="3" fill="#111827" stroke="#000" stroke-width="1.2"/>`;
+    const plY = closed ? (y + 24) : (y + 22);
+    const plCol = closed ? "#38bdf8" : "#0369a1";
+    const plStrk = closed ? "#bae6fd" : "#0ea5e9";
+    for(let i=0;i<3;i++){
+      const bx = x + i*G + 6;
+      g += `<rect x="${bx-11}" y="${plY}" width="22" height="17" rx="2.5" fill="${plCol}" stroke="${plStrk}" stroke-width="1.4"/>`;
+      g += `<rect x="${bx-6}" y="${plY+4}" width="12" height="9" rx="1.5" fill="${closed?'#0284c7':'#0c4a6e'}"/>`;
+    }
+    g += `<line x1="${x-4}" y1="${plY+8.5}" x2="${x+2*G+16}" y2="${plY+8.5}" stroke="${closed?'#e0f2fe':'#38bdf8'}" stroke-width="2.2"/>`;
+    g += `<circle cx="${x+4.2*G}" cy="${y+31}" r="4.5" fill="${closed?'#22c55e':'#334155'}" stroke="#94a3b8" stroke-width="1"/>`;
+    g += `<text x="${x+4.2*G}" y="${y+47}" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="900" fill="${closed?'#4ade80':'#f8fafc'}">${c.tag}</text>`;
+    g += `<text x="${x+1.3*G}" y="${y+55}" text-anchor="middle" font-family="Consolas,monospace" font-size="9.2" font-weight="900" fill="#e2e8f0">AC/220V${closed?' · HÚT':''}</text>`;
 
-  // 5. RƠ-LE NHIỆT 3P (Mitsubishi TH-T / Schneider LRD style)
-  else if(t === "ol_3p"){
+    const topMeta = [
+      {lbl:"1/L1", col:"#d97706"}, {lbl:"3/L2", col:"#d97706"}, {lbl:"5/L3", col:"#d97706"},
+      {lbl:"13/NO",col:"#16a34a"}, {lbl:"21/NC",col:"#dc2626"}, {lbl:"A1",   col:"#f59e0b"}
+    ];
+    const botMeta = [
+      {lbl:"2/T1", col:"#d97706"}, {lbl:"4/T2", col:"#d97706"}, {lbl:"6/T3", col:"#d97706"},
+      {lbl:"14/NO",col:"#16a34a"}, {lbl:"22/NC",col:"#dc2626"}, {lbl:"A2",   col:"#f59e0b"}
+    ];
+    topMeta.forEach((m, i) => {
+      const px = x + i*G;
+      if(i > 0) g += `<line x1="${px-G/2}" y1="${y-2}" x2="${px-G/2}" y2="${y+17}" stroke="#9ca3af" stroke-width="1"/>`;
+      g += cktRingTermSvg(px, y, m.col, 5.6);
+      g += `<text x="${px}" y="${y+14}" text-anchor="middle" font-family="Consolas,monospace" font-size="7.4" font-weight="900" fill="#111827">${m.lbl}</text>`;
+    });
+    botMeta.forEach((m, i) => {
+      const px = x + i*G;
+      if(i > 0) g += `<line x1="${px-G/2}" y1="${y+63}" x2="${px-G/2}" y2="${y+82}" stroke="#9ca3af" stroke-width="1"/>`;
+      g += `<text x="${px}" y="${y+71}" text-anchor="middle" font-family="Consolas,monospace" font-size="7.4" font-weight="900" fill="#111827">${m.lbl}</text>`;
+      g += cktRingTermSvg(px, y+80, m.col, 5.6);
+    });
+  } else if(t === "timer_8p"){
+    const on = isRun && !!ckt.coilsOn[c.tag];
+    const tm = ckt.timers[c.tag];
+    const qOn = isRun && !!(tm && tm.q);
+    const pt = Number(c.pt || 5);
+    const et = tm ? tm.et : 0;
+    const w = 3*G + 36, x0 = x - 18;
+    const cx = x + 1.5*G, cy = y + 44;
+
+    g += `<rect x="${x0}" y="${y-2}" width="${w}" height="84" rx="6" fill="#d6cec0" stroke="${qOn?'#22c55e':(on?'#ea580c':'#78716c')}" stroke-width="${on?2.4:1.8}" filter="url(#cktSh)"/>`;
+    const tTop = [
+      {lbl:"3/NO",col:"#16a34a"},{lbl:"4/NC",col:"#d97706"},{lbl:"5/NC",col:"#d97706"},{lbl:"6/NO",col:"#16a34a"}
+    ];
+    tTop.forEach((m, i) => {
+      const px = x + i*G;
+      g += cktRingTermSvg(px, y, m.col, 5.5);
+      g += `<text x="${px}" y="${y+12.5}" text-anchor="middle" font-family="Consolas,monospace" font-size="7" font-weight="900" fill="#292524">${m.lbl}</text>`;
+    });
+    g += `<text x="${cx}" y="${y+21}" text-anchor="middle" font-size="7.6" font-weight="900" fill="#7c2d12">On-Delay Timer Relay</text>`;
+    g += `<circle cx="${cx-6}" cy="${cy}" r="20.5" fill="#111827" stroke="#44403c" stroke-width="2"/>`;
+    g += `<circle cx="${cx-6}" cy="${cy}" r="17.5" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="2 3.5"/>`;
+    const ratio = pt > 0 ? Math.min(1, et / pt) : 0;
+    const dialAng = -130 + ratio * 260;
+    g += `<g transform="translate(${cx-6},${cy}) rotate(${dialAng.toFixed(0)})">
+            <circle cx="0" cy="0" r="8.5" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/>
+            <line x1="0" y1="0" x2="0" y2="-13" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round"/>
+          </g>`;
+    g += `<text x="${cx-6}" y="${cy+15}" text-anchor="middle" font-family="monospace" font-size="6.4" font-weight="900" fill="#fde047">${et.toFixed(1)}/${pt.toFixed(0)}s</text>`;
+    g += `<circle cx="${x0+w-17}" cy="${y+31}" r="3.4" fill="${on?'#22c55e':'#57534e'}" stroke="#1c1917" stroke-width="0.9"/>`;
+    g += `<text x="${x0+w-17}" y="${y+40}" text-anchor="middle" font-size="6.2" font-weight="900" fill="#292524">PWR</text>`;
+    g += `<circle cx="${x0+w-17}" cy="${y+48}" r="3.4" fill="${qOn?'#ef4444':'#57534e'}" stroke="#1c1917" stroke-width="0.9"/>`;
+    g += `<text x="${x0+w-17}" y="${y+57}" text-anchor="middle" font-size="6.2" font-weight="900" fill="#292524">UP</text>`;
+    g += `<text x="${x0+w+6}" y="${y+44}" font-size="11.5" font-weight="900" fill="${qOn?'#15803d':'#0f172a'}">${c.tag}</text>`;
+
+    const tBot = [
+      {lbl:"2/A1",col:"#dc2626"},{lbl:"1/COM",col:"#d97706"},{lbl:"8/COM",col:"#d97706"},{lbl:"7/A2",col:"#2563eb"}
+    ];
+    tBot.forEach((m, i) => {
+      const px = x + i*G;
+      g += `<text x="${px}" y="${y+71}" text-anchor="middle" font-family="Consolas,monospace" font-size="7" font-weight="900" fill="#292524">${m.lbl}</text>`;
+      g += cktRingTermSvg(px, y+80, m.col, 5.5);
+    });
+  } else if(t === "btn_dual_r" || t === "btn_dual_g"){
+    const isG = t === "btn_dual_g";
+    const pressed = !!c.pressed;
+    const capCol = isG ? (pressed ? "#15803d" : "#22c55e") : (pressed ? "#991b1b" : "#ef4444");
+    const capDark = isG ? "#14532d" : "#7f1d1d";
+    const cx = x + G/2;
+    const capY = pressed ? (y - 23) : (y - 29);
+
+    g += `<rect x="${cx-15}" y="${capY}" width="30" height="14" rx="5" fill="${capCol}" stroke="${capDark}" stroke-width="1.5" filter="url(#cktSh)"/>`;
+    g += `<ellipse cx="${cx}" cy="${capY+3}" rx="12" ry="3.2" fill="#ffffff" opacity="0.32"/>`;
+    g += `<rect x="${cx-18}" y="${y-15}" width="36" height="9" rx="2.5" fill="#16a34a" stroke="#14532d" stroke-width="1.2"/>`;
+    g += `<rect x="${x-14}" y="${y-7}" width="${G+28}" height="94" rx="5" fill="#111827" stroke="${pressed?(isG?'#4ade80':'#f87171'):'#334155'}" stroke-width="1.8" filter="url(#cktSh)"/>`;
+    g += `<rect x="${x-9}" y="${y-4}" width="${G+18}" height="24" rx="3" fill="#1f2937" stroke="#374151" stroke-width="1"/>`;
+    g += cktRingTermSvg(x, y, "#eab308", 5.8);
+    g += cktRingTermSvg(x+G, y, "#eab308", 5.8);
+    g += `<text x="${x}" y="${y+15}" text-anchor="middle" font-family="monospace" font-size="8" font-weight="900" fill="#fde047">11</text>`;
+    g += `<text x="${x+G}" y="${y+15}" text-anchor="middle" font-family="monospace" font-size="8" font-weight="900" fill="#fde047">12</text>`;
+    g += `<text x="${cx}" y="${y+35}" text-anchor="middle" font-size="9.5" font-weight="900" fill="${isG?'#4ade80':'#f87171'}">${c.tag}</text>`;
+    g += `<text x="${cx}" y="${y+47}" text-anchor="middle" font-family="monospace" font-size="7.5" font-weight="900" fill="${pressed?'#fde047':'#94a3b8'}">${pressed?'ĐANG NHẤN!':'NC:11-12'}</text>`;
+    g += `<rect x="${x-9}" y="${y+60}" width="${G+18}" height="24" rx="3" fill="#1f2937" stroke="#374151" stroke-width="1"/>`;
+    g += `<text x="${x}" y="${y+69}" text-anchor="middle" font-family="monospace" font-size="8" font-weight="900" fill="#86efac">23</text>`;
+    g += `<text x="${x+G}" y="${y+69}" text-anchor="middle" font-family="monospace" font-size="8" font-weight="900" fill="#86efac">24</text>`;
+    g += cktRingTermSvg(x, y+80, "#22c55e", 5.8);
+    g += cktRingTermSvg(x+G, y+80, "#22c55e", 5.8);
+  } else if(t === "ol_full"){
     const tr = !!c.tripped;
-    const w = 2*G + 30;
-    const x0 = x - 15;
-    // Copper top bus prongs (plug into contactor)
+    const w = 4*G + 36, x0 = x - 18;
+    g += `<rect x="${x0}" y="${y-2}" width="${w}" height="84" rx="5" fill="#334155" stroke="${tr?'#ef4444':'#0f172a'}" stroke-width="${tr?2.4:1.8}" filter="url(#cktSh)"/>`;
+    g += `<rect x="${x0+3}" y="${y+17}" width="${w-6}" height="46" rx="3" fill="#1e293b"/>`;
+    const dcx = x + 18, dcy = y + 40;
+    g += `<circle cx="${dcx}" cy="${dcy}" r="14" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>`;
+    g += `<circle cx="${dcx}" cy="${dcy}" r="8" fill="#475569"/>`;
+    g += `<line x1="${dcx-5}" y1="${dcy-3}" x2="${dcx+5}" y2="${dcy+3}" stroke="#fde047" stroke-width="2.2"/>`;
+    g += `<rect x="${x+44}" y="${y+24}" width="34" height="14" rx="2.5" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2"/>`;
+    g += `<text x="${x+61}" y="${y+33.5}" text-anchor="middle" font-size="7.5" font-weight="900" fill="#fff">TEST</text>`;
+    g += `<rect x="${x+44}" y="${y+42}" width="34" height="14" rx="2.5" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.2"/>`;
+    g += `<text x="${x+61}" y="${y+51.5}" text-anchor="middle" font-size="7.5" font-weight="900" fill="#fff">RESET</text>`;
+    g += `<rect x="${x+88}" y="${y+24}" width="66" height="32" rx="3" fill="${tr?'#fef08a':'#0f172a'}" stroke="${tr?'#ef4444':'#475569'}" stroke-width="1.4"/>`;
+    g += `<text x="${x+121}" y="${y+38}" text-anchor="middle" font-size="9" font-weight="900" fill="${tr?'#dc2626':'#4ade80'}">${c.tag} · ${tr?'TRIP!':'OK'}</text>`;
+    g += `<text x="${x+121}" y="${y+50}" text-anchor="middle" font-family="monospace" font-size="7.2" font-weight="900" fill="${tr?'#b91c1c':'#94a3b8'}">95-96 | 97-98</text>`;
+    const tP = [{l:"1/L1",c:"#d97706"},{l:"3/L2",c:"#d97706"},{l:"5/L3",c:"#d97706"},{l:"95NC",c:"#dc2626"},{l:"97NO",c:"#16a34a"}];
+    const bP = [{l:"2/T1",c:"#d97706"},{l:"4/T2",c:"#d97706"},{l:"6/T3",c:"#d97706"},{l:"96NC",c:"#dc2626"},{l:"98NO",c:"#16a34a"}];
+    tP.forEach((m,i)=>{
+      const px = x + i*G;
+      g += cktRingTermSvg(px, y, m.c, 5.5);
+      g += `<text x="${px}" y="${y+13}" text-anchor="middle" font-family="monospace" font-size="7.2" font-weight="900" fill="#e2e8f0">${m.l}</text>`;
+    });
+    bP.forEach((m,i)=>{
+      const px = x + i*G;
+      g += `<text x="${px}" y="${y+71}" text-anchor="middle" font-family="monospace" font-size="7.2" font-weight="900" fill="#e2e8f0">${m.l}</text>`;
+      g += cktRingTermSvg(px, y+80, m.c, 5.5);
+    });
+  } else if(t === "motor_6p"){
+    const ms = ckt.motors[c.id] || { dir:0, mode:"DỪNG", phaseLoss:false, ang:0, peOk:false };
+    const spinOn = isRun && ms.dir !== 0;
+    const cx = x + G, cy = y + G;
+    const shellCol = ms.phaseLoss ? "#991b1b" : (spinOn ? "#1e3a5f" : "#374151");
+
+    g += `<rect x="${x-24}" y="${y+14}" width="${2*G+48}" height="52" rx="12" fill="${shellCol}" stroke="#0f172a" stroke-width="2.2" filter="url(#cktSh)"/>`;
+    for(let fy=y+21; fy<=y+59; fy+=7){
+      g += `<line x1="${x-18}" y1="${fy}" x2="${x+2*G+18}" y2="${fy}" stroke="#64748b" stroke-width="2" opacity="0.45"/>`;
+    }
+    g += `<rect x="${x-12}" y="${y+64}" width="22" height="9" rx="2" fill="#1e293b"/>`;
+    g += `<rect x="${x+2*G-10}" y="${y+64}" width="22" height="9" rx="2" fill="#1e293b"/>`;
+    g += `<rect x="${x-4}" y="${y+10}" width="${2*G+8}" height="60" rx="5" fill="#111827" stroke="${spinOn?'#22c55e':'#475569'}" stroke-width="${spinOn?2.2:1.5}"/>`;
+    g += `<text x="${cx}" y="${y+33}" text-anchor="middle" font-size="8.2" font-weight="900" fill="#e2e8f0">3-Phase</text>`;
+    g += `<text x="${cx}" y="${y+43}" text-anchor="middle" font-size="7.2" font-weight="800" fill="#94a3b8">Induction Motor</text>`;
+    g += `<text x="${cx}" y="${y+53}" text-anchor="middle" font-family="monospace" font-size="7.8" font-weight="900" fill="#fde047">AC/380V</text>`;
+
+    g += `<circle cx="${x-30}" cy="${cy}" r="25" fill="rgba(15,23,42,0.12)" stroke="${spinOn?'#f59e0b':'#94a3b8'}" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+    g += cktOrangeFanSvg(x-30, cy, ms.ang || 0, 23);
+
+    ["W2","U2","V2"].forEach((l, i) => {
+      const px = x + i*G;
+      g += `<line x1="${px}" y1="${y}" x2="${px}" y2="${y+10}" stroke="#64748b" stroke-width="2.2"/>`;
+      g += cktRingTermSvg(px, y, "#dc2626", 5.8);
+      g += `<text x="${px}" y="${y+20}" text-anchor="middle" font-family="monospace" font-size="7.5" font-weight="900" fill="#fca5a5">${l}</text>`;
+    });
+    ["U1","V1","W1"].forEach((l, i) => {
+      const px = x + i*G;
+      g += `<line x1="${px}" y1="${y+70}" x2="${px}" y2="${y+80}" stroke="#64748b" stroke-width="2.2"/>`;
+      g += `<text x="${px}" y="${y+66}" text-anchor="middle" font-family="monospace" font-size="7.5" font-weight="900" fill="#93c5fd">${l}</text>`;
+      g += cktRingTermSvg(px, y+80, "#dc2626", 5.8);
+    });
+    g += `<line x1="${x+2*G+4}" y1="${cy}" x2="${x+3*G}" y2="${cy}" stroke="#16a34a" stroke-width="2.8"/>`;
+    g += cktRingTermSvg(x+3*G, cy, "#16a34a", 6.2);
+    g += `<text x="${x+3*G}" y="${cy-9}" text-anchor="middle" font-family="monospace" font-size="7.8" font-weight="900" fill="#15803d">PE</text>`;
+
+    g += `<rect x="${x-54}" y="${y+76}" width="88" height="17" rx="4" fill="${ms.phaseLoss?'#dc2626':(spinOn?'#15803d':'#1e293b')}"/>`;
+    g += `<text x="${x-10}" y="${y+88}" text-anchor="middle" font-size="8.8" font-weight="900" fill="#fff">${c.tag}·${spinOn?(ms.dir>0?'↻':'↺'):''}${ms.mode}</text>`;
+  } else if(t === "ol_3p"){
+    const tr = !!c.tripped;
+    const w = 2*G + 30, x0 = x - 15;
     for(let i=0;i<3;i++){
       const px = x + i*G;
       g += `<rect x="${px-3}" y="${y}" width="6" height="12" fill="#d97706" stroke="#92400e" stroke-width="0.8"/>`;
       g += `<line x1="${px}" y1="${y+68}" x2="${px}" y2="${y+80}" stroke="#334155" stroke-width="2.6"/>`;
     }
-    // Dark charcoal industrial overload casing
     g += `<rect x="${x0}" y="${y+9}" width="${w}" height="64" rx="5" fill="#334155" stroke="${tr?'#ef4444':'#0f172a'}" stroke-width="2" filter="url(#cktSh)"/>`;
-    // Bottom terminal shroud + 3 brass screws
     g += `<rect x="${x0+3}" y="${y+56}" width="${w-6}" height="15" rx="2" fill="#1e293b"/>`;
-    for(let i=0;i<3;i++){
-      g += cktScrewSvg(x + i*G, y+63.5, 4.2);
-    }
-    // Left: Amperage Adjustment Dial (Núm chỉnh dòng A)
+    for(let i=0;i<3;i++) g += cktScrewSvg(x + i*G, y+63.5, 4.2);
     const dcx = x + 10, dcy = y + 34;
     g += `<circle cx="${dcx}" cy="${dcy}" r="13" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>`;
     g += `<circle cx="${dcx}" cy="${dcy}" r="8" fill="#475569"/>`;
     g += `<line x1="${dcx-5}" y1="${dcy-3}" x2="${dcx+5}" y2="${dcy+3}" stroke="#fde047" stroke-width="2.2"/>`;
-    g += `<text x="${dcx}" y="${dcy-15}" text-anchor="middle" font-size="6.5" font-weight="900" fill="#cbd5e1">AMP (A)</text>`;
-    // Middle: Red TEST button & Blue RESET button
     g += `<rect x="${x+30}" y="${y+18}" width="26" height="13" rx="2.5" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2"/>`;
     g += `<text x="${x+43}" y="${y+27}" text-anchor="middle" font-size="7" font-weight="900" fill="#fff">TEST</text>`;
     g += `<rect x="${x+30}" y="${y+35}" width="26" height="13" rx="2.5" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.2"/>`;
     g += `<text x="${x+43}" y="${y+44}" text-anchor="middle" font-size="7" font-weight="900" fill="#fff">RESET</text>`;
-    // Right: Trip Status Flag Window
     g += `<rect x="${x+62}" y="${y+18}" width="26" height="30" rx="3" fill="${tr?'#fef08a':'#0f172a'}" stroke="${tr?'#ef4444':'#475569'}" stroke-width="1.5"/>`;
     g += `<text x="${x+75}" y="${y+31}" text-anchor="middle" font-size="7.2" font-weight="900" fill="${tr?'#dc2626':'#4ade80'}">${tr?'TRIP!':'OK'}</text>`;
     g += `<text x="${x+75}" y="${y+42}" text-anchor="middle" font-family="monospace" font-size="7" font-weight="900" fill="${tr?'#b91c1c':'#94a3b8'}">95-96</text>`;
-    // Tag
     g += `<text x="${x0+w+6}" y="${y+36}" font-size="11" font-weight="900" fill="${tr?'#dc2626':'#c2410c'}">${c.tag}</text>`;
     g += `<text x="${x0+w+6}" y="${y+49}" font-size="9" font-weight="900" fill="${tr?'#dc2626':'#64748b'}">${tr?'QUÁ TẢI!':'Ổn định'}</text>`;
-  }
-
-  // 6. CONTACTOR 3 PHA (MC-18b / Schneider LC1D / Mitsubishi S-T20 style)
-  else if(t === "km_3p"){
+  } else if(t === "km_3p"){
     const closed = isRun && !!ckt.coilsOn[c.tag];
-    const w = 2*G + 30;
-    const x0 = x - 15;
-    // Dark industrial molded contactor body
-    g += `<rect x="${x0}" y="${y+5}" width="${w}" height="70" rx="5" fill="#334155" stroke="${closed?'#22c55e':'#0f172a'}" stroke-width="${closed?2.4:1.8}" filter="url(#cktSh)"/>`;
-    // Top & Bottom terminal blocks with arc-chute barrier ribs
-    g += `<rect x="${x0+2}" y="${y+6}" width="${w-4}" height="15" rx="2" fill="#1e293b"/>`;
-    g += `<rect x="${x0+2}" y="${y+59}" width="${w-4}" height="15" rx="2" fill="#1e293b"/>`;
-    const topL = ["1/L1","3/L2","5/L3"], botL = ["2/T1","4/T2","6/T3"];
+    const w = 2*G + 30, x0 = x - 15;
+    g += `<rect x="${x0}" y="${y+5}" width="${w}" height="70" rx="5" fill="#d1d5db" stroke="${closed?'#22c55e':'#475569'}" stroke-width="${closed?2.4:1.8}" filter="url(#cktSh)"/>`;
+    g += `<rect x="${x0+3}" y="${y+21}" width="${w-6}" height="38" rx="3" fill="#111827"/>`;
     for(let i=0;i<3;i++){
       const px = x + i*G;
-      if(i > 0){
-        g += `<line x1="${px-G/2}" y1="${y+6}" x2="${px-G/2}" y2="${y+21}" stroke="#64748b" stroke-width="1.5"/>`;
-        g += `<line x1="${px-G/2}" y1="${y+59}" x2="${px-G/2}" y2="${y+74}" stroke="#64748b" stroke-width="1.5"/>`;
-      }
-      g += `<line x1="${px}" y1="${y}" x2="${px}" y2="${y+10}" stroke="#334155" stroke-width="2.6"/>`;
-      g += `<line x1="${px}" y1="${y+70}" x2="${px}" y2="${y+80}" stroke="#334155" stroke-width="2.6"/>`;
-      g += cktScrewSvg(px, y+13.5, 4.3);
-      g += cktScrewSvg(px, y+66.5, 4.3);
-      g += `<text x="${px}" y="${y+28}" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="800" fill="#94a3b8">${topL[i]}</text>`;
-      g += `<text x="${px}" y="${y+56}" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="800" fill="#94a3b8">${botL[i]}</text>`;
+      g += cktRingTermSvg(px, y, "#d97706", 5.2);
+      g += cktRingTermSvg(px, y+80, "#d97706", 5.2);
+      g += `<rect x="${px-8}" y="${y+26}" width="16" height="14" rx="2" fill="${closed?'#38bdf8':'#0369a1'}" stroke="#bae6fd" stroke-width="1"/>`;
     }
-    // Center moving armature window (lõi từ thụt vào sáng xanh khi hút!)
-    g += `<rect x="${x0+18}" y="${y+31}" width="${w-36}" height="18" rx="3" fill="${closed?'#15803d':'#e2e8f0'}" stroke="${closed?'#4ade80':'#0f172a'}" stroke-width="1.6"/>`;
-    g += `<text x="${x+G}" y="${y+43}" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="900" fill="${closed?'#fff':'#0f172a'}">${c.tag}${closed?' · HÚT':''}</text>`;
-    // Side tag
+    g += `<text x="${x+G}" y="${y+53}" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="900" fill="${closed?'#4ade80':'#e2e8f0'}">${c.tag}${closed?' · HÚT':''}</text>`;
     g += `<text x="${x0+w+6}" y="${y+44}" font-size="11" font-weight="900" fill="${closed?'#15803d':'#0f172a'}">${c.tag}</text>`;
-  }
-
-  // 7. NÚT NHẤN 22MM (START XANH / STOP ĐỎ / DỪNG KHẨN NẤM ĐỎ / CÔNG TẮC GẠT)
-  else if(t === "btn_no" || t === "btn_nc"){
+  } else if(t === "btn_no" || t === "btn_nc"){
     const isStart = t === "btn_no";
     const pressed = !!c.pressed;
     const capCol = isStart ? (pressed ? "#15803d" : "#22c55e") : (pressed ? "#991b1b" : "#ef4444");
-    const blkCol = isStart ? "#dcfce7" : "#fee2e2";
-    const blkStrk = isStart ? "#15803d" : "#dc2626";
-    // Contact block behind pushbutton
-    g += `<rect x="${x-19}" y="${y+7}" width="38" height="66" rx="4" fill="${blkCol}" stroke="${blkStrk}" stroke-width="1.6" filter="url(#cktSh)"/>`;
-    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+11}" stroke="#334155" stroke-width="2.4"/>`;
-    g += `<line x1="${x}" y1="${y+69}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.4"/>`;
-    g += cktScrewSvg(x, y+13, 3.6);
-    g += cktScrewSvg(x, y+67, 3.6);
-    // Chrome metallic 22mm bezel + colored push cap
-    g += `<circle cx="${x}" cy="${y+40}" r="16" fill="#cbd5e1" stroke="#475569" stroke-width="1.8"/>`;
-    g += `<circle cx="${x}" cy="${y+40}" r="${pressed?11:12.5}" fill="${capCol}" stroke="#0f172a" stroke-width="1.3"/>`;
-    if(!pressed) g += `<ellipse cx="${x-3}" cy="${y+35}" rx="5" ry="2.5" fill="#fff" opacity="0.35"/>`;
+    g += `<rect x="${x-18}" y="${y+7}" width="36" height="66" rx="4" fill="#111827" stroke="${isStart?'#16a34a':'#dc2626'}" stroke-width="1.6" filter="url(#cktSh)"/>`;
+    g += cktRingTermSvg(x, y, isStart?"#22c55e":"#eab308", 5.2);
+    g += cktRingTermSvg(x, y+80, isStart?"#22c55e":"#eab308", 5.2);
+    g += `<circle cx="${x}" cy="${y+40}" r="15.5" fill="#cbd5e1" stroke="#475569" stroke-width="1.8"/>`;
+    g += `<circle cx="${x}" cy="${y+40}" r="${pressed?10.5:12.5}" fill="${capCol}" stroke="#0f172a" stroke-width="1.2"/>`;
     g += `<text x="${x}" y="${y+43}" text-anchor="middle" font-size="8" font-weight="900" fill="#fff">${isStart?'NO':'NC'}</text>`;
-    g += `<text x="${x+22}" y="${y+38}" font-size="10.5" font-weight="900" fill="${isStart?'#15803d':'#dc2626'}">${c.tag}</text>`;
-    g += `<text x="${x+22}" y="${y+49}" font-size="8" font-weight="800" fill="#64748b">${isStart?'3-4':'1-2'}</text>`;
+    g += `<text x="${x+21}" y="${y+38}" font-size="10.5" font-weight="900" fill="${isStart?'#15803d':'#dc2626'}">${c.tag}</text>`;
   } else if(t === "estop"){
     const pressed = !!c.pressed;
-    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+10}" stroke="#334155" stroke-width="2.4"/>`;
-    g += `<line x1="${x}" y1="${y+70}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.4"/>`;
-    // Yellow safety shroud plate
-    g += `<rect x="${x-22}" y="${y+10}" width="44" height="60" rx="6" fill="#facc15" stroke="#a16207" stroke-width="1.8" filter="url(#cktSh)"/>`;
-    g += cktScrewSvg(x, y+15, 3.3);
-    g += cktScrewSvg(x, y+65, 3.3);
-    // Red Emergency Mushroom Head
-    g += `<circle cx="${x}" cy="${y+40}" r="${pressed?14:16}" fill="${pressed?'#991b1b':'#dc2626'}" stroke="#450a0a" stroke-width="1.8"/>`;
-    g += `<circle cx="${x}" cy="${y+40}" r="${pressed?10:11.5}" fill="none" stroke="#fca5a5" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+    g += `<rect x="${x-21}" y="${y+10}" width="42" height="60" rx="6" fill="#facc15" stroke="#a16207" stroke-width="1.8" filter="url(#cktSh)"/>`;
+    g += cktRingTermSvg(x, y, "#eab308", 5.2);
+    g += cktRingTermSvg(x, y+80, "#eab308", 5.2);
+    g += `<circle cx="${x}" cy="${y+40}" r="${pressed?13.5:15.5}" fill="${pressed?'#991b1b':'#dc2626'}" stroke="#450a0a" stroke-width="1.8"/>`;
     g += `<text x="${x}" y="${y+42.5}" text-anchor="middle" font-size="6.8" font-weight="900" fill="#fff">${pressed?'KHÓA':'STOP'}</text>`;
-    g += `<text x="${x+25}" y="${y+43}" font-size="10.5" font-weight="900" fill="#dc2626">${c.tag}</text>`;
+    g += `<text x="${x+24}" y="${y+43}" font-size="10.5" font-weight="900" fill="#dc2626">${c.tag}</text>`;
   } else if(t === "sw_2pos"){
     const on = !!c.on;
-    g += `<rect x="${x-19}" y="${y+7}" width="38" height="66" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="1.6" filter="url(#cktSh)"/>`;
-    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+11}" stroke="#334155" stroke-width="2.4"/>`;
-    g += `<line x1="${x}" y1="${y+69}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.4"/>`;
-    g += cktScrewSvg(x, y+13, 3.6);
-    g += cktScrewSvg(x, y+67, 3.6);
-    // Rotary selector bezel + handle
-    g += `<circle cx="${x}" cy="${y+40}" r="15.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.8"/>`;
-    g += `<circle cx="${x}" cy="${y+40}" r="11" fill="#1e293b"/>`;
+    g += `<rect x="${x-18}" y="${y+7}" width="36" height="66" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="1.6" filter="url(#cktSh)"/>`;
+    g += cktRingTermSvg(x, y, "#22c55e", 5.2);
+    g += cktRingTermSvg(x, y+80, "#22c55e", 5.2);
+    g += `<circle cx="${x}" cy="${y+40}" r="15" fill="#cbd5e1" stroke="#334155" stroke-width="1.8"/>`;
+    g += `<circle cx="${x}" cy="${y+40}" r="10.5" fill="#1e293b"/>`;
     const ang = on ? 42 : -42;
-    g += `<g transform="translate(${x},${y+40}) rotate(${ang})">
-            <rect x="-3" y="-12" width="6" height="24" rx="2" fill="#0f172a" stroke="#94a3b8" stroke-width="1"/>
-            <rect x="-1.2" y="-11" width="2.4" height="8" rx="1" fill="${on?'#4ade80':'#f8fafc'}"/>
-          </g>`;
-    g += `<text x="${x+22}" y="${y+38}" font-size="10.5" font-weight="900" fill="${on?'#15803d':'#0f172a'}">${c.tag}</text>`;
-    g += `<text x="${x+22}" y="${y+49}" font-size="8.5" font-weight="800" fill="${on?'#15803d':'#64748b'}">${on?'ON':'OFF'}</text>`;
-  }
-
-  // 8. CÔNG TẮC HÀNH TRÌNH (Omron WLCA2 / ME-8108)
-  else if(t === "ls_no" || t === "ls_nc"){
-    const isNC = t === "ls_nc";
-    const act = !!c.on;
-    const closed = isNC ? !act : act;
-    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+11}" stroke="#334155" stroke-width="2.4"/>`;
-    g += `<line x1="${x}" y1="${y+69}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.4"/>`;
-    // Die-cast blue-grey limit switch housing
+    g += `<g transform="translate(${x},${y+40}) rotate(${ang})"><rect x="-3" y="-11" width="6" height="22" rx="2" fill="#0f172a" stroke="#94a3b8" stroke-width="1"/><rect x="-1.2" y="-10" width="2.4" height="7" rx="1" fill="${on?'#4ade80':'#f8fafc'}"/></g>`;
+    g += `<text x="${x+21}" y="${y+38}" font-size="10.5" font-weight="900" fill="${on?'#15803d':'#0f172a'}">${c.tag}</text>`;
+  } else if(t === "ls_no" || t === "ls_nc"){
+    const isNC = t === "ls_nc", act = !!c.on, closed = isNC ? !act : act;
     g += `<rect x="${x-14}" y="${y+14}" width="28" height="54" rx="3" fill="#1e3a5f" stroke="#0f172a" stroke-width="1.6" filter="url(#cktSh)"/>`;
-    g += cktScrewSvg(x, y+20, 3.2);
-    g += cktScrewSvg(x, y+62, 3.2);
-    // Roller lever arm on left side (pivots when actuated!)
+    g += cktRingTermSvg(x, y, "#0284c7", 5);
+    g += cktRingTermSvg(x, y+80, "#0284c7", 5);
     const armY = act ? (y + 34) : (y + 18);
     g += `<line x1="${x-11}" y1="${y+30}" x2="${x-23}" y2="${armY}" stroke="#94a3b8" stroke-width="3.2" stroke-linecap="round"/>`;
-    g += `<circle cx="${x-11}" cy="${y+30}" r="4" fill="#64748b" stroke="#0f172a" stroke-width="1"/>`;
     g += `<circle cx="${x-23}" cy="${armY}" r="4.8" fill="#f8fafc" stroke="#0284c7" stroke-width="1.6"/>`;
     g += `<rect x="${x-10}" y="${y+33}" width="20" height="15" rx="2" fill="${closed?'#15803d':'#475569'}"/>`;
     g += `<text x="${x}" y="${y+43.5}" text-anchor="middle" font-size="8" font-weight="900" fill="#fff">${isNC?'NC':'NO'}</text>`;
     g += `<text x="${x+18}" y="${y+39}" font-size="10.5" font-weight="900" fill="${closed?'#15803d':'#0f172a'}">${c.tag}</text>`;
-    g += `<text x="${x+18}" y="${y+50}" font-size="8" font-weight="800" fill="#64748b">${act?'CHẠM':'Nghỉ'}</text>`;
-  }
-
-  // 9. KHỐI TIẾP ĐIỂM PHỤ CONTACTOR / OL / TIMER (Clip-on terminal modules)
-  else if(["aux_no","aux_nc","ol_nc","ol_no","t_no","t_nc"].includes(t)){
+  } else if(["aux_no","aux_nc","ol_nc","ol_no","t_no","t_nc"].includes(t)){
     let closed = false;
     const isNC = ["aux_nc","ol_nc","t_nc"].includes(t);
     if(t === "aux_no") closed = isRun && !!ckt.coilsOn[c.tag];
@@ -11932,194 +12518,121 @@ function drawCktCompRealSvg(c){
     else if(t === "ol_no") closed = !!ckt.olTripped[c.tag];
     else if(t === "t_no") closed = isRun && !!(ckt.timers[c.tag] && ckt.timers[c.tag].q);
     else if(t === "t_nc") closed = !(isRun && !!(ckt.timers[c.tag] && ckt.timers[c.tag].q));
-
-    const isOl = t === "ol_nc" || t === "ol_no";
-    const isTm = t === "t_no" || t === "t_nc";
-    const bodyFill = isTm ? "#1e293b" : (isOl ? "#334155" : "#475569");
-    const stripeCol = isTm ? (isNC ? "#0284c7" : "#ea580c") : (isOl ? "#ea580c" : (isNC ? "#dc2626" : "#16a34a"));
-    const pTop = t === "aux_no" ? "13" : (t === "aux_nc" ? "21" : (t === "ol_nc" ? "95" : (t === "ol_no" ? "97" : (t === "t_no" ? "67" : "55"))));
-    const pBot = t === "aux_no" ? "14" : (t === "aux_nc" ? "22" : (t === "ol_nc" ? "96" : (t === "ol_no" ? "98" : (t === "t_no" ? "68" : "56"))));
-
-    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+10}" stroke="#334155" stroke-width="2.4"/>`;
-    g += `<line x1="${x}" y1="${y+70}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.4"/>`;
-    g += `<rect x="${x-19}" y="${y+8}" width="38" height="64" rx="4" fill="${bodyFill}" stroke="${closed?'#22c55e':'#0f172a'}" stroke-width="${closed?2:1.5}" filter="url(#cktSh)"/>`;
-    g += `<rect x="${x-19}" y="${y+8}" width="38" height="6" rx="2" fill="${stripeCol}"/>`;
-    g += cktScrewSvg(x, y+18, 3.6);
-    g += cktScrewSvg(x, y+65, 3.6);
-    g += `<text x="${x-11}" y="${y+21}" text-anchor="middle" font-family="monospace" font-size="7" font-weight="900" fill="#e2e8f0">${pTop}</text>`;
-    g += `<text x="${x-11}" y="${y+68}" text-anchor="middle" font-family="monospace" font-size="7" font-weight="900" fill="#e2e8f0">${pBot}</text>`;
-    // Live contact bridge window in center
-    g += `<rect x="${x-14}" y="${y+26}" width="28" height="30" rx="3" fill="${closed?'#dcfce7':'#f1f5f9'}" stroke="#0f172a" stroke-width="1"/>`;
-    g += closed
-      ? `<line x1="${x}" y1="${y+29}" x2="${x}" y2="${y+53}" stroke="#16a34a" stroke-width="3.2"/>`
-      : `<line x1="${x}" y1="${y+53}" x2="${x+(isNC?8:-8)}" y2="${y+31}" stroke="#dc2626" stroke-width="2.8"/>`;
-    g += `<circle cx="${x}" cy="${y+30}" r="2" fill="#0f172a"/><circle cx="${x}" cy="${y+52}" r="2" fill="#0f172a"/>`;
-    g += `<text x="${x+22}" y="${y+38}" font-size="10.5" font-weight="900" fill="${closed?'#15803d':(isNC?'#dc2626':'#0f172a')}">${c.tag}</text>`;
-    g += `<text x="${x+22}" y="${y+49}" font-size="8" font-weight="800" fill="#64748b">${isTm?(isNC?'T-NC':'T-NO'):(isNC?'NC':'NO')}</text>`;
-  }
-
-  // 10. CUỘN HÚT CONTACTOR (A1–A2) & RƠ-LE TRUNG GIAN KA (MY2N TRONG SUỐT)
-  else if(t === "coil_km"){
+    const isOl = t === "ol_nc" || t === "ol_no", isTm = t === "t_no" || t === "t_nc";
+    const bodyFill = isTm ? "#d6cec0" : (isOl ? "#334155" : "#475569");
+    const stripeCol = isTm ? (isNC ? "#d97706" : "#16a34a") : (isOl ? "#ea580c" : (isNC ? "#dc2626" : "#16a34a"));
+    const pTop = t==="aux_no"?"13":(t==="aux_nc"?"21":(t==="ol_nc"?"95":(t==="ol_no"?"97":(t==="t_no"?"67":"55"))));
+    const pBot = t==="aux_no"?"14":(t==="aux_nc"?"22":(t==="ol_nc"?"96":(t==="ol_no"?"98":(t==="t_no"?"68":"56"))));
+    g += `<rect x="${x-18}" y="${y+8}" width="36" height="64" rx="4" fill="${bodyFill}" stroke="${closed?'#22c55e':'#0f172a'}" stroke-width="${closed?2:1.5}" filter="url(#cktSh)"/>`;
+    g += `<rect x="${x-18}" y="${y+8}" width="36" height="6" rx="2" fill="${stripeCol}"/>`;
+    g += cktRingTermSvg(x, y, stripeCol, 5);
+    g += cktRingTermSvg(x, y+80, stripeCol, 5);
+    g += `<text x="${x}" y="${y+23}" text-anchor="middle" font-family="monospace" font-size="7.5" font-weight="900" fill="${isTm?'#1c1917':'#e2e8f0'}">${pTop}</text>`;
+    g += `<text x="${x}" y="${y+66}" text-anchor="middle" font-family="monospace" font-size="7.5" font-weight="900" fill="${isTm?'#1c1917':'#e2e8f0'}">${pBot}</text>`;
+    g += `<rect x="${x-13}" y="${y+26}" width="26" height="28" rx="3" fill="${closed?'#dcfce7':'#f1f5f9'}" stroke="#0f172a" stroke-width="1"/>`;
+    g += closed ? `<line x1="${x}" y1="${y+29}" x2="${x}" y2="${y+51}" stroke="#16a34a" stroke-width="3.2"/>` : `<line x1="${x}" y1="${y+51}" x2="${x+(isNC?8:-8)}" y2="${y+31}" stroke="#dc2626" stroke-width="2.8"/>`;
+    g += `<text x="${x+21}" y="${y+38}" font-size="10.5" font-weight="900" fill="${closed?'#15803d':(isNC?'#dc2626':'#0f172a')}">${c.tag}</text>`;
+    g += `<text x="${x+21}" y="${y+49}" font-size="8" font-weight="800" fill="#64748b">${isTm?(isNC?'T-NC':'T-NO'):(isNC?'NC':'NO')}</text>`;
+  } else if(t === "coil_km"){
     const on = isRun && !!ckt.coilsOn[c.tag];
-    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+10}" stroke="#334155" stroke-width="2.4"/>`;
-    g += `<line x1="${x}" y1="${y+70}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.4"/>`;
-    g += `<rect x="${x-22}" y="${y+7}" width="44" height="66" rx="5" fill="#334155" stroke="${on?'#22c55e':'#0f172a'}" stroke-width="${on?2.4:1.7}" filter="url(#cktSh)"/>`;
-    g += `<rect x="${x-20}" y="${y+8}" width="40" height="12" rx="2" fill="#1e293b"/>`;
-    g += `<rect x="${x-20}" y="${y+60}" width="40" height="12" rx="2" fill="#1e293b"/>`;
-    g += cktScrewSvg(x, y+14, 3.8);
-    g += cktScrewSvg(x, y+66, 3.8);
-    g += `<text x="${x-13}" y="${y+17}" font-family="monospace" font-size="7.5" font-weight="900" fill="#fde047">A1</text>`;
-    g += `<text x="${x-13}" y="${y+69}" font-family="monospace" font-size="7.5" font-weight="900" fill="#38bdf8">A2</text>`;
-    // Electromagnetic coil nameplate & LED
-    g += `<rect x="${x-17}" y="${y+24}" width="34" height="32" rx="3" fill="${on?'#15803d':'#e2e8f0'}" stroke="#0f172a" stroke-width="1.2"/>`;
-    g += `<circle cx="${x+12}" cy="${y+29}" r="2.6" fill="${on?'#4ade80':'#94a3b8'}"/>`;
-    g += `<text x="${x-2}" y="${y+42}" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="900" fill="${on?'#fff':'#0f172a'}">${c.tag}</text>`;
-    g += `<text x="${x}" y="${y+52}" text-anchor="middle" font-size="7" font-weight="800" fill="${on?'#bbf7d0':'#64748b'}">${on?'ĐANG HÚT':'COIL'}</text>`;
+    g += `<rect x="${x-21}" y="${y+7}" width="42" height="66" rx="5" fill="#111827" stroke="${on?'#22c55e':'#475569'}" stroke-width="${on?2.4:1.7}" filter="url(#cktSh)"/>`;
+    g += cktRingTermSvg(x, y, "#f59e0b", 5.2);
+    g += cktRingTermSvg(x, y+80, "#f59e0b", 5.2);
+    g += `<text x="${x-12}" y="${y+19}" font-family="monospace" font-size="7.5" font-weight="900" fill="#fde047">A1</text>`;
+    g += `<text x="${x-12}" y="${y+68}" font-family="monospace" font-size="7.5" font-weight="900" fill="#38bdf8">A2</text>`;
+    g += `<rect x="${x-16}" y="${y+24}" width="32" height="32" rx="3" fill="${on?'#15803d':'#1e293b'}" stroke="#38bdf8" stroke-width="1.2"/>`;
+    g += `<text x="${x}" y="${y+42}" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="900" fill="#fff">${c.tag}</text>`;
+    g += `<text x="${x}" y="${y+52}" text-anchor="middle" font-size="6.8" font-weight="800" fill="${on?'#bbf7d0':'#94a3b8'}">${on?'HÚT':'220V'}</text>`;
   } else if(t === "coil_ka"){
-    // Transparent Ice-Cube Relay (Omron MY2N / MY4N style)
     const on = isRun && !!ckt.coilsOn[c.tag];
-    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+10}" stroke="#334155" stroke-width="2.4"/>`;
-    g += `<line x1="${x}" y1="${y+70}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.4"/>`;
-    // Dark socket base
-    g += `<rect x="${x-22}" y="${y+7}" width="44" height="66" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="1.6" filter="url(#cktSh)"/>`;
-    g += cktScrewSvg(x, y+13, 3.6);
-    g += cktScrewSvg(x, y+67, 3.6);
-    // Clear polycarbonate cover showing copper coil inside!
-    g += `<rect x="${x-17}" y="${y+20}" width="34" height="40" rx="4" fill="${on?'rgba(187,247,208,0.92)':'rgba(224,242,254,0.88)'}" stroke="${on?'#22c55e':'#60a5fa'}" stroke-width="1.8"/>`;
-    // Copper coil spool visible inside transparent relay
-    g += `<rect x="${x-10}" y="${y+28}" width="20" height="22" rx="2" fill="#b45309" stroke="#78350f" stroke-width="1.2"/>`;
-    g += `<line x1="${x-9}" y1="${y+34}" x2="${x+9}" y2="${y+34}" stroke="#f59e0b" stroke-width="1.2"/>`;
-    g += `<line x1="${x-9}" y1="${y+39}" x2="${x+9}" y2="${y+39}" stroke="#f59e0b" stroke-width="1.2"/>`;
-    g += `<line x1="${x-9}" y1="${y+44}" x2="${x+9}" y2="${y+44}" stroke="#f59e0b" stroke-width="1.2"/>`;
-    g += `<circle cx="${x+11}" cy="${y+25}" r="3" fill="${on?'#22c55e':'#94a3b8'}"/>`;
+    g += `<rect x="${x-21}" y="${y+7}" width="42" height="66" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="1.6" filter="url(#cktSh)"/>`;
+    g += cktRingTermSvg(x, y, "#f59e0b", 5.2);
+    g += cktRingTermSvg(x, y+80, "#f59e0b", 5.2);
+    g += `<rect x="${x-16}" y="${y+20}" width="32" height="40" rx="4" fill="${on?'rgba(187,247,208,0.92)':'rgba(224,242,254,0.88)'}" stroke="${on?'#22c55e':'#60a5fa'}" stroke-width="1.8"/>`;
+    g += `<rect x="${x-9}" y="${y+28}" width="18" height="22" rx="2" fill="#b45309" stroke="#78350f" stroke-width="1.2"/>`;
+    g += `<circle cx="${x+10}" cy="${y+25}" r="2.8" fill="${on?'#22c55e':'#94a3b8'}"/>`;
     g += `<text x="${x}" y="${y+57}" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="900" fill="#0f172a">${c.tag}</text>`;
-  }
-
-  // 11. TIMER TON / TOF (Omron H3Y-2 / H3CR style with rotary dial & LEDs)
-  else if(t === "timer_ton" || t === "timer_tof"){
-    const on = isRun && !!ckt.coilsOn[c.tag];
-    const tm = ckt.timers[c.tag];
-    const qOn = isRun && !!(tm && tm.q);
-    const pt = Number(c.pt || 5);
-    const et = tm ? tm.et : 0;
-    const acCol = t === "timer_ton" ? "#ea580c" : "#0284c7";
-    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+9}" stroke="#334155" stroke-width="2.4"/>`;
-    g += `<line x1="${x}" y1="${y+71}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.4"/>`;
-    // Dark Timer housing
-    g += `<rect x="${x-23}" y="${y+6}" width="46" height="68" rx="5" fill="#1e293b" stroke="${qOn?'#22c55e':(on?acCol:'#0f172a')}" stroke-width="${on?2.2:1.7}" filter="url(#cktSh)"/>`;
-    g += cktScrewSvg(x, y+11.5, 3.2);
-    g += cktScrewSvg(x, y+68.5, 3.2);
-    // Top LEDs: PWR (green) + UP/OUT (red)
-    g += `<circle cx="${x-14}" cy="${y+16}" r="2.6" fill="${on?'#22c55e':'#475569'}"/>`;
-    g += `<circle cx="${x+14}" cy="${y+16}" r="2.6" fill="${qOn?'#ef4444':'#475569'}"/>`;
-    g += `<text x="${x}" y="${y+18.5}" text-anchor="middle" font-family="monospace" font-size="7.5" font-weight="900" fill="#fde047">${c.tag}</text>`;
-    // Rotary time dial face
+  } else if(t === "timer_ton" || t === "timer_tof"){
+    const on = isRun && !!ckt.coilsOn[c.tag], tm = ckt.timers[c.tag], qOn = isRun && !!(tm && tm.q);
+    const pt = Number(c.pt || 5), et = tm ? tm.et : 0, acCol = t === "timer_ton" ? "#ea580c" : "#0284c7";
+    g += `<rect x="${x-22}" y="${y+6}" width="44" height="68" rx="5" fill="#d6cec0" stroke="${qOn?'#22c55e':(on?acCol:'#78716c')}" stroke-width="${on?2.2:1.7}" filter="url(#cktSh)"/>`;
+    g += cktRingTermSvg(x, y, "#dc2626", 5);
+    g += cktRingTermSvg(x, y+80, "#2563eb", 5);
+    g += `<circle cx="${x-13}" cy="${y+15}" r="2.5" fill="${on?'#22c55e':'#57534e'}"/>`;
+    g += `<circle cx="${x+13}" cy="${y+15}" r="2.5" fill="${qOn?'#ef4444':'#57534e'}"/>`;
+    g += `<text x="${x}" y="${y+18}" text-anchor="middle" font-family="monospace" font-size="7.5" font-weight="900" fill="#292524">${c.tag}</text>`;
     const dcy = y + 39;
-    g += `<circle cx="${x}" cy="${dcy}" r="14.5" fill="#f8fafc" stroke="${acCol}" stroke-width="2"/>`;
-    const ratio = pt > 0 ? Math.min(1, et / pt) : 0;
-    const dialAng = -135 + ratio * 270;
-    g += `<g transform="translate(${x},${dcy}) rotate(${dialAng.toFixed(0)})">
-            <circle cx="0" cy="0" r="6" fill="#334155"/>
-            <line x1="0" y1="0" x2="0" y2="-11" stroke="${acCol}" stroke-width="2.6" stroke-linecap="round"/>
-          </g>`;
-    // Bottom digital time readout strip
-    g += `<rect x="${x-19}" y="${y+55}" width="38" height="10" rx="2" fill="#090f1c"/>`;
-    g += `<text x="${x}" y="${y+62.5}" text-anchor="middle" font-family="monospace" font-size="7.5" font-weight="900" fill="${on?'#4ade80':'#94a3b8'}">${et.toFixed(1)}/${pt.toFixed(0)}s</text>`;
-  }
-
-  // 12. ĐÈN BÁO 22MM (AD16-22DS) & CÒI BÁO CÓ ĐÈN (AD16-22SM)
-  else if(t === "lamp"){
+    g += `<circle cx="${x}" cy="${dcy}" r="14" fill="#111827" stroke="${acCol}" stroke-width="1.8"/>`;
+    const dialAng = -135 + (pt > 0 ? Math.min(1, et / pt) : 0) * 270;
+    g += `<g transform="translate(${x},${dcy}) rotate(${dialAng.toFixed(0)})"><circle cx="0" cy="0" r="5.5" fill="#e2e8f0"/><line x1="0" y1="0" x2="0" y2="-10.5" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round"/></g>`;
+    g += `<rect x="${x-18}" y="${y+56}" width="36" height="10" rx="2" fill="#090f1c"/>`;
+    g += `<text x="${x}" y="${y+63.5}" text-anchor="middle" font-family="monospace" font-size="7.2" font-weight="900" fill="${on?'#4ade80':'#94a3b8'}">${et.toFixed(1)}/${pt.toFixed(0)}s</text>`;
+  } else if(t === "lamp"){
     const on = isRun && !!ckt.loadsOn[c.id];
     const cmap = {
-      green:["#22c55e","#15803d","#86efac","rgba(34,197,94,0.42)"],
-      red:  ["#ef4444","#991b1b","#fca5a5","rgba(239,68,68,0.45)"],
-      yellow:["#eab308","#854d0e","#fef08a","rgba(234,179,8,0.45)"]
+      green:["#22c55e","#15803d","#86efac","rgba(34,197,94,0.48)"],
+      red:  ["#ef4444","#991b1b","#fca5a5","rgba(239,68,68,0.52)"],
+      yellow:["#eab308","#854d0e","#fef08a","rgba(234,179,8,0.50)"]
     };
     const cc = cmap[c.color || "green"] || cmap.green;
-    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+12}" stroke="#334155" stroke-width="2.4"/>`;
-    g += `<line x1="${x}" y1="${y+68}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.4"/>`;
-    // Threaded body behind lens
-    g += `<rect x="${x-13}" y="${y+10}" width="26" height="60" rx="4" fill="#334155" stroke="#0f172a" stroke-width="1.4"/>`;
-    g += cktScrewSvg(x, y+15, 3.2);
-    g += cktScrewSvg(x, y+65, 3.2);
-    if(on) g += `<circle cx="${x}" cy="${y+40}" r="25" fill="${cc[3]}"/>`;
-    // Chrome bezel + jewel faceted lens
-    g += `<circle cx="${x}" cy="${y+40}" r="17" fill="#cbd5e1" stroke="#475569" stroke-width="1.8" filter="url(#cktSh)"/>`;
-    g += `<circle cx="${x}" cy="${y+40}" r="13.5" fill="${on?cc[0]:'#64748b'}" stroke="${cc[1]}" stroke-width="1.5"/>`;
-    g += `<circle cx="${x}" cy="${y+40}" r="8" fill="${on?cc[2]:cc[0]}" opacity="${on?0.9:0.55}"/>`;
-    g += `<ellipse cx="${x-4}" cy="${y+35}" rx="4" ry="2.2" fill="#fff" opacity="0.6"/>`;
-    g += `<text x="${x+21}" y="${y+44}" font-size="10.5" font-weight="900" fill="${on?cc[1]:'#0f172a'}">${c.tag}</text>`;
+    if(on) g += `<circle cx="${x}" cy="${y+26}" r="26" fill="${cc[3]}"/>`;
+    g += `<ellipse cx="${x}" cy="${y+25}" rx="17" ry="15" fill="${on?cc[0]:cc[1]}" stroke="#0f172a" stroke-width="1.6" filter="url(#cktSh)"/>`;
+    g += `<ellipse cx="${x-4}" cy="${y+19}" rx="6" ry="3.2" fill="${on?cc[2]:'#ffffff'}" opacity="${on?0.85:0.28}"/>`;
+    g += `<rect x="${x-16}" y="${y+29}" width="32" height="36" rx="4" fill="#111827" stroke="#334155" stroke-width="1.5" filter="url(#cktSh)"/>`;
+    g += `<text x="${x}" y="${y+48}" text-anchor="middle" font-family="monospace" font-size="7.5" font-weight="900" fill="#e2e8f0">AC/220V</text>`;
+    g += `<text x="${x}" y="${y+59}" text-anchor="middle" font-size="7.5" font-weight="900" fill="${on?cc[2]:'#94a3b8'}">${c.tag}</text>`;
+    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+11}" stroke="#334155" stroke-width="2.4"/>`;
+    g += `<line x1="${x}" y1="${y+65}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.4"/>`;
+    g += cktRingTermSvg(x, y, "#ef4444", 5.2);
+    g += cktRingTermSvg(x, y+80, "#2563eb", 5.2);
   } else if(t === "buzzer"){
     const on = isRun && !!ckt.loadsOn[c.id];
-    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+12}" stroke="#334155" stroke-width="2.4"/>`;
-    g += `<line x1="${x}" y1="${y+68}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.4"/>`;
-    g += `<rect x="${x-13}" y="${y+10}" width="26" height="60" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="1.4"/>`;
-    g += cktScrewSvg(x, y+15, 3.2);
-    g += cktScrewSvg(x, y+65, 3.2);
     if(on){
       g += `<circle cx="${x}" cy="${y+40}" r="26" fill="rgba(239,68,68,0.28)"/>`;
       g += `<circle cx="${x}" cy="${y+40}" r="21" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3"/>`;
     }
-    // Red/black AD16 buzzer head with acoustic slots
+    g += `<rect x="${x-13}" y="${y+10}" width="26" height="60" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="1.4"/>`;
+    g += cktRingTermSvg(x, y, "#ef4444", 5);
+    g += cktRingTermSvg(x, y+80, "#2563eb", 5);
     g += `<circle cx="${x}" cy="${y+40}" r="16.5" fill="#1e293b" stroke="${on?'#ef4444':'#475569'}" stroke-width="2" filter="url(#cktSh)"/>`;
     g += `<circle cx="${x}" cy="${y+40}" r="11.5" fill="${on?'#ef4444':'#991b1b'}"/>`;
     g += `<line x1="${x-7}" y1="${y+36}" x2="${x+7}" y2="${y+36}" stroke="#0f172a" stroke-width="2"/>`;
     g += `<line x1="${x-8}" y1="${y+40}" x2="${x+8}" y2="${y+40}" stroke="#0f172a" stroke-width="2"/>`;
     g += `<line x1="${x-7}" y1="${y+44}" x2="${x+7}" y2="${y+44}" stroke="#0f172a" stroke-width="2"/>`;
     g += `<text x="${x+21}" y="${y+44}" font-size="10.5" font-weight="900" fill="${on?'#dc2626':'#0f172a'}">${c.tag}</text>`;
-  }
-
-  // 13. ĐỘNG CƠ 3 PHA (VỎ GANG CÓ CÁNH TẢN NHIỆT, HỘP CỰC & QUẠT QUAY)
-  else if(t === "motor_3p" || t === "motor_yd"){
+  } else if(t === "motor_3p" || t === "motor_yd"){
     const ms = ckt.motors[c.id] || { dir:0, mode:"DỪNG", phaseLoss:false, ang:0 };
     const isYD = t === "motor_yd";
     const cx = x + G;
     const spinOn = isRun && ms.dir !== 0;
     const bodyTop = isYD ? (y + 22) : (y + 18);
-    const bodyH = isYD ? 76 : 64;
+    const bodyH = isYD ? 76 : 62;
     const cy = bodyTop + bodyH / 2;
-    const shellFill = ms.phaseLoss ? "#991b1b" : (spinOn ? "#1d4ed8" : "#334155");
-    const finCol = ms.phaseLoss ? "#fca5a5" : (spinOn ? "#60a5fa" : "#64748b");
+    const shellFill = ms.phaseLoss ? "#991b1b" : (spinOn ? "#1e3a5f" : "#374151");
 
-    // Top Terminal Box (Hộp cực U1-V1-W1)
-    g += `<rect x="${x-12}" y="${y+2}" width="${2*G+24}" height="18" rx="3" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>`;
-    for(let i=0;i<3;i++){
-      const px = x + i*G;
-      g += `<line x1="${px}" y1="${y}" x2="${px}" y2="${bodyTop}" stroke="#94a3b8" stroke-width="2.2"/>`;
-      g += cktScrewSvg(px, y+11, 3.6);
-    }
-    // Bottom Terminal Box for 6-lead Y/Delta Motor (U2-V2-W2)
-    if(isYD){
-      g += `<rect x="${x-12}" y="${y+3*G-20}" width="${2*G+24}" height="18" rx="3" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>`;
-      for(let i=0;i<3;i++){
-        const px = x + i*G;
-        g += `<line x1="${px}" y1="${bodyTop+bodyH}" x2="${px}" y2="${y+3*G}" stroke="#94a3b8" stroke-width="2.2"/>`;
-        g += cktScrewSvg(px, y+3*G-11, 3.6);
-      }
-    }
-    // Cast-iron ribbed motor housing + feet + right output shaft
     g += `<rect x="${x-14}" y="${bodyTop}" width="${2*G+28}" height="${bodyH}" rx="10" fill="${shellFill}" stroke="#0f172a" stroke-width="2.2" filter="url(#cktSh)"/>`;
-    // Cooling fins
-    for(let fy = bodyTop + 9; fy <= bodyTop + bodyH - 9; fy += 10){
-      g += `<line x1="${x-8}" y1="${fy}" x2="${x+2*G+8}" y2="${fy}" stroke="${finCol}" stroke-width="2.5" opacity="0.55"/>`;
+    for(let fy = bodyTop + 9; fy <= bodyTop + bodyH - 9; fy += 9){
+      g += `<line x1="${x-8}" y1="${fy}" x2="${x+2*G+8}" y2="${fy}" stroke="#64748b" stroke-width="2.2" opacity="0.45"/>`;
     }
-    // Output shaft on right side
-    g += `<rect x="${x+2*G+14}" y="${cy-7}" width="14" height="14" rx="2" fill="#cbd5e1" stroke="#334155" stroke-width="1.6"/>`;
-    // Mounting feet (for 3-lead motor)
     if(!isYD){
       g += `<rect x="${x-6}" y="${bodyTop+bodyH}" width="18" height="7" rx="2" fill="#1e293b"/>`;
       g += `<rect x="${x+2*G-12}" y="${bodyTop+bodyH}" width="18" height="7" rx="2" fill="#1e293b"/>`;
     }
-    // Rotating rotor / fan hub window in center
-    g += `<circle cx="${cx}" cy="${cy}" r="22" fill="#0f172a" stroke="${spinOn?'#4ade80':(ms.phaseLoss?'#f87171':'#94a3b8')}" stroke-width="2.5"/>`;
-    g += `<g transform="translate(${cx},${cy}) rotate(${ms.ang.toFixed(0)})">
-            <rect x="-3" y="-16" width="6" height="32" rx="2" fill="#e2e8f0"/>
-            <rect x="-16" y="-3" width="32" height="6" rx="2" fill="#94a3b8"/>
-            <circle cx="0" cy="-12" r="3.2" fill="#ef4444"/>
-          </g>`;
-    g += `<circle cx="${cx}" cy="${cy}" r="5.5" fill="#facc15" stroke="#854d0e" stroke-width="1.5"/>`;
-    // Yellow nameplate tag + Live status pill
-    const pillY = isYD ? (y + 3*G + 3) : (bodyTop + bodyH + 9);
+    g += `<rect x="${x-2}" y="${bodyTop+6}" width="${2*G+4}" height="${bodyH-12}" rx="4" fill="#111827" stroke="${spinOn?'#22c55e':'#475569'}" stroke-width="${spinOn?2:1.3}"/>`;
+    g += `<text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="8.5" font-weight="900" fill="#e2e8f0">3-Phase Motor</text>`;
+    g += `<text x="${cx}" y="${cy+9}" text-anchor="middle" font-family="monospace" font-size="8.2" font-weight="900" fill="#fde047">AC/380V</text>`;
+    g += cktOrangeFanSvg(x-22, cy, ms.ang || 0, 21);
+
+    for(let i=0;i<3;i++){
+      const px = x + i*G;
+      g += `<line x1="${px}" y1="${y}" x2="${px}" y2="${bodyTop}" stroke="#64748b" stroke-width="2.2"/>`;
+      g += cktRingTermSvg(px, y, "#dc2626", 5.2);
+      if(isYD){
+        g += `<line x1="${px}" y1="${bodyTop+bodyH}" x2="${px}" y2="${y+3*G}" stroke="#64748b" stroke-width="2.2"/>`;
+        g += cktRingTermSvg(px, y+3*G, "#dc2626", 5.2);
+      }
+    }
+    const pillY = isYD ? (y + 3*G + 5) : (bodyTop + bodyH + 10);
     g += `<rect x="${cx-48}" y="${pillY}" width="96" height="17" rx="4" fill="${ms.phaseLoss?'#dc2626':(spinOn?'#15803d':'#1e293b')}"/>`;
     g += `<text x="${cx}" y="${pillY+12}" text-anchor="middle" font-size="9.2" font-weight="900" fill="#fff">${c.tag} · ${spinOn?(ms.dir>0?'↻ ':'↺ '):''}${ms.mode}</text>`;
   }
@@ -12309,6 +12822,14 @@ function drawCktCompSvg(c){
     g += `<text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="13" font-weight="900" fill="#0f172a">${c.tag} 3~</text>`;
     g += `<rect x="${cx-44}" y="${cy+32}" width="88" height="17" rx="4" fill="${ms.phaseLoss?'#dc2626':(spinOn?'#15803d':'#334155')}"/>`;
     g += `<text x="${cx}" y="${cy+44}" text-anchor="middle" font-size="9.5" font-weight="900" fill="#fff">${spinOn?(ms.dir>0?'↻ ':'↺ '):''}${ms.mode}</text>`;
+  } else if(["mc_full","timer_8p","btn_dual_r","btn_dual_g","ol_full","motor_6p"].includes(t)){
+    const wPx = def.w * G + 24, hPx = def.h * G - 12;
+    g += `<rect x="${x-12}" y="${y+6}" width="${wPx}" height="${hPx}" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="2.2"/>`;
+    g += `<text x="${x+def.w*G/2}" y="${y+def.h*G/2+4}" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="900" fill="#0f172a">${c.tag} (${def.name})</text>`;
+    getCompPins(c).forEach(p => {
+      const px = p.x * G, py = p.y * G;
+      g += `<text x="${px}" y="${py+(p.y===c.y?16:-9)}" text-anchor="middle" font-family="monospace" font-size="7.5" font-weight="800" fill="#475569">${p.n}</text>`;
+    });
   }
 
   const pins = getCompPins(c);
@@ -12345,10 +12866,17 @@ function renderCktSvg(){
   const isReal = ckt.viewStyle === "real";
 
   let gridDots = "";
-  if(!ckt.running){
+  if(isReal){
+    for(let gx=0; gx<=ckt.cols; gx++){
+      gridDots += `<line x1="${gx*G}" y1="-8" x2="${gx*G}" y2="${H+24}" stroke="#cbd5e1" stroke-width="${gx%5===0?1.1:0.65}" opacity="0.68"/>`;
+    }
+    for(let gy=0; gy<=ckt.rows; gy++){
+      gridDots += `<line x1="-8" y1="${gy*G}" x2="${W+40}" y2="${gy*G}" stroke="#cbd5e1" stroke-width="${gy%5===0?1.1:0.65}" opacity="0.68"/>`;
+    }
+  } else if(!ckt.running){
     for(let gx=0; gx<ckt.cols; gx++){
       for(let gy=0; gy<=ckt.rows; gy++){
-        gridDots += `<circle cx="${gx*G}" cy="${gy*G}" r="1.35" fill="${isReal?'#94a3b8':'#cbd5e1'}"/>`;
+        gridDots += `<circle cx="${gx*G}" cy="${gy*G}" r="1.35" fill="#cbd5e1"/>`;
       }
     }
   }
@@ -12378,24 +12906,106 @@ function renderCktSvg(){
     if(hits >= 3) juncDots.push({ x:kx, y:ky, k });
   });
 
+  // Compute live phase colors & standby short-circuit markers in Edit Mode
+  const editAn = !ckt.running ? computeCktEditAnalysis() : null;
+  if(editAn){
+    ckt.editShort = editAn.shortMsg;
+    ckt.editShortWireIdxs = editAn.shortWireIdxs;
+  } else {
+    ckt.editShort = null;
+    ckt.editShortWireIdxs = [];
+  }
+  const activeWirePots = ckt.running ? ckt.wirePots : editAn.wirePots;
+  const activePinPots  = ckt.running ? ckt.pinPots  : editAn.pinPots;
+  const shortSet = new Set(ckt.editShortWireIdxs || []);
+
+  // Build set of all component pins & wire endpoints to detect pure non-connected crossings (bridge hops ∩)
+  const allNodeKeys = new Set(Object.keys(endCounts));
+  ckt.comps.forEach(c => getCompPins(c).forEach(p => allNodeKeys.add(p.key)));
+
+  // For each horizontal wire, collect X coordinates where a vertical wire crosses strictly in interior without a node
+  const hCrossMap = {};
+  ckt.wires.forEach((wh, hi) => {
+    if(wh.y1 !== wh.y2) return;
+    const hy = wh.y1, hx1 = Math.min(wh.x1, wh.x2), hx2 = Math.max(wh.x1, wh.x2);
+    const xs = [];
+    ckt.wires.forEach((wv, vi) => {
+      if(vi === hi || wv.x1 !== wv.x2) return;
+      const vx = wv.x1, vy1 = Math.min(wv.y1, wv.y2), vy2 = Math.max(wv.y1, wv.y2);
+      if(vx > hx1 && vx < hx2 && hy > vy1 && hy < vy2){
+        if(!allNodeKeys.has(vx + "," + hy) && !xs.includes(vx)) xs.push(vx);
+      }
+    });
+    if(xs.length){
+      xs.sort((a, b) => a - b);
+      hCrossMap[hi] = xs;
+    }
+  });
+
+  const buildHorizPathWithHops = (w, xs) => {
+    const y = w.y1 * G;
+    const x1 = Math.min(w.x1, w.x2) * G;
+    const x2 = Math.max(w.x1, w.x2) * G;
+    const hr = 6.5;
+    let d = `M ${x1} ${y}`;
+    xs.forEach(cxGrid => {
+      const cx = cxGrid * G;
+      d += ` L ${cx - hr} ${y} A ${hr} ${hr} 0 0 1 ${cx + hr} ${y}`;
+    });
+    d += ` L ${x2} ${y}`;
+    return d;
+  };
+
   const wiresSvg = ckt.wires.map((w, idx) => {
-    const potSet = ckt.wirePots[idx];
-    const col = idx === ckt.selectedWireIdx ? "#f59e0b" : getWireColor(potSet);
-    const live = ckt.running && !ckt.blindMode && potSet && (potSet.has("L1")||potSet.has("L2")||potSet.has("L3")||potSet.has("P24"));
-    const sw = live ? 4.0 : (idx === ckt.selectedWireIdx ? 4.8 : (isReal ? 3.1 : 2.8));
+    const potSet = activeWirePots[idx];
+    const isShort = shortSet.has(idx);
+    const isSel = idx === ckt.selectedWireIdx;
+    const wst = getWireStyle(w, potSet, isShort);
+    const col = isSel ? "#f59e0b" : wst.col;
+    const sw = isSel ? 5.0 : wst.width;
+    const op = (!isSel && !isShort && wst.opacity) ? `opacity="${wst.opacity}"` : "";
+    const cls = isShort ? "ckt-short-wire" : "";
+    const hops = hCrossMap[idx];
+    const isPE = (w.wt === "PE" || (!ckt.blindMode && potSet && potSet.has("PE") && !isShort));
+
+    let geomHit = "", geomBase = "", geomTop = "";
+    if(hops && hops.length){
+      const d = buildHorizPathWithHops(w, hops);
+      geomHit  = `<path d="${d}" fill="none" stroke="transparent" stroke-width="14"/>`;
+      geomBase = isReal ? `<path d="${d}" fill="none" stroke="${isPE?'#facc15':'rgba(15,23,42,0.18)'}" stroke-width="${isPE?sw:sw+2}" stroke-linecap="round"/>` : "";
+      geomTop  = `<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" ${wst.dash?`stroke-dasharray="${wst.dash}"`:""} ${op} class="${cls}"/>`;
+    } else {
+      geomHit  = `<line x1="${w.x1*G}" y1="${w.y1*G}" x2="${w.x2*G}" y2="${w.y2*G}" stroke="transparent" stroke-width="14"/>`;
+      geomBase = (isReal || isPE) ? `<line x1="${w.x1*G}" y1="${w.y1*G}" x2="${w.x2*G}" y2="${w.y2*G}" stroke="${isPE?'#facc15':'rgba(15,23,42,0.18)'}" stroke-width="${isPE?sw:sw+2}" stroke-linecap="round"/>` : "";
+      geomTop  = `<line x1="${w.x1*G}" y1="${w.y1*G}" x2="${w.x2*G}" y2="${w.y2*G}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" ${wst.dash?`stroke-dasharray="${wst.dash}"`:""} ${op} class="${cls}"/>`;
+    }
     return `
       <g class="ckt-wire-hit" onclick="onCktWireClick(${idx},event)">
-        <line x1="${w.x1*G}" y1="${w.y1*G}" x2="${w.x2*G}" y2="${w.y2*G}" stroke="transparent" stroke-width="14"/>
-        ${isReal ? `<line x1="${w.x1*G}" y1="${w.y1*G}" x2="${w.x2*G}" y2="${w.y2*G}" stroke="rgba(15,23,42,0.18)" stroke-width="${sw+2}" stroke-linecap="round"/>` : ""}
-        <line x1="${w.x1*G}" y1="${w.y1*G}" x2="${w.x2*G}" y2="${w.y2*G}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>
+        ${geomHit}
+        ${geomBase}
+        ${geomTop}
       </g>
     `;
   }).join("");
 
   const juncSvg = juncDots.map(j => {
-    const col = getWireColor(ckt.pinPots[j.k]);
-    return `<circle cx="${j.x*G}" cy="${j.y*G}" r="4.4" fill="${col}" stroke="${isReal?'#fff':'none'}" stroke-width="1"/>`;
+    const col = getWireColor(activePinPots[j.k]);
+    return `<circle cx="${j.x*G}" cy="${j.y*G}" r="4.6" fill="${col}" stroke="#ffffff" stroke-width="1.3"/>`;
   }).join("");
+
+  // Short-circuit warning callout right on the first shorted wire in Edit Mode
+  let shortBadgeSvg = "";
+  if(ckt.editShort && ckt.editShortWireIdxs.length){
+    const sw0 = ckt.wires[ckt.editShortWireIdxs[0]];
+    if(sw0){
+      const mx = ((sw0.x1 + sw0.x2) / 2) * G;
+      const my = ((sw0.y1 + sw0.y2) / 2) * G - 14;
+      shortBadgeSvg = `<g pointer-events="none">
+        <rect x="${mx-44}" y="${my-13}" width="88" height="19" rx="5" fill="#dc2626" stroke="#fef08a" stroke-width="1.6"/>
+        <text x="${mx}" y="${my}" text-anchor="middle" font-size="9.5" font-weight="900" fill="#ffffff">💥 CHẬP PHA!</text>
+      </g>`;
+    }
+  }
 
   const sheetFrameSvg = isReal ? `
     <rect x="-18" y="-32" width="${W+86}" height="${H+96}" rx="10" fill="#e8eef5" stroke="#94a3b8" stroke-width="2.2"/>
@@ -12407,9 +13017,19 @@ function renderCktSvg(){
     <rect x="-18" y="-32" width="${W+86}" height="${H+96}" rx="8" fill="#fcfdff" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="6 4"/>
     <text x="${W+60}" y="${H+56}" text-anchor="end" font-family="monospace" font-size="9.5" font-weight="800" fill="#94a3b8">Khổ ${ckt.cols}×${ckt.rows} ô</text>
   `;
+  const legendX = Math.max(11*G + 245, W - 260);
   const dividerSvg = `
     <text x="16" y="-12" font-size="10.5" font-weight="900" fill="#475569" letter-spacing="0.6">MẠCH ĐỘNG LỰC (3 PHA 380V)</text>
-    <text x="${11*G}" y="-12" font-size="10.5" font-weight="900" fill="#475569" letter-spacing="0.6">MẠCH ĐIỀU KHIỂN (220VAC / 24VDC)</text>
+    <text x="${11*G}" y="-12" font-size="10.5" font-weight="900" fill="#475569" letter-spacing="0.6">MẠCH ĐIỀU KHIỂN</text>
+    <g font-size="9.2" font-weight="900">
+      <circle cx="${legendX}" cy="-15.5" r="4" fill="#dc2626"/><text x="${legendX+7}" y="-12" fill="#dc2626">L1</text>
+      <circle cx="${legendX+32}" cy="-15.5" r="4" fill="#d97706"/><text x="${legendX+39}" y="-12" fill="#b45309">L2</text>
+      <circle cx="${legendX+64}" cy="-15.5" r="4" fill="#7c3aed"/><text x="${legendX+71}" y="-12" fill="#7c3aed">L3</text>
+      <circle cx="${legendX+96}" cy="-15.5" r="4" fill="#2563eb"/><text x="${legendX+103}" y="-12" fill="#2563eb">N</text>
+      <circle cx="${legendX+124}" cy="-15.5" r="4" fill="#16a34a" stroke="#facc15" stroke-width="1.2"/><text x="${legendX+131}" y="-12" fill="#15803d">PE</text>
+      <circle cx="${legendX+156}" cy="-15.5" r="3.5" fill="#ea580c"/><text x="${legendX+163}" y="-12" fill="#c2410c">ĐK</text>
+      <text x="${legendX+188}" y="-12" fill="#64748b">· ∩ Nhảy · ● Nối</text>
+    </g>
   `;
 
   let vomSvg = "";
@@ -12461,6 +13081,7 @@ function renderCktSvg(){
       ${wiresSvg}
       ${juncSvg}
       ${ckt.comps.map(drawCktCompSvg).join("")}
+      ${shortBadgeSvg}
       ${wsSvg}
       ${vomSvg}
     </svg>
@@ -12505,8 +13126,14 @@ function renderCktInspector(){
 
   if(ckt.selectedWireIdx >= 0){
     const w = ckt.wires[ckt.selectedWireIdx];
+    const curWt = w.wt || "auto";
     box.innerHTML = `
-      <div class="ckt-insp-field">〰️ Đang chọn đoạn dây (${w.x1},${w.y1}) → (${w.x2},${w.y2})</div>
+      <div class="ckt-insp-field">
+        <span>〰️ Đoạn dây (${w.x1},${w.y1})→(${w.x2},${w.y2}) · Màu:</span>
+        <select onchange="cktEditSelWireType(this.value)">
+          ${CKT_WIRE_TYPES.map(t => `<option value="${t.id}" ${curWt===t.id?'selected':''}>${t.label}</option>`).join("")}
+        </select>
+      </div>
       <button class="ac-close-btn" onclick="cktDeleteSelected()">🗑️ Xóa đoạn dây này</button>
     `;
     return;
@@ -12563,13 +13190,13 @@ function renderCktSimCtrlStrip(){
       if(c.type === "cb_3p" || c.type === "cb_1p"){
         lbl = `⚡ ${c.tag}: ${c.on!==false?'BẬT':'CẮT'}`;
         cls += c.on !== false ? " on" : " red";
-      } else if(c.type === "ol_3p"){
+      } else if(c.type === "ol_3p" || c.type === "ol_full"){
         lbl = `🌡️ ${c.tag}: ${c.tripped?'QUÁ TẢI!':'TEST OL'}`;
         cls += c.tripped ? " red" : " amber";
-      } else if(c.type === "btn_no"){
+      } else if(c.type === "btn_no" || c.type === "btn_dual_g"){
         lbl = `🟢 ${c.tag}`;
         if(c.pressed) cls += " on";
-      } else if(c.type === "btn_nc" || c.type === "estop"){
+      } else if(c.type === "btn_nc" || c.type === "btn_dual_r" || c.type === "estop"){
         lbl = `🔴 ${c.tag}`;
         if(c.pressed) cls += " red";
       } else if(c.type === "fuse"){
@@ -12589,10 +13216,16 @@ function renderCktStatusAndVom(){
   const stSub = document.getElementById("cktStSub");
   const stWrap = document.getElementById("cktStageWrap");
 
-  if(stBar) stBar.classList.toggle("alert", !!ckt.shortCircuit);
-  if(stWrap) stWrap.classList.toggle("short-circuit", !!ckt.shortCircuit);
+  const activeShort = ckt.running ? ckt.shortCircuit : ckt.editShort;
+  if(stBar) stBar.classList.toggle("alert", !!activeShort);
+  if(stWrap) stWrap.classList.toggle("short-circuit", !!activeShort);
 
-  if(ckt.shortCircuit){
+  if(activeShort){
+    if(stMain) stMain.textContent = activeShort;
+    if(stSub) stSub.textContent = ckt.running
+      ? "Đã tự động ngắt Aptomat bảo vệ! Dừng mô phỏng để sửa lại dây bị chập rồi chạy lại."
+      : "Chạm trực tiếp vào đoạn dây đang nhấp nháy đỏ để xóa, hoặc bấm ↩ Undo ngay!";
+  } else if(false){
     if(stMain) stMain.textContent = ckt.shortCircuit;
     if(stSub) stSub.textContent = "Đã tự động ngắt Aptomat bảo vệ! Dừng mô phỏng để sửa lại dây bị chập rồi chạy lại.";
   } else if(ckt.running){
@@ -12693,6 +13326,7 @@ function renderCircuitTab(){
   renderCktNewBar();
   renderCktSheetPanel();
   renderCktPalette();
+  renderCktWireBar();
   renderCktInspector();
   renderCktSimCtrlStrip();
   renderCktSvg();
@@ -12793,6 +13427,24 @@ function cktCreateSandbox(rawComps, rawWires){
         unite(pins[0].key, pins[1].key);
       } else if(t === "t_nc" && !(sb.timers[c.tag] && sb.timers[c.tag].q)){
         unite(pins[0].key, pins[1].key);
+      } else if(t === "mc_full"){
+        if(!!sb.coilsOn[c.tag]){
+          unite(pins[0].key, pins[6].key); unite(pins[1].key, pins[7].key); unite(pins[2].key, pins[8].key);
+          unite(pins[3].key, pins[9].key);
+        } else {
+          unite(pins[4].key, pins[10].key);
+        }
+      } else if(t === "timer_8p"){
+        const qOn = !!(sb.timers[c.tag] && sb.timers[c.tag].q);
+        if(qOn){ unite(pins[5].key, pins[0].key); unite(pins[6].key, pins[3].key); }
+        else { unite(pins[5].key, pins[1].key); unite(pins[6].key, pins[2].key); }
+      } else if(t === "btn_dual_r" || t === "btn_dual_g"){
+        if(!!c.pressed) unite(pins[2].key, pins[3].key);
+        else unite(pins[0].key, pins[1].key);
+      } else if(t === "ol_full"){
+        unite(pins[0].key, pins[5].key); unite(pins[1].key, pins[6].key); unite(pins[2].key, pins[7].key);
+        if(!!c.tripped) unite(pins[4].key, pins[9].key);
+        else unite(pins[3].key, pins[8].key);
       }
     });
 
@@ -12812,7 +13464,7 @@ function cktCreateSandbox(rawComps, rawWires){
   function step(dtSec){
     sb.olTripped = {};
     sb.comps.forEach(c => {
-      if(c.type === "ol_3p" && c.tripped) sb.olTripped[c.tag] = true;
+      if((c.type === "ol_3p" || c.type === "ol_full") && c.tripped) sb.olTripped[c.tag] = true;
     });
 
     let nets = null;
@@ -12833,8 +13485,8 @@ function cktCreateSandbox(rawComps, rawWires){
       let changed = false;
       sb.comps.forEach(c => {
         if(CKT_LIB[c.type].isCoil){
-          const pins = getCompPins(c);
-          const r0 = nets.find(pins[0].key), r1 = nets.find(pins[1].key);
+          const [cp0, cp1] = getCoilPinPair(c);
+          const r0 = nets.find(cp0.key), r1 = nets.find(cp1.key);
           if(r0 !== r1 && hasValidVoltageBetween(nets.netPots[r0], nets.netPots[r1])){
             nextCoils[c.tag] = true;
           }
@@ -12848,13 +13500,13 @@ function cktCreateSandbox(rawComps, rawWires){
 
     if(!sb.shortCircuit){
       sb.comps.forEach(c => {
-        if(c.type === "timer_ton" || c.type === "timer_tof"){
+        if(c.type === "timer_ton" || c.type === "timer_tof" || c.type === "timer_8p"){
           const pt = Math.max(0.5, Number(c.pt) || CKT_LIB[c.type].defPt);
           if(!sb.timers[c.tag]) sb.timers[c.tag] = { et:0, pt, q:false, armed:false };
           const tm = sb.timers[c.tag];
           tm.pt = pt;
           const inOn = !!sb.coilsOn[c.tag];
-          if(c.type === "timer_ton"){
+          if(c.type === "timer_ton" || c.type === "timer_8p"){
             if(inOn){
               tm.et = Math.min(pt, +(tm.et + dtSec).toFixed(2));
               tm.q = tm.et >= pt;
@@ -12876,8 +13528,8 @@ function cktCreateSandbox(rawComps, rawWires){
         const nextCoils = {};
         sb.comps.forEach(c => {
           if(CKT_LIB[c.type].isCoil){
-            const pins = getCompPins(c);
-            const r0 = nets.find(pins[0].key), r1 = nets.find(pins[1].key);
+            const [cp0, cp1] = getCoilPinPair(c);
+            const r0 = nets.find(cp0.key), r1 = nets.find(cp1.key);
             if(r0 !== r1 && hasValidVoltageBetween(nets.netPots[r0], nets.netPots[r1])) nextCoils[c.tag] = true;
           }
         });
@@ -12932,6 +13584,24 @@ function cktCreateSandbox(rawComps, rawWires){
         } else if(pU1 || pV1 || pW1){
           mode = "CHỜ K2/K3";
         }
+      } else if(c.type === "motor_6p"){
+        const rW2 = nets.find(pins[0].key), rU2 = nets.find(pins[1].key), rV2 = nets.find(pins[2].key);
+        const pW2 = getSinglePhase(nets.netPots[rW2]);
+        const pU2 = getSinglePhase(nets.netPots[rU2]);
+        const pV2 = getSinglePhase(nets.netPots[rV2]);
+        const pU1 = getSinglePhase(nets.netPots[nets.find(pins[3].key)]);
+        const pV1 = getSinglePhase(nets.netPots[nets.find(pins[4].key)]);
+        const pW1 = getSinglePhase(nets.netPots[nets.find(pins[5].key)]);
+        const mainOk = pU1 && pV1 && pW1 && (new Set([pU1,pV1,pW1]).size === 3);
+        const key = (pU1||"") + (pV1||"") + (pW1||"");
+        const isCW = (key === "L1L2L3" || key === "L2L3L1" || key === "L3L1L2");
+        if(mainOk && rW2 === rU2 && rU2 === rV2 && !pW2){
+          dir = isCW ? 1 : -1; mode = "SAO (Y)";
+        } else if(mainOk && pU2 && pV2 && pW2 && (new Set([pU2,pV2,pW2]).size === 3) && pU2 !== pU1 && pV2 !== pV1 && pW2 !== pW1){
+          dir = isCW ? 1 : -1; mode = "TAM GIÁC (Δ)";
+        } else if(pU1 || pV1 || pW1){
+          mode = "CHỜ K1/K2";
+        }
       }
       sb.motors[c.id] = { id:c.id, tag:c.tag, type:c.type, dir, mode, phaseLoss };
     });
@@ -12945,8 +13615,8 @@ function cktCreateSandbox(rawComps, rawWires){
     sb.comps.forEach(c => {
       if(c.type === "cb_3p" || c.type === "cb_1p") c.on = true;
       if(c.type === "fuse") c.blown = false;
-      if(c.type === "ol_3p") c.tripped = false;
-      if(c.type === "btn_no" || c.type === "btn_nc" || c.type === "estop") c.pressed = false;
+      if(c.type === "ol_3p" || c.type === "ol_full") c.tripped = false;
+      if(c.type === "btn_no" || c.type === "btn_nc" || c.type === "btn_dual_r" || c.type === "btn_dual_g" || c.type === "estop") c.pressed = false;
       if(c.type === "sw_2pos" || c.type === "ls_no" || c.type === "ls_nc") c.on = false;
     });
     step(0);
@@ -12991,10 +13661,10 @@ function analyzeCircuitAuto(){
 
   const sources = byTypes(["src_3p","src_1p","src_24v","node_l","node_n"]);
   const cbs = byTypes(["cb_3p","cb_1p","fuse"]);
-  const ols = byType("ol_3p");
+  const ols = byType("ol_3p","ol_full");
   const olContacts = byTypes(["ol_nc","ol_no"]);
-  const startBtns = byType("btn_no");
-  const stopBtns = byType("btn_nc");
+  const startBtns = byType("btn_no","btn_dual_g");
+  const stopBtns = byType("btn_nc","btn_dual_r");
   const estops = byType("estop");
   const sws = byType("sw_2pos");
   const lss = byTypes(["ls_no","ls_nc"]);
@@ -13003,7 +13673,7 @@ function analyzeCircuitAuto(){
   const motors = comps.filter(c => CKT_LIB[c.type].isMotor);
   const loads = comps.filter(c => CKT_LIB[c.type].isLoad);
   const auxNo = byType("aux_no");
-  const auxNc = byType("aux_nc");
+  const auxNc = byType("aux_nc","mc_full");
 
   const has3P = comps.some(c => c.type === "src_3p");
   const has24V = comps.some(c => c.type === "src_24v");
@@ -13245,7 +13915,7 @@ function analyzeCircuitAuto(){
           else { trg.on = true; simOl.step(0); }
           const bef = simOl.snapshot();
           if(bef.coils.length){
-            simOl.sb.comps.forEach(x => { if(x.type === "ol_3p") x.tripped = true; });
+            simOl.sb.comps.forEach(x => { if(x.type === "ol_3p" || x.type === "ol_full") x.tripped = true; });
             simOl.step(0);
             const aft = simOl.snapshot();
             if(aft.coils.length < bef.coils.length){
@@ -13311,7 +13981,7 @@ function analyzeCircuitAuto(){
   let circuitType = "Mạch điều khiển điện công nghiệp";
   const allModesFlat = new Set();
   Object.values(observedMotorDirs).forEach(s => s.forEach(m => allModesFlat.add(m)));
-  const isStarDelta = comps.some(c => c.type === "motor_yd") || (allModesFlat.has("SAO (Y)") && allModesFlat.has("TAM GIÁC (Δ)"));
+  const isStarDelta = comps.some(c => c.type === "motor_yd" || c.type === "motor_6p") || (allModesFlat.has("SAO (Y)") && allModesFlat.has("TAM GIÁC (Δ)"));
   const isReversing = Object.values(observedMotorDirs).some(s => s.has("THUẬN") && s.has("NGHỊCH"));
   const isSequential = motors.length >= 2 && (anyTimedTransition || timers.length > 0);
 
