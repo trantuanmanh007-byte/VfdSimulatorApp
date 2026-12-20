@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Mô Phỏng Tủ Biến Tần, PLC &amp; Vẽ Mạch Điện Công Nghiệp v3.5</title>
+<title>Mô Phỏng Tủ Biến Tần, PLC &amp; Vẽ Mạch Điện Công Nghiệp v3.6</title>
 <style>
 :root{
   --bg:#0b111d;
@@ -1725,6 +1725,11 @@ td code{color:#fde047;font-weight:800;}
 }
 .ckt-vbtn:hover{border-color:#38bdf8;color:#fff;}
 .ckt-vbtn.active{background:#0284c7;border-color:#7dd3fc;color:#fff;}
+.ckt-vbtn.style-real{
+  background:linear-gradient(135deg,#0f766e,#0d9488);border-color:#5eead4;color:#fff;
+}
+.ckt-comp-chip .cc-svg{width:30px;height:30px;display:flex;align-items:center;justify-content:center;margin-bottom:1px;}
+.ckt-comp-chip .cc-svg svg{width:30px;height:30px;display:block;}
 .ckt-vbtn.fs-btn{
   background:linear-gradient(135deg,#0369a1,#1d4ed8);border-color:#7dd3fc;color:#fff;
 }
@@ -1838,7 +1843,7 @@ body.ckt-fs-lock{overflow:hidden;}
       <div class="title-col">
         <div class="title-row">
           <h1>Mô Phỏng Tủ Biến Tần 3 Pha</h1>
-          <span class="ver-badge">v3.5 · Tự Đọc Nguyên Lý &amp; Soi Lỗi</span>
+          <span class="ver-badge">v3.6 · Thiết Bị Thực Tế Tủ Điện</span>
         </div>
         <div class="subtitle">Tủ biến tần 5 hãng · PLC Ladder (Mitsu/Siemens) · Mã lỗi · Tính tủ Offline</div>
       </div>
@@ -2091,6 +2096,7 @@ body.ckt-fs-lock{overflow:hidden;}
         <div class="ckt-btn-grp">
           <button class="ckt-vbtn" onclick="cktFitSheet()" title="Thu gọn toàn bộ khổ giấy vừa khung nhìn">⊡ Vừa khung</button>
           <button class="ckt-vbtn" onclick="cktFitCircuit()" title="Phóng to ôm sát &amp; căn giữa mạch đã vẽ">◎ Khớp mạch</button>
+          <button id="cktBtnStyle" class="ckt-vbtn style-real" onclick="toggleCktViewStyle()" title="Chuyển nhanh giữa hình thiết bị thực tế ngoài tủ điện và ký hiệu sơ đồ IEC">🏭 Thực tế</button>
           <button id="cktBtnSheet" class="ckt-vbtn" onclick="toggleCktSheetPanel()" title="Chỉnh khổ giấy, chiều cao khung &amp; dịch toàn bộ mạch">📐 Khổ giấy</button>
           <button id="cktBtnFs" class="ckt-vbtn fs-btn" onclick="toggleCktFullscreen()" title="Mở toàn màn hình để vẽ &amp; phóng to thoải mái">⛶ Toàn màn hình</button>
         </div>
@@ -10019,6 +10025,7 @@ const CKT_PRESETS = [
 
 let ckt = {
   studioMode: "sample", // "new" (Vẽ Mạch Mới) | "sample" (Mạch Mẫu)
+  viewStyle: "real",    // "real" (Thực tế tủ điện) | "iec" (Ký hiệu sơ đồ)
   projectId: null,
   projectName: "Mạch mới 1",
   projects: [],
@@ -11572,6 +11579,553 @@ function getWireColor(potSet){
   return "#334155";
 }
 
+function toggleCktViewStyle(){
+  ckt.viewStyle = ckt.viewStyle === "real" ? "iec" : "real";
+  sfxClick();
+  renderCircuitTab();
+  toast(ckt.viewStyle === "real"
+    ? "🏭 Chế độ THIẾT BỊ THỰC TẾ ngoài tủ điện (MCB, Contactor, OL, Timer, Motor 3P)"
+    : "📐 Chế độ KÝ HIỆU SƠ ĐỒ IEC chuẩn CADe-SIMU");
+}
+
+// Mini realistic 32x32 hardware preview thumbnails for component palette
+function cktPaletteThumbSvg(type){
+  if(ckt.viewStyle !== "real") return `<span class="cc-ic">${CKT_LIB[type].ic}</span>`;
+  let inner = "";
+  if(type === "src_3p"){
+    inner = `<rect x="2" y="9" width="28" height="14" rx="2" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+      <rect x="4" y="11" width="4" height="10" fill="#dc2626"/><rect x="9" y="11" width="4" height="10" fill="#d97706"/>
+      <rect x="14" y="11" width="4" height="10" fill="#7c3aed"/><rect x="19" y="11" width="4" height="10" fill="#2563eb"/>
+      <rect x="24" y="11" width="4" height="10" fill="#16a34a"/>`;
+  } else if(type === "src_1p" || type === "node_l" || type === "node_n"){
+    const c1 = type === "node_n" ? "#2563eb" : "#dc2626";
+    inner = type === "src_1p"
+      ? `<rect x="6" y="7" width="9" height="18" rx="1.5" fill="#dc2626" stroke="#0f172a"/><rect x="17" y="7" width="9" height="18" rx="1.5" fill="#2563eb" stroke="#0f172a"/><circle cx="10.5" cy="16" r="2.2" fill="#e2e8f0"/><circle cx="21.5" cy="16" r="2.2" fill="#e2e8f0"/>`
+      : `<rect x="10" y="6" width="12" height="20" rx="2" fill="${c1}" stroke="#0f172a"/><circle cx="16" cy="16" r="3" fill="#e2e8f0"/>`;
+  } else if(type === "src_24v"){
+    inner = `<rect x="5" y="4" width="22" height="24" rx="2" fill="#94a3b8" stroke="#334155" stroke-width="1.4"/><rect x="8" y="8" width="16" height="9" rx="1" fill="#334155"/><circle cx="22" cy="21" r="2.2" fill="#22c55e"/>`;
+  } else if(type === "cb_3p" || type === "cb_1p"){
+    const w = type === "cb_3p" ? 24 : 12, x0 = (32 - w) / 2;
+    inner = `<rect x="${x0}" y="3" width="${w}" height="26" rx="2" fill="#e2e8f0" stroke="#334155" stroke-width="1.4"/>
+      <rect x="${x0+2}" y="11" width="${w-4}" height="5" rx="1" fill="#1d4ed8"/>
+      <rect x="${x0+3}" y="18" width="${w-6}" height="3" fill="#dc2626"/>`;
+  } else if(type === "fuse"){
+    inner = `<rect x="10" y="3" width="12" height="26" rx="2" fill="#f1f5f9" stroke="#475569" stroke-width="1.3"/><rect x="12" y="9" width="8" height="14" rx="1" fill="#cbd5e1" stroke="#64748b"/><circle cx="16" cy="14" r="2" fill="#ef4444"/>`;
+  } else if(type === "ol_3p"){
+    inner = `<rect x="4" y="5" width="24" height="22" rx="2" fill="#334155" stroke="#0f172a" stroke-width="1.3"/><circle cx="11" cy="15" r="4" fill="#cbd5e1" stroke="#0f172a"/><rect x="18" y="10" width="6" height="4" rx="1" fill="#ef4444"/><rect x="18" y="16" width="6" height="4" rx="1" fill="#2563eb"/>`;
+  } else if(type === "ol_nc" || type === "ol_no"){
+    inner = `<rect x="7" y="4" width="18" height="24" rx="2" fill="#334155" stroke="#ea580c" stroke-width="1.5"/><text x="16" y="19" text-anchor="middle" font-size="8" font-weight="900" fill="#fed7aa">${type==='ol_nc'?'95':'97'}</text>`;
+  } else if(type === "btn_no" || type === "btn_nc"){
+    const col = type === "btn_no" ? "#16a34a" : "#dc2626";
+    inner = `<circle cx="16" cy="16" r="11" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/><circle cx="16" cy="16" r="7.5" fill="${col}"/>`;
+  } else if(type === "estop"){
+    inner = `<rect x="4" y="4" width="24" height="24" rx="3" fill="#facc15" stroke="#a16207" stroke-width="1.3"/><circle cx="16" cy="16" r="8.5" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.3"/>`;
+  } else if(type === "sw_2pos"){
+    inner = `<circle cx="16" cy="16" r="11" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/><circle cx="16" cy="16" r="7.5" fill="#1e293b"/><line x1="11" y1="21" x2="21" y2="11" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/>`;
+  } else if(type === "ls_no" || type === "ls_nc"){
+    inner = `<rect x="9" y="12" width="15" height="16" rx="2" fill="#1e3a5f" stroke="#0f172a" stroke-width="1.3"/><line x1="16" y1="12" x2="8" y2="6" stroke="#94a3b8" stroke-width="2.5"/><circle cx="7" cy="6" r="3" fill="#f8fafc" stroke="#334155" stroke-width="1.2"/>`;
+  } else if(type === "km_3p" || type === "coil_km"){
+    inner = `<rect x="4" y="3" width="24" height="26" rx="2" fill="#334155" stroke="#0f172a" stroke-width="1.3"/><rect x="11" y="11" width="10" height="10" rx="1.5" fill="#cbd5e1" stroke="#0f172a"/><rect x="6" y="5" width="20" height="3.5" fill="#94a3b8"/><rect x="6" y="23.5" width="20" height="3.5" fill="#94a3b8"/>`;
+  } else if(type === "coil_ka"){
+    inner = `<rect x="7" y="4" width="18" height="24" rx="2" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.4"/><rect x="11" y="11" width="10" height="11" rx="1" fill="#b45309"/><circle cx="21" cy="8" r="2" fill="#22c55e"/>`;
+  } else if(type === "aux_no" || type === "aux_nc"){
+    const ac = type === "aux_no" ? "#16a34a" : "#dc2626";
+    inner = `<rect x="7" y="4" width="18" height="24" rx="2" fill="#475569" stroke="#0f172a" stroke-width="1.3"/><rect x="7" y="12" width="18" height="8" fill="${ac}"/><text x="16" y="18.5" text-anchor="middle" font-size="7.5" font-weight="900" fill="#fff">${type==='aux_no'?'13':'21'}</text>`;
+  } else if(type === "timer_ton" || type === "timer_tof"){
+    const ac = type === "timer_ton" ? "#ea580c" : "#0284c7";
+    inner = `<rect x="5" y="3" width="22" height="26" rx="2" fill="#1e293b" stroke="#0f172a" stroke-width="1.3"/><circle cx="16" cy="17" r="7.5" fill="#e2e8f0" stroke="${ac}" stroke-width="1.6"/><line x1="16" y1="17" x2="20" y2="13" stroke="${ac}" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="7" r="1.8" fill="#22c55e"/>`;
+  } else if(type === "t_no" || type === "t_nc"){
+    const ac = type === "t_no" ? "#ea580c" : "#0284c7";
+    inner = `<rect x="7" y="4" width="18" height="24" rx="2" fill="#1e293b" stroke="${ac}" stroke-width="1.5"/><text x="16" y="19" text-anchor="middle" font-size="7.5" font-weight="900" fill="#fde047">${type==='t_no'?'T-NO':'T-NC'}</text>`;
+  } else if(type === "motor_3p" || type === "motor_yd"){
+    inner = `<rect x="4" y="8" width="24" height="17" rx="3" fill="#1d4ed8" stroke="#0f172a" stroke-width="1.4"/><line x1="8" y1="12" x2="24" y2="12" stroke="#93c5fd" stroke-width="1.4"/><line x1="8" y1="16" x2="24" y2="16" stroke="#93c5fd" stroke-width="1.4"/><line x1="8" y1="20" x2="24" y2="20" stroke="#93c5fd" stroke-width="1.4"/><rect x="11" y="4" width="10" height="5" rx="1" fill="#334155"/>`;
+  } else if(type === "lamp"){
+    inner = `<circle cx="16" cy="16" r="11" fill="#94a3b8" stroke="#334155" stroke-width="1.4"/><circle cx="16" cy="16" r="7.5" fill="#22c55e"/><circle cx="13.5" cy="13.5" r="2.2" fill="#dcfce7"/>`;
+  } else if(type === "buzzer"){
+    inner = `<circle cx="16" cy="16" r="11" fill="#1e293b" stroke="#dc2626" stroke-width="1.8"/><circle cx="16" cy="16" r="6" fill="#dc2626"/><line x1="12" y1="16" x2="20" y2="16" stroke="#fef08a" stroke-width="1.6"/>`;
+  }
+  return `<span class="cc-svg"><svg viewBox="0 0 32 32">${inner}</svg></span>`;
+}
+
+// Helper to draw a realistic Phillips screw head on DIN equipment
+function cktScrewSvg(cx, cy, r){
+  const rr = r || 4.2;
+  return `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
+          <line x1="${cx-rr*0.65}" y1="${cy-rr*0.65}" x2="${cx+rr*0.65}" y2="${cy+rr*0.65}" stroke="#334155" stroke-width="1.1"/>
+          <line x1="${cx+rr*0.65}" y1="${cy-rr*0.65}" x2="${cx-rr*0.65}" y2="${cy+rr*0.65}" stroke="#334155" stroke-width="1.1"/>`;
+}
+
+// REAL-WORLD ELECTRICAL CABINET HARDWARE RENDERER (30 DEVICES, v3.6)
+function drawCktCompRealSvg(c){
+  const G = CKT_GRID;
+  const x = c.x * G, y = c.y * G;
+  const t = c.type;
+  const isRun = ckt.running;
+  let g = "";
+
+  // 1. DIN TERMINAL BLOCKS & POWER SUPPLIES
+  if(t === "src_3p"){
+    const cols = ["#dc2626","#d97706","#7c3aed","#2563eb","#16a34a"];
+    const bgCols = ["#fee2e2","#fef3c7","#f3e8ff","#dbeafe","#dcfce7"];
+    const lbls = ["L1","L2","L3","N","PE"];
+    // DIN rail strip behind terminal blocks
+    g += `<rect x="${x-20}" y="${y-32}" width="${4*G+40}" height="28" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="1.6" filter="url(#cktSh)"/>`;
+    g += `<rect x="${x-20}" y="${y-22}" width="${4*G+40}" height="8" fill="#64748b" opacity="0.4"/>`;
+    lbls.forEach((l, i) => {
+      const px = x + i*G;
+      g += `<rect x="${px-15}" y="${y-30}" width="30" height="24" rx="3" fill="${bgCols[i]}" stroke="${cols[i]}" stroke-width="1.6"/>`;
+      g += `<rect x="${px-15}" y="${y-30}" width="30" height="6" rx="2" fill="${cols[i]}"/>`;
+      g += `<text x="${px}" y="${y-14}" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="900" fill="${cols[i]}">${l}</text>`;
+      g += `<line x1="${px}" y1="${y-6}" x2="${px}" y2="${y}" stroke="${cols[i]}" stroke-width="3.2"/>`;
+    });
+  } else if(t === "src_1p"){
+    g += `<rect x="${x-18}" y="${y-32}" width="${G+36}" height="28" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="1.6" filter="url(#cktSh)"/>`;
+    g += `<rect x="${x-14}" y="${y-29}" width="28" height="22" rx="3" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>`;
+    g += `<text x="${x}" y="${y-14}" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="900" fill="#dc2626">L</text>`;
+    g += `<rect x="${x+G-14}" y="${y-29}" width="28" height="22" rx="3" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>`;
+    g += `<text x="${x+G}" y="${y-14}" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="900" fill="#2563eb">N</text>`;
+    g += `<line x1="${x}" y1="${y-7}" x2="${x}" y2="${y}" stroke="#dc2626" stroke-width="3"/>`;
+    g += `<line x1="${x+G}" y1="${y-7}" x2="${x+G}" y2="${y}" stroke="#2563eb" stroke-width="3"/>`;
+  } else if(t === "src_24v"){
+    // Industrial DIN SMPS 24VDC (Mean Well MDR / NDR style)
+    g += `<rect x="${x-18}" y="${y-36}" width="${G+36}" height="32" rx="4" fill="#cbd5e1" stroke="#334155" stroke-width="1.8" filter="url(#cktSh)"/>`;
+    g += `<rect x="${x-14}" y="${y-32}" width="${G+28}" height="12" rx="2" fill="#1e293b"/>`;
+    g += `<text x="${x+G/2-4}" y="${y-23}" text-anchor="middle" font-family="monospace" font-size="9" font-weight="900" fill="#38bdf8">24VDC PSU</text>`;
+    g += `<circle cx="${x+G+9}" cy="${y-26}" r="2.6" fill="#22c55e"/>`;
+    g += `<text x="${x}" y="${y-9}" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="900" fill="#dc2626">+24V</text>`;
+    g += `<text x="${x+G}" y="${y-9}" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="900" fill="#0f172a">0V</text>`;
+    g += `<line x1="${x}" y1="${y-4}" x2="${x}" y2="${y}" stroke="#dc2626" stroke-width="3"/>`;
+    g += `<line x1="${x+G}" y1="${y-4}" x2="${x+G}" y2="${y}" stroke="#0f172a" stroke-width="3"/>`;
+  } else if(t === "node_l" || t === "node_n"){
+    const isL = t === "node_l";
+    const col = isL ? "#dc2626" : "#2563eb";
+    const bg  = isL ? "#fee2e2" : "#dbeafe";
+    g += `<rect x="${x-15}" y="${y-28}" width="30" height="24" rx="4" fill="${bg}" stroke="${col}" stroke-width="1.8" filter="url(#cktSh)"/>`;
+    g += `<rect x="${x-15}" y="${y-28}" width="30" height="6" rx="2" fill="${col}"/>`;
+    g += `<text x="${x}" y="${y-11}" text-anchor="middle" font-size="11" font-weight="900" fill="${col}">${isL?"L":"N"}</text>`;
+    g += `<line x1="${x}" y1="${y-4}" x2="${x}" y2="${y}" stroke="${col}" stroke-width="3"/>`;
+  }
+
+  // 2. APTOMAT MCB 3P (Schneider Acti9 / LS BKN / Mitsubishi style)
+  else if(t === "cb_3p"){
+    const closed = c.on !== false;
+    const w = 2*G + 30;
+    const x0 = x - 15;
+    // Outer white-grey polycarbonate DIN breaker chassis
+    g += `<rect x="${x0}" y="${y+5}" width="${w}" height="70" rx="5" fill="#f1f5f9" stroke="#334155" stroke-width="1.8" filter="url(#cktSh)"/>`;
+    // Top & Bottom terminal recesses
+    g += `<rect x="${x0+2}" y="${y+6}" width="${w-4}" height="14" rx="2" fill="#cbd5e1"/>`;
+    g += `<rect x="${x0+2}" y="${y+60}" width="${w-4}" height="14" rx="2" fill="#cbd5e1"/>`;
+    // 3 Pole dividers + 6 terminal screws + pole numbers
+    for(let i=0;i<3;i++){
+      const px = x + i*G;
+      if(i > 0) g += `<line x1="${px-G/2}" y1="${y+5}" x2="${px-G/2}" y2="${y+75}" stroke="#94a3b8" stroke-width="1.1"/>`;
+      g += `<line x1="${px}" y1="${y}" x2="${px}" y2="${y+10}" stroke="#334155" stroke-width="2.6"/>`;
+      g += `<line x1="${px}" y1="${y+70}" x2="${px}" y2="${y+80}" stroke="#334155" stroke-width="2.6"/>`;
+      g += cktScrewSvg(px, y+13, 4.2);
+      g += cktScrewSvg(px, y+67, 4.2);
+    }
+    // Nameplate stripe
+    g += `<rect x="${x0+4}" y="${y+22}" width="${w-8}" height="10" rx="1.5" fill="#0f172a"/>`;
+    g += `<text x="${x+G}" y="${y+29.5}" text-anchor="middle" font-family="monospace" font-size="7.8" font-weight="900" fill="#38bdf8">MCB 3P · C32 400V~</text>`;
+    // Status indicator window (I-ON red/green vs O-OFF)
+    g += `<rect x="${x0+10}" y="${y+34}" width="${w-20}" height="7" rx="1.5" fill="${closed?'#dc2626':'#16a34a'}"/>`;
+    g += `<text x="${x+G}" y="${y+39.8}" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="900" fill="#fff">${closed?'I · ON (ĐÓNG)':'O · OFF (CẮT)'}</text>`;
+    // Linked 3-pole toggle handle (shifts UP when ON, DOWN when OFF)
+    const hy = closed ? (y + 42) : (y + 49);
+    g += `<rect x="${x0+7}" y="${hy}" width="${w-14}" height="10" rx="3" fill="${closed?'#1d4ed8':'#475569'}" stroke="#0f172a" stroke-width="1.4"/>`;
+    g += `<line x1="${x0+12}" y1="${hy+5}" x2="${x0+w-12}" y2="${hy+5}" stroke="${closed?'#93c5fd':'#94a3b8'}" stroke-width="1.5"/>`;
+    // External tag badge
+    g += `<text x="${x0+w+6}" y="${y+38}" font-size="11" font-weight="900" fill="${closed?'#1d4ed8':'#dc2626'}">${c.tag}</text>`;
+    g += `<text x="${x0+w+6}" y="${y+51}" font-size="9" font-weight="800" fill="${closed?'#15803d':'#dc2626'}">${closed?'BẬT':'CẮT'}</text>`;
+  }
+
+  // 3. APTOMAT MCB 1P
+  else if(t === "cb_1p"){
+    const closed = c.on !== false;
+    g += `<rect x="${x-20}" y="${y+5}" width="40" height="70" rx="4" fill="#f1f5f9" stroke="#334155" stroke-width="1.8" filter="url(#cktSh)"/>`;
+    g += `<rect x="${x-18}" y="${y+6}" width="36" height="13" rx="2" fill="#cbd5e1"/>`;
+    g += `<rect x="${x-18}" y="${y+61}" width="36" height="13" rx="2" fill="#cbd5e1"/>`;
+    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+10}" stroke="#334155" stroke-width="2.5"/>`;
+    g += `<line x1="${x}" y1="${y+70}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.5"/>`;
+    g += cktScrewSvg(x, y+12.5, 4);
+    g += cktScrewSvg(x, y+67.5, 4);
+    g += `<rect x="${x-16}" y="${y+21}" width="32" height="9" rx="1.5" fill="#0f172a"/>`;
+    g += `<text x="${x}" y="${y+28}" text-anchor="middle" font-family="monospace" font-size="7" font-weight="900" fill="#38bdf8">1P C6</text>`;
+    g += `<rect x="${x-13}" y="${y+32}" width="26" height="7" rx="1.5" fill="${closed?'#dc2626':'#16a34a'}"/>`;
+    g += `<text x="${x}" y="${y+37.8}" text-anchor="middle" font-family="monospace" font-size="6.5" font-weight="900" fill="#fff">${closed?'I-ON':'O-OFF'}</text>`;
+    const hy = closed ? (y + 42) : (y + 49);
+    g += `<rect x="${x-14}" y="${hy}" width="28" height="10" rx="2.5" fill="${closed?'#1d4ed8':'#475569'}" stroke="#0f172a" stroke-width="1.3"/>`;
+    g += `<text x="${x+24}" y="${y+38}" font-size="10.5" font-weight="900" fill="#0f172a">${c.tag}</text>`;
+    g += `<text x="${x+24}" y="${y+50}" font-size="8.5" font-weight="800" fill="${closed?'#15803d':'#dc2626'}">${closed?'BẬT':'CẮT'}</text>`;
+  }
+
+  // 4. CẦU CHÌ ỐNG DIN (RT18-32)
+  else if(t === "fuse"){
+    const ok = !c.blown;
+    g += `<rect x="${x-16}" y="${y+6}" width="32" height="68" rx="4" fill="#f8fafc" stroke="${ok?'#475569':'#dc2626'}" stroke-width="1.8" filter="url(#cktSh)"/>`;
+    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+10}" stroke="#334155" stroke-width="2.4"/>`;
+    g += `<line x1="${x}" y1="${y+70}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.4"/>`;
+    g += cktScrewSvg(x, y+13, 3.8);
+    g += cktScrewSvg(x, y+67, 3.8);
+    // Hinged cartridge carrier
+    g += `<rect x="${x-11}" y="${y+21}" width="22" height="38" rx="3" fill="${ok?'#e2e8f0':'#fee2e2'}" stroke="${ok?'#64748b':'#dc2626'}" stroke-width="1.5"/>`;
+    // Ceramic fuse cartridge visible through slot
+    g += `<rect x="${x-5}" y="${y+25}" width="10" height="30" rx="2" fill="#fefce8" stroke="#ca8a04" stroke-width="1.2"/>`;
+    g += `<rect x="${x-5}" y="${y+25}" width="10" height="6" fill="#94a3b8"/><rect x="${x-5}" y="${y+49}" width="10" height="6" fill="#94a3b8"/>`;
+    if(!ok) g += `<line x1="${x-6}" y1="${y+35}" x2="${x+6}" y2="${y+45}" stroke="#dc2626" stroke-width="2.5"/>`;
+    // Blown indicator LED
+    g += `<circle cx="${x+7}" cy="${y+28}" r="2.6" fill="${ok?'#cbd5e1':'#ef4444'}"/>`;
+    g += `<text x="${x+20}" y="${y+43}" font-size="10.5" font-weight="900" fill="${ok?'#0f172a':'#dc2626'}">${c.tag}${ok?'':' (ĐỨT!)'}</text>`;
+  }
+
+  // 5. RƠ-LE NHIỆT 3P (Mitsubishi TH-T / Schneider LRD style)
+  else if(t === "ol_3p"){
+    const tr = !!c.tripped;
+    const w = 2*G + 30;
+    const x0 = x - 15;
+    // Copper top bus prongs (plug into contactor)
+    for(let i=0;i<3;i++){
+      const px = x + i*G;
+      g += `<rect x="${px-3}" y="${y}" width="6" height="12" fill="#d97706" stroke="#92400e" stroke-width="0.8"/>`;
+      g += `<line x1="${px}" y1="${y+68}" x2="${px}" y2="${y+80}" stroke="#334155" stroke-width="2.6"/>`;
+    }
+    // Dark charcoal industrial overload casing
+    g += `<rect x="${x0}" y="${y+9}" width="${w}" height="64" rx="5" fill="#334155" stroke="${tr?'#ef4444':'#0f172a'}" stroke-width="2" filter="url(#cktSh)"/>`;
+    // Bottom terminal shroud + 3 brass screws
+    g += `<rect x="${x0+3}" y="${y+56}" width="${w-6}" height="15" rx="2" fill="#1e293b"/>`;
+    for(let i=0;i<3;i++){
+      g += cktScrewSvg(x + i*G, y+63.5, 4.2);
+    }
+    // Left: Amperage Adjustment Dial (Núm chỉnh dòng A)
+    const dcx = x + 10, dcy = y + 34;
+    g += `<circle cx="${dcx}" cy="${dcy}" r="13" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>`;
+    g += `<circle cx="${dcx}" cy="${dcy}" r="8" fill="#475569"/>`;
+    g += `<line x1="${dcx-5}" y1="${dcy-3}" x2="${dcx+5}" y2="${dcy+3}" stroke="#fde047" stroke-width="2.2"/>`;
+    g += `<text x="${dcx}" y="${dcy-15}" text-anchor="middle" font-size="6.5" font-weight="900" fill="#cbd5e1">AMP (A)</text>`;
+    // Middle: Red TEST button & Blue RESET button
+    g += `<rect x="${x+30}" y="${y+18}" width="26" height="13" rx="2.5" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2"/>`;
+    g += `<text x="${x+43}" y="${y+27}" text-anchor="middle" font-size="7" font-weight="900" fill="#fff">TEST</text>`;
+    g += `<rect x="${x+30}" y="${y+35}" width="26" height="13" rx="2.5" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.2"/>`;
+    g += `<text x="${x+43}" y="${y+44}" text-anchor="middle" font-size="7" font-weight="900" fill="#fff">RESET</text>`;
+    // Right: Trip Status Flag Window
+    g += `<rect x="${x+62}" y="${y+18}" width="26" height="30" rx="3" fill="${tr?'#fef08a':'#0f172a'}" stroke="${tr?'#ef4444':'#475569'}" stroke-width="1.5"/>`;
+    g += `<text x="${x+75}" y="${y+31}" text-anchor="middle" font-size="7.2" font-weight="900" fill="${tr?'#dc2626':'#4ade80'}">${tr?'TRIP!':'OK'}</text>`;
+    g += `<text x="${x+75}" y="${y+42}" text-anchor="middle" font-family="monospace" font-size="7" font-weight="900" fill="${tr?'#b91c1c':'#94a3b8'}">95-96</text>`;
+    // Tag
+    g += `<text x="${x0+w+6}" y="${y+36}" font-size="11" font-weight="900" fill="${tr?'#dc2626':'#c2410c'}">${c.tag}</text>`;
+    g += `<text x="${x0+w+6}" y="${y+49}" font-size="9" font-weight="900" fill="${tr?'#dc2626':'#64748b'}">${tr?'QUÁ TẢI!':'Ổn định'}</text>`;
+  }
+
+  // 6. CONTACTOR 3 PHA (MC-18b / Schneider LC1D / Mitsubishi S-T20 style)
+  else if(t === "km_3p"){
+    const closed = isRun && !!ckt.coilsOn[c.tag];
+    const w = 2*G + 30;
+    const x0 = x - 15;
+    // Dark industrial molded contactor body
+    g += `<rect x="${x0}" y="${y+5}" width="${w}" height="70" rx="5" fill="#334155" stroke="${closed?'#22c55e':'#0f172a'}" stroke-width="${closed?2.4:1.8}" filter="url(#cktSh)"/>`;
+    // Top & Bottom terminal blocks with arc-chute barrier ribs
+    g += `<rect x="${x0+2}" y="${y+6}" width="${w-4}" height="15" rx="2" fill="#1e293b"/>`;
+    g += `<rect x="${x0+2}" y="${y+59}" width="${w-4}" height="15" rx="2" fill="#1e293b"/>`;
+    const topL = ["1/L1","3/L2","5/L3"], botL = ["2/T1","4/T2","6/T3"];
+    for(let i=0;i<3;i++){
+      const px = x + i*G;
+      if(i > 0){
+        g += `<line x1="${px-G/2}" y1="${y+6}" x2="${px-G/2}" y2="${y+21}" stroke="#64748b" stroke-width="1.5"/>`;
+        g += `<line x1="${px-G/2}" y1="${y+59}" x2="${px-G/2}" y2="${y+74}" stroke="#64748b" stroke-width="1.5"/>`;
+      }
+      g += `<line x1="${px}" y1="${y}" x2="${px}" y2="${y+10}" stroke="#334155" stroke-width="2.6"/>`;
+      g += `<line x1="${px}" y1="${y+70}" x2="${px}" y2="${y+80}" stroke="#334155" stroke-width="2.6"/>`;
+      g += cktScrewSvg(px, y+13.5, 4.3);
+      g += cktScrewSvg(px, y+66.5, 4.3);
+      g += `<text x="${px}" y="${y+28}" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="800" fill="#94a3b8">${topL[i]}</text>`;
+      g += `<text x="${px}" y="${y+56}" text-anchor="middle" font-family="monospace" font-size="6.8" font-weight="800" fill="#94a3b8">${botL[i]}</text>`;
+    }
+    // Center moving armature window (lõi từ thụt vào sáng xanh khi hút!)
+    g += `<rect x="${x0+18}" y="${y+31}" width="${w-36}" height="18" rx="3" fill="${closed?'#15803d':'#e2e8f0'}" stroke="${closed?'#4ade80':'#0f172a'}" stroke-width="1.6"/>`;
+    g += `<text x="${x+G}" y="${y+43}" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="900" fill="${closed?'#fff':'#0f172a'}">${c.tag}${closed?' · HÚT':''}</text>`;
+    // Side tag
+    g += `<text x="${x0+w+6}" y="${y+44}" font-size="11" font-weight="900" fill="${closed?'#15803d':'#0f172a'}">${c.tag}</text>`;
+  }
+
+  // 7. NÚT NHẤN 22MM (START XANH / STOP ĐỎ / DỪNG KHẨN NẤM ĐỎ / CÔNG TẮC GẠT)
+  else if(t === "btn_no" || t === "btn_nc"){
+    const isStart = t === "btn_no";
+    const pressed = !!c.pressed;
+    const capCol = isStart ? (pressed ? "#15803d" : "#22c55e") : (pressed ? "#991b1b" : "#ef4444");
+    const blkCol = isStart ? "#dcfce7" : "#fee2e2";
+    const blkStrk = isStart ? "#15803d" : "#dc2626";
+    // Contact block behind pushbutton
+    g += `<rect x="${x-19}" y="${y+7}" width="38" height="66" rx="4" fill="${blkCol}" stroke="${blkStrk}" stroke-width="1.6" filter="url(#cktSh)"/>`;
+    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+11}" stroke="#334155" stroke-width="2.4"/>`;
+    g += `<line x1="${x}" y1="${y+69}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.4"/>`;
+    g += cktScrewSvg(x, y+13, 3.6);
+    g += cktScrewSvg(x, y+67, 3.6);
+    // Chrome metallic 22mm bezel + colored push cap
+    g += `<circle cx="${x}" cy="${y+40}" r="16" fill="#cbd5e1" stroke="#475569" stroke-width="1.8"/>`;
+    g += `<circle cx="${x}" cy="${y+40}" r="${pressed?11:12.5}" fill="${capCol}" stroke="#0f172a" stroke-width="1.3"/>`;
+    if(!pressed) g += `<ellipse cx="${x-3}" cy="${y+35}" rx="5" ry="2.5" fill="#fff" opacity="0.35"/>`;
+    g += `<text x="${x}" y="${y+43}" text-anchor="middle" font-size="8" font-weight="900" fill="#fff">${isStart?'NO':'NC'}</text>`;
+    g += `<text x="${x+22}" y="${y+38}" font-size="10.5" font-weight="900" fill="${isStart?'#15803d':'#dc2626'}">${c.tag}</text>`;
+    g += `<text x="${x+22}" y="${y+49}" font-size="8" font-weight="800" fill="#64748b">${isStart?'3-4':'1-2'}</text>`;
+  } else if(t === "estop"){
+    const pressed = !!c.pressed;
+    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+10}" stroke="#334155" stroke-width="2.4"/>`;
+    g += `<line x1="${x}" y1="${y+70}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.4"/>`;
+    // Yellow safety shroud plate
+    g += `<rect x="${x-22}" y="${y+10}" width="44" height="60" rx="6" fill="#facc15" stroke="#a16207" stroke-width="1.8" filter="url(#cktSh)"/>`;
+    g += cktScrewSvg(x, y+15, 3.3);
+    g += cktScrewSvg(x, y+65, 3.3);
+    // Red Emergency Mushroom Head
+    g += `<circle cx="${x}" cy="${y+40}" r="${pressed?14:16}" fill="${pressed?'#991b1b':'#dc2626'}" stroke="#450a0a" stroke-width="1.8"/>`;
+    g += `<circle cx="${x}" cy="${y+40}" r="${pressed?10:11.5}" fill="none" stroke="#fca5a5" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+    g += `<text x="${x}" y="${y+42.5}" text-anchor="middle" font-size="6.8" font-weight="900" fill="#fff">${pressed?'KHÓA':'STOP'}</text>`;
+    g += `<text x="${x+25}" y="${y+43}" font-size="10.5" font-weight="900" fill="#dc2626">${c.tag}</text>`;
+  } else if(t === "sw_2pos"){
+    const on = !!c.on;
+    g += `<rect x="${x-19}" y="${y+7}" width="38" height="66" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="1.6" filter="url(#cktSh)"/>`;
+    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+11}" stroke="#334155" stroke-width="2.4"/>`;
+    g += `<line x1="${x}" y1="${y+69}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.4"/>`;
+    g += cktScrewSvg(x, y+13, 3.6);
+    g += cktScrewSvg(x, y+67, 3.6);
+    // Rotary selector bezel + handle
+    g += `<circle cx="${x}" cy="${y+40}" r="15.5" fill="#cbd5e1" stroke="#334155" stroke-width="1.8"/>`;
+    g += `<circle cx="${x}" cy="${y+40}" r="11" fill="#1e293b"/>`;
+    const ang = on ? 42 : -42;
+    g += `<g transform="translate(${x},${y+40}) rotate(${ang})">
+            <rect x="-3" y="-12" width="6" height="24" rx="2" fill="#0f172a" stroke="#94a3b8" stroke-width="1"/>
+            <rect x="-1.2" y="-11" width="2.4" height="8" rx="1" fill="${on?'#4ade80':'#f8fafc'}"/>
+          </g>`;
+    g += `<text x="${x+22}" y="${y+38}" font-size="10.5" font-weight="900" fill="${on?'#15803d':'#0f172a'}">${c.tag}</text>`;
+    g += `<text x="${x+22}" y="${y+49}" font-size="8.5" font-weight="800" fill="${on?'#15803d':'#64748b'}">${on?'ON':'OFF'}</text>`;
+  }
+
+  // 8. CÔNG TẮC HÀNH TRÌNH (Omron WLCA2 / ME-8108)
+  else if(t === "ls_no" || t === "ls_nc"){
+    const isNC = t === "ls_nc";
+    const act = !!c.on;
+    const closed = isNC ? !act : act;
+    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+11}" stroke="#334155" stroke-width="2.4"/>`;
+    g += `<line x1="${x}" y1="${y+69}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.4"/>`;
+    // Die-cast blue-grey limit switch housing
+    g += `<rect x="${x-14}" y="${y+14}" width="28" height="54" rx="3" fill="#1e3a5f" stroke="#0f172a" stroke-width="1.6" filter="url(#cktSh)"/>`;
+    g += cktScrewSvg(x, y+20, 3.2);
+    g += cktScrewSvg(x, y+62, 3.2);
+    // Roller lever arm on left side (pivots when actuated!)
+    const armY = act ? (y + 34) : (y + 18);
+    g += `<line x1="${x-11}" y1="${y+30}" x2="${x-23}" y2="${armY}" stroke="#94a3b8" stroke-width="3.2" stroke-linecap="round"/>`;
+    g += `<circle cx="${x-11}" cy="${y+30}" r="4" fill="#64748b" stroke="#0f172a" stroke-width="1"/>`;
+    g += `<circle cx="${x-23}" cy="${armY}" r="4.8" fill="#f8fafc" stroke="#0284c7" stroke-width="1.6"/>`;
+    g += `<rect x="${x-10}" y="${y+33}" width="20" height="15" rx="2" fill="${closed?'#15803d':'#475569'}"/>`;
+    g += `<text x="${x}" y="${y+43.5}" text-anchor="middle" font-size="8" font-weight="900" fill="#fff">${isNC?'NC':'NO'}</text>`;
+    g += `<text x="${x+18}" y="${y+39}" font-size="10.5" font-weight="900" fill="${closed?'#15803d':'#0f172a'}">${c.tag}</text>`;
+    g += `<text x="${x+18}" y="${y+50}" font-size="8" font-weight="800" fill="#64748b">${act?'CHẠM':'Nghỉ'}</text>`;
+  }
+
+  // 9. KHỐI TIẾP ĐIỂM PHỤ CONTACTOR / OL / TIMER (Clip-on terminal modules)
+  else if(["aux_no","aux_nc","ol_nc","ol_no","t_no","t_nc"].includes(t)){
+    let closed = false;
+    const isNC = ["aux_nc","ol_nc","t_nc"].includes(t);
+    if(t === "aux_no") closed = isRun && !!ckt.coilsOn[c.tag];
+    else if(t === "aux_nc") closed = !(isRun && !!ckt.coilsOn[c.tag]);
+    else if(t === "ol_nc") closed = !ckt.olTripped[c.tag];
+    else if(t === "ol_no") closed = !!ckt.olTripped[c.tag];
+    else if(t === "t_no") closed = isRun && !!(ckt.timers[c.tag] && ckt.timers[c.tag].q);
+    else if(t === "t_nc") closed = !(isRun && !!(ckt.timers[c.tag] && ckt.timers[c.tag].q));
+
+    const isOl = t === "ol_nc" || t === "ol_no";
+    const isTm = t === "t_no" || t === "t_nc";
+    const bodyFill = isTm ? "#1e293b" : (isOl ? "#334155" : "#475569");
+    const stripeCol = isTm ? (isNC ? "#0284c7" : "#ea580c") : (isOl ? "#ea580c" : (isNC ? "#dc2626" : "#16a34a"));
+    const pTop = t === "aux_no" ? "13" : (t === "aux_nc" ? "21" : (t === "ol_nc" ? "95" : (t === "ol_no" ? "97" : (t === "t_no" ? "67" : "55"))));
+    const pBot = t === "aux_no" ? "14" : (t === "aux_nc" ? "22" : (t === "ol_nc" ? "96" : (t === "ol_no" ? "98" : (t === "t_no" ? "68" : "56"))));
+
+    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+10}" stroke="#334155" stroke-width="2.4"/>`;
+    g += `<line x1="${x}" y1="${y+70}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.4"/>`;
+    g += `<rect x="${x-19}" y="${y+8}" width="38" height="64" rx="4" fill="${bodyFill}" stroke="${closed?'#22c55e':'#0f172a'}" stroke-width="${closed?2:1.5}" filter="url(#cktSh)"/>`;
+    g += `<rect x="${x-19}" y="${y+8}" width="38" height="6" rx="2" fill="${stripeCol}"/>`;
+    g += cktScrewSvg(x, y+18, 3.6);
+    g += cktScrewSvg(x, y+65, 3.6);
+    g += `<text x="${x-11}" y="${y+21}" text-anchor="middle" font-family="monospace" font-size="7" font-weight="900" fill="#e2e8f0">${pTop}</text>`;
+    g += `<text x="${x-11}" y="${y+68}" text-anchor="middle" font-family="monospace" font-size="7" font-weight="900" fill="#e2e8f0">${pBot}</text>`;
+    // Live contact bridge window in center
+    g += `<rect x="${x-14}" y="${y+26}" width="28" height="30" rx="3" fill="${closed?'#dcfce7':'#f1f5f9'}" stroke="#0f172a" stroke-width="1"/>`;
+    g += closed
+      ? `<line x1="${x}" y1="${y+29}" x2="${x}" y2="${y+53}" stroke="#16a34a" stroke-width="3.2"/>`
+      : `<line x1="${x}" y1="${y+53}" x2="${x+(isNC?8:-8)}" y2="${y+31}" stroke="#dc2626" stroke-width="2.8"/>`;
+    g += `<circle cx="${x}" cy="${y+30}" r="2" fill="#0f172a"/><circle cx="${x}" cy="${y+52}" r="2" fill="#0f172a"/>`;
+    g += `<text x="${x+22}" y="${y+38}" font-size="10.5" font-weight="900" fill="${closed?'#15803d':(isNC?'#dc2626':'#0f172a')}">${c.tag}</text>`;
+    g += `<text x="${x+22}" y="${y+49}" font-size="8" font-weight="800" fill="#64748b">${isTm?(isNC?'T-NC':'T-NO'):(isNC?'NC':'NO')}</text>`;
+  }
+
+  // 10. CUỘN HÚT CONTACTOR (A1–A2) & RƠ-LE TRUNG GIAN KA (MY2N TRONG SUỐT)
+  else if(t === "coil_km"){
+    const on = isRun && !!ckt.coilsOn[c.tag];
+    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+10}" stroke="#334155" stroke-width="2.4"/>`;
+    g += `<line x1="${x}" y1="${y+70}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.4"/>`;
+    g += `<rect x="${x-22}" y="${y+7}" width="44" height="66" rx="5" fill="#334155" stroke="${on?'#22c55e':'#0f172a'}" stroke-width="${on?2.4:1.7}" filter="url(#cktSh)"/>`;
+    g += `<rect x="${x-20}" y="${y+8}" width="40" height="12" rx="2" fill="#1e293b"/>`;
+    g += `<rect x="${x-20}" y="${y+60}" width="40" height="12" rx="2" fill="#1e293b"/>`;
+    g += cktScrewSvg(x, y+14, 3.8);
+    g += cktScrewSvg(x, y+66, 3.8);
+    g += `<text x="${x-13}" y="${y+17}" font-family="monospace" font-size="7.5" font-weight="900" fill="#fde047">A1</text>`;
+    g += `<text x="${x-13}" y="${y+69}" font-family="monospace" font-size="7.5" font-weight="900" fill="#38bdf8">A2</text>`;
+    // Electromagnetic coil nameplate & LED
+    g += `<rect x="${x-17}" y="${y+24}" width="34" height="32" rx="3" fill="${on?'#15803d':'#e2e8f0'}" stroke="#0f172a" stroke-width="1.2"/>`;
+    g += `<circle cx="${x+12}" cy="${y+29}" r="2.6" fill="${on?'#4ade80':'#94a3b8'}"/>`;
+    g += `<text x="${x-2}" y="${y+42}" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="900" fill="${on?'#fff':'#0f172a'}">${c.tag}</text>`;
+    g += `<text x="${x}" y="${y+52}" text-anchor="middle" font-size="7" font-weight="800" fill="${on?'#bbf7d0':'#64748b'}">${on?'ĐANG HÚT':'COIL'}</text>`;
+  } else if(t === "coil_ka"){
+    // Transparent Ice-Cube Relay (Omron MY2N / MY4N style)
+    const on = isRun && !!ckt.coilsOn[c.tag];
+    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+10}" stroke="#334155" stroke-width="2.4"/>`;
+    g += `<line x1="${x}" y1="${y+70}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.4"/>`;
+    // Dark socket base
+    g += `<rect x="${x-22}" y="${y+7}" width="44" height="66" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="1.6" filter="url(#cktSh)"/>`;
+    g += cktScrewSvg(x, y+13, 3.6);
+    g += cktScrewSvg(x, y+67, 3.6);
+    // Clear polycarbonate cover showing copper coil inside!
+    g += `<rect x="${x-17}" y="${y+20}" width="34" height="40" rx="4" fill="${on?'rgba(187,247,208,0.92)':'rgba(224,242,254,0.88)'}" stroke="${on?'#22c55e':'#60a5fa'}" stroke-width="1.8"/>`;
+    // Copper coil spool visible inside transparent relay
+    g += `<rect x="${x-10}" y="${y+28}" width="20" height="22" rx="2" fill="#b45309" stroke="#78350f" stroke-width="1.2"/>`;
+    g += `<line x1="${x-9}" y1="${y+34}" x2="${x+9}" y2="${y+34}" stroke="#f59e0b" stroke-width="1.2"/>`;
+    g += `<line x1="${x-9}" y1="${y+39}" x2="${x+9}" y2="${y+39}" stroke="#f59e0b" stroke-width="1.2"/>`;
+    g += `<line x1="${x-9}" y1="${y+44}" x2="${x+9}" y2="${y+44}" stroke="#f59e0b" stroke-width="1.2"/>`;
+    g += `<circle cx="${x+11}" cy="${y+25}" r="3" fill="${on?'#22c55e':'#94a3b8'}"/>`;
+    g += `<text x="${x}" y="${y+57}" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="900" fill="#0f172a">${c.tag}</text>`;
+  }
+
+  // 11. TIMER TON / TOF (Omron H3Y-2 / H3CR style with rotary dial & LEDs)
+  else if(t === "timer_ton" || t === "timer_tof"){
+    const on = isRun && !!ckt.coilsOn[c.tag];
+    const tm = ckt.timers[c.tag];
+    const qOn = isRun && !!(tm && tm.q);
+    const pt = Number(c.pt || 5);
+    const et = tm ? tm.et : 0;
+    const acCol = t === "timer_ton" ? "#ea580c" : "#0284c7";
+    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+9}" stroke="#334155" stroke-width="2.4"/>`;
+    g += `<line x1="${x}" y1="${y+71}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.4"/>`;
+    // Dark Timer housing
+    g += `<rect x="${x-23}" y="${y+6}" width="46" height="68" rx="5" fill="#1e293b" stroke="${qOn?'#22c55e':(on?acCol:'#0f172a')}" stroke-width="${on?2.2:1.7}" filter="url(#cktSh)"/>`;
+    g += cktScrewSvg(x, y+11.5, 3.2);
+    g += cktScrewSvg(x, y+68.5, 3.2);
+    // Top LEDs: PWR (green) + UP/OUT (red)
+    g += `<circle cx="${x-14}" cy="${y+16}" r="2.6" fill="${on?'#22c55e':'#475569'}"/>`;
+    g += `<circle cx="${x+14}" cy="${y+16}" r="2.6" fill="${qOn?'#ef4444':'#475569'}"/>`;
+    g += `<text x="${x}" y="${y+18.5}" text-anchor="middle" font-family="monospace" font-size="7.5" font-weight="900" fill="#fde047">${c.tag}</text>`;
+    // Rotary time dial face
+    const dcy = y + 39;
+    g += `<circle cx="${x}" cy="${dcy}" r="14.5" fill="#f8fafc" stroke="${acCol}" stroke-width="2"/>`;
+    const ratio = pt > 0 ? Math.min(1, et / pt) : 0;
+    const dialAng = -135 + ratio * 270;
+    g += `<g transform="translate(${x},${dcy}) rotate(${dialAng.toFixed(0)})">
+            <circle cx="0" cy="0" r="6" fill="#334155"/>
+            <line x1="0" y1="0" x2="0" y2="-11" stroke="${acCol}" stroke-width="2.6" stroke-linecap="round"/>
+          </g>`;
+    // Bottom digital time readout strip
+    g += `<rect x="${x-19}" y="${y+55}" width="38" height="10" rx="2" fill="#090f1c"/>`;
+    g += `<text x="${x}" y="${y+62.5}" text-anchor="middle" font-family="monospace" font-size="7.5" font-weight="900" fill="${on?'#4ade80':'#94a3b8'}">${et.toFixed(1)}/${pt.toFixed(0)}s</text>`;
+  }
+
+  // 12. ĐÈN BÁO 22MM (AD16-22DS) & CÒI BÁO CÓ ĐÈN (AD16-22SM)
+  else if(t === "lamp"){
+    const on = isRun && !!ckt.loadsOn[c.id];
+    const cmap = {
+      green:["#22c55e","#15803d","#86efac","rgba(34,197,94,0.42)"],
+      red:  ["#ef4444","#991b1b","#fca5a5","rgba(239,68,68,0.45)"],
+      yellow:["#eab308","#854d0e","#fef08a","rgba(234,179,8,0.45)"]
+    };
+    const cc = cmap[c.color || "green"] || cmap.green;
+    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+12}" stroke="#334155" stroke-width="2.4"/>`;
+    g += `<line x1="${x}" y1="${y+68}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.4"/>`;
+    // Threaded body behind lens
+    g += `<rect x="${x-13}" y="${y+10}" width="26" height="60" rx="4" fill="#334155" stroke="#0f172a" stroke-width="1.4"/>`;
+    g += cktScrewSvg(x, y+15, 3.2);
+    g += cktScrewSvg(x, y+65, 3.2);
+    if(on) g += `<circle cx="${x}" cy="${y+40}" r="25" fill="${cc[3]}"/>`;
+    // Chrome bezel + jewel faceted lens
+    g += `<circle cx="${x}" cy="${y+40}" r="17" fill="#cbd5e1" stroke="#475569" stroke-width="1.8" filter="url(#cktSh)"/>`;
+    g += `<circle cx="${x}" cy="${y+40}" r="13.5" fill="${on?cc[0]:'#64748b'}" stroke="${cc[1]}" stroke-width="1.5"/>`;
+    g += `<circle cx="${x}" cy="${y+40}" r="8" fill="${on?cc[2]:cc[0]}" opacity="${on?0.9:0.55}"/>`;
+    g += `<ellipse cx="${x-4}" cy="${y+35}" rx="4" ry="2.2" fill="#fff" opacity="0.6"/>`;
+    g += `<text x="${x+21}" y="${y+44}" font-size="10.5" font-weight="900" fill="${on?cc[1]:'#0f172a'}">${c.tag}</text>`;
+  } else if(t === "buzzer"){
+    const on = isRun && !!ckt.loadsOn[c.id];
+    g += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+12}" stroke="#334155" stroke-width="2.4"/>`;
+    g += `<line x1="${x}" y1="${y+68}" x2="${x}" y2="${y+80}" stroke="#334155" stroke-width="2.4"/>`;
+    g += `<rect x="${x-13}" y="${y+10}" width="26" height="60" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="1.4"/>`;
+    g += cktScrewSvg(x, y+15, 3.2);
+    g += cktScrewSvg(x, y+65, 3.2);
+    if(on){
+      g += `<circle cx="${x}" cy="${y+40}" r="26" fill="rgba(239,68,68,0.28)"/>`;
+      g += `<circle cx="${x}" cy="${y+40}" r="21" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3"/>`;
+    }
+    // Red/black AD16 buzzer head with acoustic slots
+    g += `<circle cx="${x}" cy="${y+40}" r="16.5" fill="#1e293b" stroke="${on?'#ef4444':'#475569'}" stroke-width="2" filter="url(#cktSh)"/>`;
+    g += `<circle cx="${x}" cy="${y+40}" r="11.5" fill="${on?'#ef4444':'#991b1b'}"/>`;
+    g += `<line x1="${x-7}" y1="${y+36}" x2="${x+7}" y2="${y+36}" stroke="#0f172a" stroke-width="2"/>`;
+    g += `<line x1="${x-8}" y1="${y+40}" x2="${x+8}" y2="${y+40}" stroke="#0f172a" stroke-width="2"/>`;
+    g += `<line x1="${x-7}" y1="${y+44}" x2="${x+7}" y2="${y+44}" stroke="#0f172a" stroke-width="2"/>`;
+    g += `<text x="${x+21}" y="${y+44}" font-size="10.5" font-weight="900" fill="${on?'#dc2626':'#0f172a'}">${c.tag}</text>`;
+  }
+
+  // 13. ĐỘNG CƠ 3 PHA (VỎ GANG CÓ CÁNH TẢN NHIỆT, HỘP CỰC & QUẠT QUAY)
+  else if(t === "motor_3p" || t === "motor_yd"){
+    const ms = ckt.motors[c.id] || { dir:0, mode:"DỪNG", phaseLoss:false, ang:0 };
+    const isYD = t === "motor_yd";
+    const cx = x + G;
+    const spinOn = isRun && ms.dir !== 0;
+    const bodyTop = isYD ? (y + 22) : (y + 18);
+    const bodyH = isYD ? 76 : 64;
+    const cy = bodyTop + bodyH / 2;
+    const shellFill = ms.phaseLoss ? "#991b1b" : (spinOn ? "#1d4ed8" : "#334155");
+    const finCol = ms.phaseLoss ? "#fca5a5" : (spinOn ? "#60a5fa" : "#64748b");
+
+    // Top Terminal Box (Hộp cực U1-V1-W1)
+    g += `<rect x="${x-12}" y="${y+2}" width="${2*G+24}" height="18" rx="3" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>`;
+    for(let i=0;i<3;i++){
+      const px = x + i*G;
+      g += `<line x1="${px}" y1="${y}" x2="${px}" y2="${bodyTop}" stroke="#94a3b8" stroke-width="2.2"/>`;
+      g += cktScrewSvg(px, y+11, 3.6);
+    }
+    // Bottom Terminal Box for 6-lead Y/Delta Motor (U2-V2-W2)
+    if(isYD){
+      g += `<rect x="${x-12}" y="${y+3*G-20}" width="${2*G+24}" height="18" rx="3" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>`;
+      for(let i=0;i<3;i++){
+        const px = x + i*G;
+        g += `<line x1="${px}" y1="${bodyTop+bodyH}" x2="${px}" y2="${y+3*G}" stroke="#94a3b8" stroke-width="2.2"/>`;
+        g += cktScrewSvg(px, y+3*G-11, 3.6);
+      }
+    }
+    // Cast-iron ribbed motor housing + feet + right output shaft
+    g += `<rect x="${x-14}" y="${bodyTop}" width="${2*G+28}" height="${bodyH}" rx="10" fill="${shellFill}" stroke="#0f172a" stroke-width="2.2" filter="url(#cktSh)"/>`;
+    // Cooling fins
+    for(let fy = bodyTop + 9; fy <= bodyTop + bodyH - 9; fy += 10){
+      g += `<line x1="${x-8}" y1="${fy}" x2="${x+2*G+8}" y2="${fy}" stroke="${finCol}" stroke-width="2.5" opacity="0.55"/>`;
+    }
+    // Output shaft on right side
+    g += `<rect x="${x+2*G+14}" y="${cy-7}" width="14" height="14" rx="2" fill="#cbd5e1" stroke="#334155" stroke-width="1.6"/>`;
+    // Mounting feet (for 3-lead motor)
+    if(!isYD){
+      g += `<rect x="${x-6}" y="${bodyTop+bodyH}" width="18" height="7" rx="2" fill="#1e293b"/>`;
+      g += `<rect x="${x+2*G-12}" y="${bodyTop+bodyH}" width="18" height="7" rx="2" fill="#1e293b"/>`;
+    }
+    // Rotating rotor / fan hub window in center
+    g += `<circle cx="${cx}" cy="${cy}" r="22" fill="#0f172a" stroke="${spinOn?'#4ade80':(ms.phaseLoss?'#f87171':'#94a3b8')}" stroke-width="2.5"/>`;
+    g += `<g transform="translate(${cx},${cy}) rotate(${ms.ang.toFixed(0)})">
+            <rect x="-3" y="-16" width="6" height="32" rx="2" fill="#e2e8f0"/>
+            <rect x="-16" y="-3" width="32" height="6" rx="2" fill="#94a3b8"/>
+            <circle cx="0" cy="-12" r="3.2" fill="#ef4444"/>
+          </g>`;
+    g += `<circle cx="${cx}" cy="${cy}" r="5.5" fill="#facc15" stroke="#854d0e" stroke-width="1.5"/>`;
+    // Yellow nameplate tag + Live status pill
+    const pillY = isYD ? (y + 3*G + 3) : (bodyTop + bodyH + 9);
+    g += `<rect x="${cx-48}" y="${pillY}" width="96" height="17" rx="4" fill="${ms.phaseLoss?'#dc2626':(spinOn?'#15803d':'#1e293b')}"/>`;
+    g += `<text x="${cx}" y="${pillY+12}" text-anchor="middle" font-size="9.2" font-weight="900" fill="#fff">${c.tag} · ${spinOn?(ms.dir>0?'↻ ':'↺ '):''}${ms.mode}</text>`;
+  }
+  return g;
+}
+
 function drawCktCompSvg(c){
   const G = CKT_GRID;
   const x = c.x * G, y = c.y * G;
@@ -11580,10 +12134,12 @@ function drawCktCompSvg(c){
   const def = CKT_LIB[t];
   const isRun = ckt.running;
 
-  const selRect = sel ? `<rect x="${x-14}" y="${y-12}" width="${(def.w)*G+28}" height="${def.h*G+24}" rx="8" fill="rgba(250,204,21,0.18)" stroke="#eab308" stroke-width="2" stroke-dasharray="5 3"/>` : "";
+  const selRect = sel ? `<rect x="${x-18}" y="${y-12}" width="${(def.w)*G+36}" height="${def.h*G+24}" rx="8" fill="rgba(250,204,21,0.20)" stroke="#eab308" stroke-width="2.2" stroke-dasharray="5 3"/>` : "";
   let g = `<g class="ckt-comp-hit" onclick="onCktCompClick('${c.id}',event)">${selRect}`;
 
-  if(t === "src_3p"){
+  if(ckt.viewStyle === "real"){
+    g += drawCktCompRealSvg(c);
+  } else if(t === "src_3p"){
     const cols = ["#dc2626","#d97706","#7c3aed","#2563eb","#16a34a"];
     const lbls = ["L1","L2","L3","N","PE"];
     g += `<rect x="${x-14}" y="${y-28}" width="${4*G+28}" height="24" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>`;
@@ -11786,12 +12342,13 @@ function renderCktSvg(){
   const dims = getCktViewDims();
   const { W, H, vbW, vbH } = dims;
   ckt._vbW = vbW; ckt._vbH = vbH;
+  const isReal = ckt.viewStyle === "real";
 
   let gridDots = "";
   if(!ckt.running){
     for(let gx=0; gx<ckt.cols; gx++){
       for(let gy=0; gy<=ckt.rows; gy++){
-        gridDots += `<circle cx="${gx*G}" cy="${gy*G}" r="1.35" fill="#cbd5e1"/>`;
+        gridDots += `<circle cx="${gx*G}" cy="${gy*G}" r="1.35" fill="${isReal?'#94a3b8':'#cbd5e1'}"/>`;
       }
     }
   }
@@ -11825,26 +12382,34 @@ function renderCktSvg(){
     const potSet = ckt.wirePots[idx];
     const col = idx === ckt.selectedWireIdx ? "#f59e0b" : getWireColor(potSet);
     const live = ckt.running && !ckt.blindMode && potSet && (potSet.has("L1")||potSet.has("L2")||potSet.has("L3")||potSet.has("P24"));
+    const sw = live ? 4.0 : (idx === ckt.selectedWireIdx ? 4.8 : (isReal ? 3.1 : 2.8));
     return `
       <g class="ckt-wire-hit" onclick="onCktWireClick(${idx},event)">
         <line x1="${w.x1*G}" y1="${w.y1*G}" x2="${w.x2*G}" y2="${w.y2*G}" stroke="transparent" stroke-width="14"/>
-        <line x1="${w.x1*G}" y1="${w.y1*G}" x2="${w.x2*G}" y2="${w.y2*G}" stroke="${col}" stroke-width="${live?3.8:(idx===ckt.selectedWireIdx?4.5:2.8)}" stroke-linecap="round"/>
+        ${isReal ? `<line x1="${w.x1*G}" y1="${w.y1*G}" x2="${w.x2*G}" y2="${w.y2*G}" stroke="rgba(15,23,42,0.18)" stroke-width="${sw+2}" stroke-linecap="round"/>` : ""}
+        <line x1="${w.x1*G}" y1="${w.y1*G}" x2="${w.x2*G}" y2="${w.y2*G}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>
       </g>
     `;
   }).join("");
 
   const juncSvg = juncDots.map(j => {
     const col = getWireColor(ckt.pinPots[j.k]);
-    return `<circle cx="${j.x*G}" cy="${j.y*G}" r="4.2" fill="${col}"/>`;
+    return `<circle cx="${j.x*G}" cy="${j.y*G}" r="4.4" fill="${col}" stroke="${isReal?'#fff':'none'}" stroke-width="1"/>`;
   }).join("");
 
-  const sheetFrameSvg = `
+  const sheetFrameSvg = isReal ? `
+    <rect x="-18" y="-32" width="${W+86}" height="${H+96}" rx="10" fill="#e8eef5" stroke="#94a3b8" stroke-width="2.2"/>
+    <rect x="-10" y="-24" width="${W+70}" height="${H+80}" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2"/>
+    <circle cx="-4" cy="-18" r="3" fill="#94a3b8"/><circle cx="${W+54}" cy="-18" r="3" fill="#94a3b8"/>
+    <circle cx="-4" cy="${H+50}" r="3" fill="#94a3b8"/><circle cx="${W+54}" cy="${H+50}" r="3" fill="#94a3b8"/>
+    <text x="${W+46}" y="${H+53}" text-anchor="end" font-family="monospace" font-size="9.5" font-weight="800" fill="#64748b">Tấm lắp tủ điện · Khổ ${ckt.cols}×${ckt.rows} ô</text>
+  ` : `
     <rect x="-18" y="-32" width="${W+86}" height="${H+96}" rx="8" fill="#fcfdff" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="6 4"/>
     <text x="${W+60}" y="${H+56}" text-anchor="end" font-family="monospace" font-size="9.5" font-weight="800" fill="#94a3b8">Khổ ${ckt.cols}×${ckt.rows} ô</text>
   `;
   const dividerSvg = `
-    <text x="16" y="-16" font-size="10.5" font-weight="900" fill="#64748b" letter-spacing="0.6">MẠCH ĐỘNG LỰC (3 PHA 380V)</text>
-    <text x="${11*G}" y="-16" font-size="10.5" font-weight="900" fill="#64748b" letter-spacing="0.6">MẠCH ĐIỀU KHIỂN (220VAC / 24VDC)</text>
+    <text x="16" y="-12" font-size="10.5" font-weight="900" fill="#475569" letter-spacing="0.6">MẠCH ĐỘNG LỰC (3 PHA 380V)</text>
+    <text x="${11*G}" y="-12" font-size="10.5" font-weight="900" fill="#475569" letter-spacing="0.6">MẠCH ĐIỀU KHIỂN (220VAC / 24VDC)</text>
   `;
 
   let vomSvg = "";
@@ -11883,6 +12448,11 @@ function renderCktSvg(){
 
   host.innerHTML = `
     <svg class="ckt-svg" viewBox="${-CKT_PAD_L} ${-CKT_PAD_T} ${vbW} ${vbH}" width="${dispW}" height="${dispH}">
+      <defs>
+        <filter id="cktSh" x="-12%" y="-12%" width="128%" height="128%">
+          <feDropShadow dx="1.5" dy="2.2" stdDeviation="1.8" flood-color="#0f172a" flood-opacity="0.22"/>
+        </filter>
+      </defs>
       ${sheetFrameSvg}
       ${gridDots}
       ${dividerSvg}
@@ -11916,7 +12486,7 @@ function renderCktPalette(){
     const act = ckt.tool === "place" && ckt.placeType === k;
     return `
       <button class="ckt-comp-chip ${act?'active':''}" onclick="pickCktPlaceType('${k}')">
-        <span class="cc-ic">${d.ic}</span>
+        ${cktPaletteThumbSvg(k)}
         <span class="cc-n">${d.name}</span>
         <span class="cc-s">${d.defTag}</span>
       </button>
@@ -12114,6 +12684,12 @@ function renderCircuitTab(){
     <button class="ckt-pre-btn ${ckt.activePreset===p.id?'active':''}" onclick="loadCktPreset('${p.id}')">${p.label}</button>
   `).join("");
 
+  const stBtn = document.getElementById("cktBtnStyle");
+  if(stBtn){
+    const isR = ckt.viewStyle === "real";
+    stBtn.textContent = isR ? "🏭 Thực tế" : "📐 Ký hiệu IEC";
+    stBtn.classList.toggle("style-real", isR);
+  }
   renderCktNewBar();
   renderCktSheetPanel();
   renderCktPalette();
