@@ -1,5 +1,5 @@
 {
-  "web_version": 23,
-  "html_url": "https://raw.githubusercontent.com/trantuanmanh007-byte/VfdSimulatorApp/main/app/src/main/assets/index.html?v=38",
-  "changelog": "Bản v3.8: Thêm nhóm Khí cụ Liền khối 3D chuẩn tủ điện (Contactor 12 chân, Timer 8 chân, Nút nhấn kép 4 chân NC+NO, OL liền khối 10 chân, Motor 6 cực quạt cam quay), nền lưới ô ly và mạch mẫu Sao-Tam Giác 3D"
+  "web_version": 24,
+  "html_url": "https://raw.githubusercontent.com/trantuanmanh007-byte/VfdSimulatorApp/main/app/src/main/assets/index.html?v=39",
+  "changelog": "Bản v3.9: Chuẩn hóa 100% 26 khí cụ liền khối 3D (thêm MY2N, Timer TOF 8P, Bảo vệ mất pha, CB 2P, CT xoay M-0-A, Phao, E-Stop/Hành trình 4P, Motor 1P/3P+PE), thêm 2 mạch mẫu 3D, kéo-thả thiết bị dây đi theo, xoay 90°, kéo nhanh 3 pha, Tẩy 1 chạm và Redo"
 }
